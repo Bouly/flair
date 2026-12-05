@@ -3,7 +3,7 @@
 Suit les cinq étapes demandées par les organisateurs : la question, le plan de l'orchestrateur,
 le SQL et l'appel de prévision, la décision avec sa fourchette, la trace Langfuse.
 
-Une exécution complète prend 1 à 1 min 30. On lance donc l'exécution en direct **au début**, on
+Une exécution complète prend environ une minute. On lance donc l'exécution en direct **au début**, on
 commente une exécution déjà faite pendant qu'elle tourne, et on revient au direct à la fin.
 
 ## Avant de commencer
@@ -77,7 +77,7 @@ Ouvrir la trace de `RUN_NORMAL` (son lien est à la fin de la relecture).
 
 - L'arbre : `flair.run`, puis chaque agent, chaque appel à Mistral, chaque requête ClickHouse,
   l'appel Timestral.
-- La durée et le coût : environ 0,03 $ par exécution.
+- La durée et le coût : environ 0,02 $ par exécution.
 - Les notes : verdict du critique, résultat du backtest, coût, et **la décision du vétérinaire**
   qu'on vient de prendre.
 
@@ -121,9 +121,10 @@ cat results/backtest_reel.txt
 - **Le plus grand modèle n'y change rien** : Timestral-209M donne les mêmes chiffres que le 28M.
 - **La prévision chat par chat ne marchait pas** : sur des courbes de poids à trous, Timestral ne
   battait pas une simple droite. C'est pour ça que Flair prévoit par clinique et cible par animal.
-- **Trois défauts trouvés en rejouant l'incident**, tous corrigés et testés : une réponse finale
-  qui inventait une campagne après un arrêt, une lecture ClickHouse en retard sur l'écriture, et
-  un orchestrateur qui décrivait ses appels au lieu de les faire.
+- **Quatre défauts trouvés en rejouant les exécutions**, tous corrigés et testés : une réponse
+  finale qui inventait une campagne après un arrêt, une lecture ClickHouse en retard sur l'écriture,
+  un orchestrateur qui décrivait ses appels au lieu de les faire, et un agent de prévision qui ne
+  gardait que la dernière série demandée.
 
 ## Si quelque chose casse
 
@@ -135,7 +136,7 @@ cat results/backtest_reel.txt
 
 | | Exécution | Proposition |
 |---|---|---|
-| `RUN_NORMAL` | `run-5323270e15` | `prop-caac2877` (17 sans risque, 75 à la médiane) |
-| `RUN_INCIDENT` | `run-54ede95153` | `prop-3cfadce2` (question au vétérinaire) |
+| `RUN_NORMAL` | `run-0b065bdb08` | `prop-975b2f0b` (17 sans risque, 75 à la médiane) |
+| `RUN_INCIDENT` | `run-ec1ec25558` | `prop-259e9618` (question au vétérinaire) |
 
 Projet Langfuse : https://cloud.langfuse.com/project/cmxabkrbd002xad0gxemkmm1n

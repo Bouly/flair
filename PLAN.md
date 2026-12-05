@@ -19,7 +19,7 @@ ressources.** À faire confirmer ; d'ici là on vise 16h00.
 | Traces Langfuse : agents, appels Mistral, SQL, Timestral, notes, coût | fait, vérifié par l'API |
 | Page du vétérinaire : valider ou écarter, bac à sable | fait, testée dans le navigateur |
 | Relecture d'une exécution depuis ClickHouse | fait |
-| 26 tests | passent |
+| 27 tests | passent |
 
 ## Ce qu'il reste avant le rendu
 

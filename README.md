@@ -117,7 +117,7 @@ fourchette trop large (99 % des totaux réels). Un paramètre réglé sur la pre
 donne 78,7 % sur la seconde (`results/calibration.json`). Réglage fait après avoir vu le backtest ;
 c'est écrit dans `PREREG.md`.
 
-**Coût et durée** — environ 0,03 $ et 1 à 1 min 30 par exécution.
+**Coût et durée** — environ 0,02 $ et une minute par exécution.
 
 ## Ce qui n'a pas marché, et les limites
 
@@ -140,9 +140,11 @@ c'est écrit dans `PREREG.md`.
   justesse réelle du ciblage.
 - **Petites séries** : les diagnostics rénaux par clinique (2 à 5 par semaine) sont dominés par le
   hasard ; le critique le signale.
-- **Défauts trouvés en rejouant l'incident, corrigés et testés** : une réponse finale qui inventait
-  une campagne après un arrêt ; une lecture ClickHouse faite avant que l'écriture soit répliquée ;
-  un orchestrateur qui décrivait ses appels en texte au lieu de les faire.
+- **Défauts trouvés en rejouant les exécutions, corrigés et testés** : une réponse finale qui
+  inventait une campagne après un arrêt ; une lecture ClickHouse faite avant que l'écriture soit
+  répliquée ; un orchestrateur qui décrivait ses appels en texte au lieu de les faire ; un agent de
+  prévision qui ne gardait que la dernière série demandée, ce qui faisait échouer puis recommencer
+  le critique.
 
 ## Lancer
 
