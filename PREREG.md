@@ -90,3 +90,33 @@ animal, aucun client.
 - **Modèle** : `mistralai/Timestral-28M`, zéro-shot. Il n'a pas pu voir ces données : elles sont privées.
 
 Le résultat sera publié tel quel dans `results/backtest_reel.txt`, à côté de celui des séries simulées.
+
+## Vérification de la décision sur des bilans réels — fixé le 5 décembre à 13h00, avant de la lancer
+
+La décision de Flair dit : « rappeler N propriétaires reste sûr même si la demande atteint le q90 ».
+On vérifie cette phrase sur de vrais bilans.
+
+- **Séries** : nombre hebdomadaire de consultations avec un bloc « Bilan sanguin », pour les chats
+  de 10 ans et plus (R1 et R2) et les chiens de 8 ans et plus (R1). Du 07/01/2019 au 14/09/2026.
+  Les chiens seniors de R2 sont écartés d'avance : 1,2 bilan par semaine, trop peu pour décider.
+- **Prévision** : même protocole que plus haut (12 origines sur les 52 dernières semaines, 8 semaines
+  d'horizon, `Timestral-28M`). Soit 36 décisions.
+- **Fourchette du total** : la formule de `flair/plan.py`, avec la dépendance entre semaines déjà
+  réglée sur les séries simulées (0,05). **Elle n'est pas réglée de nouveau sur ces données.**
+- **Capacité** : Treats n'enregistre pas de nombre de créneaux. Hypothèse : la capacité par semaine
+  est le 90e centile des 52 semaines qui précèdent l'origine, c'est-à-dire ce que la clinique a déjà
+  su absorber. C'est une hypothèse, pas une mesure.
+
+Ce qui est mesuré :
+
+1. **La borne sûre tient-elle ?** Part des décisions où le total réel est resté sous le q90 prévu.
+   Attendu : 90 %.
+2. **La médiane est-elle au milieu ?** Part des décisions où le total réel est resté sous la médiane
+   prévue. Attendu : 50 %.
+3. **Les créneaux libres** : écart moyen, en créneaux, entre les créneaux libres prévus à la médiane
+   et ceux réellement restés libres.
+
+Règle de verdict, sur les 36 décisions : « la borne sûre tient » à 85 % ou plus ; « trop optimiste »
+sous 80 % ; « à la limite » entre les deux.
+
+Limite connue d'avance : 36 décisions dont les fenêtres se chevauchent, c'est un petit échantillon.
