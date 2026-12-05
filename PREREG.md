@@ -68,3 +68,25 @@ contient alors 78,7 % des totaux réels (78,2 % sur la partie de réglage). Rés
 Ce réglage a été fait **après** avoir vu le résultat du backtest, sur les mêmes données. Il ne
 change aucune prévision de Timestral ni aucun chiffre du backtest : il ne touche qu'à la façon
 d'additionner les fourchettes.
+
+## Backtest sur des séries réelles — fixé le 5 décembre à 12h55, avant de le lancer
+
+Avec l'accord de Treats, le même protocole est rejoué sur des comptages hebdomadaires réels de deux
+cliniques, notées R1 et R2. Ce sont des nombres de consultations par semaine : aucun dossier, aucun
+animal, aucun client.
+
+- **Séries** : pour chaque clinique, consultations de chats, de chiens, de chats de 10 ans et plus,
+  de chiens de 8 ans et plus. Soit 8 séries.
+- **Période** : du 07/01/2019 au 14/09/2026, soit 402 semaines.
+- **Pourquoi s'arrêter au 14/09/2026** : la clinique R1 a changé de logiciel la semaine suivante, et
+  son nombre de consultations par semaine double d'un coup (environ 60 à 150 pour les chats). C'est un
+  changement de façon de compter, pas d'activité. Les deux cliniques sont coupées à la même date.
+  Cette coupure a été décidée en regardant les séries brutes, avant tout backtest.
+- **Ce qui reste dans l'historique, tel quel** : le creux du printemps 2020, une rupture de niveau
+  chez R1 début 2023, et des semaines à zéro (fermetures) chez R2.
+- **Découpage, références, mesures, règle de verdict** : identiques à ceux du haut de ce document
+  (52 dernières semaines en test, 12 origines, horizon 8 semaines, erreur relative face aux deux
+  références, verdict à 0,95 et 1,05).
+- **Modèle** : `mistralai/Timestral-28M`, zéro-shot. Il n'a pas pu voir ces données : elles sont privées.
+
+Le résultat sera publié tel quel dans `results/backtest_reel.txt`, à côté de celui des séries simulées.
