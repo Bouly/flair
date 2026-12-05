@@ -342,7 +342,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
   <div class="pistes" id="pistes">
     <button type="button" data-piste="chat">Combien de chats rappeler ?</button>
     <button type="button" data-piste="chien">Et pour les chiens ?</button>
-    <button type="button" data-piste="incident">Et si l'agenda est plein ?</button>
+    <button type="button" data-piste="incident">Tester un cas risqué</button>
   </div>
   <form class="saisie" id="saisie">
     <textarea id="question" rows="1" placeholder="Posez votre question aux agents" aria-label="Votre question"></textarea>
@@ -536,7 +536,7 @@ async function chargerEtat() {
   $("#n-attente").textContent = fr(etat.en_attente);
   $("#n-executions").textContent = fr(etat.executions);
 }
-const contexte = () => `Clinique ${clinique} · ${maj(espece)}` + (etat.creneaux < etat.creneaux_normaux ? " · Agenda plein" : "");
+const contexte = () => `Clinique ${clinique} · ${maj(espece)}` + (etat.creneaux < etat.creneaux_normaux ? " · Cas risqué : plus de demande que de places" : "");
 async function creneaux(bas) {
   await api("/api/incident", bas ? {clinique, espece, creneaux: Math.max(1, Math.round(etat.creneaux_normaux * 0.65))} : {clinique, espece, retablir: true});
   await chargerEtat();
