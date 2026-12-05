@@ -241,7 +241,9 @@ def pending(request: Request) -> Response:
 
 async def decide(request: Request) -> Response:
     body = await request.json()
-    proposal_id, who, action = body.get("proposition_id", ""), body.get("qui", ""), body.get("action")
+    # La page n'a ni champ de nom ni champ de motif : le clic du vétérinaire vaut signature.
+    proposal_id, action = body.get("proposition_id", ""), body.get("action")
+    who = (body.get("qui") or "").strip() or "Vétérinaire"
     try:
         with _lock:
             db = api_db()
@@ -250,7 +252,7 @@ async def decide(request: Request) -> Response:
                 messages = approval.send_to_sandbox(db, proposal_id)
                 return reply({"ok": True, "messages": len(messages)})
             if action == "ecarter":
-                approval.reject(db, proposal_id, who, body.get("motif", ""))
+                approval.reject(db, proposal_id, who, (body.get("motif") or "").strip() or "Écartée depuis la page")
                 return reply({"ok": True})
     except approval.Refused as error:
         return reply({"erreur": str(error)}, 400)

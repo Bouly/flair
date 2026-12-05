@@ -197,6 +197,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .vide .dessin{width:120px;height:auto}
 .graphe{width:100%;height:auto;display:block}
 .legende{display:flex;gap:16px;font-size:12px;color:var(--muted-foreground);margin-top:6px;flex-wrap:wrap}
+.kpi:first-child strong{font-size:40px}
 .legende i{display:inline-block;width:14px;height:2px;background:var(--foreground);vertical-align:middle;margin-right:6px}
 .legende i.prev{background:var(--info)}
 .legende i.bande{height:8px;background:var(--info-bg);border:1px solid var(--info-border)}
@@ -266,9 +267,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
   <div class="tete-vue">{{IMG:veterinaire-clavier}}<h2>Demander. <em>Les agents en direct.</em></h2></div>
   <div class="etape">
     <div class="colonne">
-      <span class="repere">01 · Flair › Demander</span>
-      <h3>Posez la question</h3>
-      <p class="gris">Une clinique, une question. Une minute.</p>
+      <h3>Les étapes</h3>
       <ul class="etats" id="etats">
         <li data-etape="plan"><span class="coche">{{IC:Tick02Icon}}</span>Plan de l'orchestrateur</li>
         <li data-etape="prevision"><span class="coche">{{IC:Tick02Icon}}</span>Prévision Timestral</li>
@@ -276,7 +275,6 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
         <li data-etape="critique"><span class="coche">{{IC:Tick02Icon}}</span>Critique</li>
         <li data-etape="issue"><span class="coche">{{IC:Tick02Icon}}</span>Proposition ou question</li>
       </ul>
-      <dl class="qui"><dt>Qui</dt><dd>Le responsable de clinique</dd><dt>Sortie</dt><dd>Une proposition, ou une question</dd></dl>
     </div>
     <div class="cadre">
       <div class="ecran">
@@ -291,12 +289,9 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
             <div class="barre" id="creneaux-barre"><i style="width:100%"></i></div>
           </div>
         </div>
-        <div style="margin-top:16px"><span class="libelle">Simuler moins de créneaux</span>
-          <div class="ligne">
-            <div class="pas"><button type="button" id="moins" aria-label="Moins">{{IC:MinusSignIcon}}</button><output id="absence">9</output><button type="button" id="plus" aria-label="Plus">{{IC:PlusSignIcon}}</button></div>
-            <button type="button" class="btn" id="appliquer">Réduire les créneaux</button>
-            <button type="button" class="btn" id="retablir">Rétablir</button>
-          </div>
+        <div class="ligne" style="margin-top:16px">
+          <button type="button" class="btn" id="appliquer">Réduire les créneaux</button>
+          <button type="button" class="btn" id="retablir">Rétablir</button>
         </div>
         <div style="margin-top:16px"><label class="libelle" for="question">Question</label>
           <textarea class="champ" id="question">{{QUESTION}}</textarea></div>
@@ -311,9 +306,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
   <div class="tete-vue">{{IMG:chat-loupe}}<h2>Agents. <em>Tout est tracé.</em></h2></div>
   <div class="etape">
     <div class="colonne">
-      <span class="repere">02 · Flair › Agents</span>
-      <h3>Ce qu'ils ont fait</h3>
-      <p class="gris">Relu dans ClickHouse. Rien n'est recalculé.</p>
+      <h3>Exécutions</h3>
       <div class="liste" id="executions"></div>
     </div>
     <div class="cadre"><div class="sortie" id="etapes"></div></div>
@@ -324,12 +317,8 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
   <div class="tete-vue">{{IMG:chat-pansement}}<h2>Décider. <em>Rien ne part sans le vétérinaire.</em></h2></div>
   <div class="etape">
     <div class="colonne">
-      <span class="repere">03 · Flair › Décider</span>
-      <h3>Le vétérinaire tranche</h3>
-      <p class="gris">Validé : messages au bac à sable. Aucun envoi.</p>
-      <div><label class="libelle" for="qui">Votre nom</label><input class="champ" id="qui" autocomplete="off"></div>
+      <h3>En attente</h3>
       <div class="liste" id="attente"></div>
-      <dl class="qui"><dt>Qui</dt><dd>Le vétérinaire</dd><dt>Sortie</dt><dd>Validée ou écartée</dd></dl>
     </div>
     <div class="cadre"><div id="proposition"></div></div>
   </div>
@@ -426,14 +415,11 @@ async function chargerEtat() {
   $("#creneaux-note").textContent = bas ? fr(etat.creneaux - etat.creneaux_normaux) + " par rapport à la normale" : "Capacité normale";
   $("#creneaux-barre").className = "barre" + (bas ? " bas" : "");
   $("#creneaux-barre i").style.width = Math.round(100 * etat.creneaux / etat.creneaux_normaux) + "%";
-  absence = Math.min(absence, etat.creneaux_normaux - 1) || Math.max(1, Math.round(etat.creneaux_normaux * 0.65));
-  $("#absence").textContent = fr(absence);
+  absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65));
   $("#n-attente").textContent = fr(etat.en_attente);
   $("#n-executions").textContent = fr(etat.executions);
 }
-$("#cliniques").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; clinique = b.dataset.c; absence = 99; chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#absence").textContent = fr(absence); }); });
-$("#moins").onclick = () => { absence = Math.max(1, absence - 1); $("#absence").textContent = fr(absence); };
-$("#plus").onclick = () => { absence = Math.min(etat.creneaux_normaux, absence + 1); $("#absence").textContent = fr(absence); };
+$("#cliniques").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; clinique = b.dataset.c; absence = 99; chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); }); });
 $("#appliquer").onclick = async () => { await api("/api/incident", {clinique, espece, creneaux: absence}); chargerEtat(); };
 $("#retablir").onclick = async () => { await api("/api/incident", {clinique, espece, retablir: true}); chargerEtat(); };
 $("#especes").addEventListener("click", (e) => {
@@ -441,7 +427,7 @@ $("#especes").addEventListener("click", (e) => {
   espece = b.dataset.e;
   for (const x of document.querySelectorAll("#especes button")) x.setAttribute("aria-pressed", x === b);
   absence = 99;
-  chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#absence").textContent = fr(absence); $("#question").value = etat.question; });
+  chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#question").value = etat.question; });
 });
 
 function marquer(sorties, fini, arret) {
@@ -512,33 +498,28 @@ function graphe(p) {
     ${f.length ? `<polygon points="${[...haut, ...bas].join(" ")}" fill="var(--info-bg)" stroke="var(--info-border)"/>` : ""}
     <polyline points="${reel}" fill="none" stroke="var(--foreground)" stroke-width="1.6" stroke-linejoin="round"/>
     ${f.length ? `<polyline points="${med}" fill="none" stroke="var(--info)" stroke-width="1.8"/>` : ""}</svg>
-    <div class="legende"><span><i></i>Bilans réels, 52 semaines</span><span><i class="prev"></i>Médiane prévue</span><span><i class="bande"></i>Entre q10 et q90, par semaine</span></div>`;
+    <div class="legende"><span><i></i>Un an de bilans</span><span><i class="prev"></i>Prévision</span><span><i class="bande"></i>Fourchette</span></div>`;
 }
 const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat"));
 function proposition(p) {
   const c = p.contenu;
   if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
-    <p class="texte" style="margin:12px 0">${texte(c.question)}</p><ul style="margin:0 0 14px;padding-left:18px">${(c.controles || []).map((k) => `<li>${texte(k.fait)}</li>`).join("")}</ul>
-    <label class="libelle" for="motif">Votre réponse</label><input class="champ" id="motif">
-    <div class="ligne" style="margin-top:12px"><button type="button" class="btn noir" data-action="ecarter">Classer la question</button><span class="petit" id="retour"></span></div></div>`;
+    <p class="texte" style="margin:14px 0;font-size:16px">${texte(c.question)}</p>
+    <div class="ligne"><button type="button" class="btn noir" data-action="ecarter">Classer</button><span class="petit" id="retour"></span></div></div>`;
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
-  return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">En attente de validation</span></div>
-      <div style="margin:14px 0 6px">${graphe(p)}</div>
+  return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
       <div class="kpis" style="margin-top:14px">
-        <div class="kpi"><span>Créneaux, 8 semaines</span><strong>${fr(pl.slots_total)}</strong></div>
-        <div class="kpi"><span>Demande prévue</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}</small></div>
-        <div class="kpi"><span>À rappeler, sûr</span><strong>${fr(pl.recall_safe)}</strong><small>couvre le q90</small></div>
-        <div class="kpi"><span>À rappeler, médiane</span><strong>${fr(pl.recall_at_median)}</strong></div>
+        <div class="kpi"><span>À rappeler, sans risque</span><strong>${fr(pl.recall_safe)}</strong><small>jusqu'à ${fr(pl.recall_at_median)} à la médiane</small></div>
+        <div class="kpi"><span>Bilans prévus, 8 semaines</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}</small></div>
+        <div class="kpi"><span>Créneaux</span><strong>${fr(pl.slots_total)}</strong></div>
       </div>
-      <p class="texte" style="margin-top:14px">${texte(c.recommandation)}</p>
-      <p class="petit" style="margin-top:8px">Hypothèse : 40 % des propriétaires rappelés prennent rendez-vous. Critique : ${esc(c.verdict_du_critique)}.</p>
+      <div style="margin:16px 0 4px">${graphe(p)}</div>
+      <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p>
+      <div class="ligne" style="margin-top:16px"><button type="button" class="btn noir" data-action="valider">Valider</button><button type="button" class="btn" data-action="ecarter">Écarter</button><span class="petit" id="retour"></span></div>
     </div>
-    <div class="ecran"><table><thead><tr><th>Animal</th><th class="n">Score</th><th>Faits</th></tr></thead><tbody>
-      ${d.slice(0, 5).map((k) => `<tr><td><code>${esc(k.cat_key)}</code></td><td class="n">${fr(k.score, 1)}</td><td>${esc(net((k.facts || []).join(", ")))}</td></tr>`).join("")}
-      </tbody></table><p class="petit" style="margin-top:8px">${fr(d.length)} à rappeler d'abord, ${fr(Math.min(5, d.length))} affichés.</p></div>
-    <div class="ecran"><span class="libelle">Message au propriétaire</span><p>${texte(c.message_proprietaire)}</p></div>
-    <div class="ecran"><label class="libelle" for="motif">Motif, si vous écartez</label><input class="champ" id="motif">
-      <div class="ligne" style="margin-top:12px"><button type="button" class="btn noir" data-action="valider">Valider la campagne</button><button type="button" class="btn" data-action="ecarter">Écarter</button><span class="petit" id="retour"></span></div></div>`;
+    <div class="ecran"><table><thead><tr><th>À rappeler d'abord</th><th>Pourquoi</th></tr></thead><tbody>
+      ${d.slice(0, 5).map((k) => `<tr><td><code>${esc(k.cat_key)}</code></td><td>${esc(net((k.facts || []).join(", ")))}</td></tr>`).join("")}
+      </tbody></table></div>`;
 }
 async function chargerAttente(garder) {
   const d = await api("/api/en-attente"); attente = d.propositions;
@@ -554,8 +535,8 @@ $("#proposition").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-action]"); if (!b) return;
   const retour = $("#retour");
   try {
-    const r = await api("/api/decider", {proposition_id: ouverte, qui: $("#qui").value, action: b.dataset.action, motif: ($("#motif") || {}).value || ""});
-    const message = b.dataset.action === "valider" ? `Validée par ${esc($("#qui").value)}. ${fr(r.messages)} messages préparés au bac à sable, aucun envoi réel.` : "Décision enregistrée.";
+    const r = await api("/api/decider", {proposition_id: ouverte, action: b.dataset.action});
+    const message = b.dataset.action === "valider" ? `Validée. ${fr(r.messages)} messages préparés au bac à sable. Aucun envoi réel.` : "Écartée.";
     $("#proposition").innerHTML = `<div class="ecran"><div class="alerte ok">${message}</div></div>`;
     ouverte = null; chargerAttente(true); chargerEtat();
   } catch (err) { retour.textContent = err.message; retour.style.color = "var(--ko)"; }

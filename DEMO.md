@@ -10,7 +10,6 @@ uv run python -m flair.server
 
 Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 Dans **Demander** : espèce **Chat**, clinique **E**, compteur à **14**. Sinon, cliquer **Rétablir**.
-Dans **Décider** : écrire son nom.
 
 ## Le déroulé
 
@@ -20,7 +19,7 @@ Dans **Décider** : écrire son nom.
 | 0:30 | **Demander** | **Réduire les créneaux**, puis **Lancer les agents** | « La clinique perd des créneaux. On demande aux agents combien de chats rappeler. » |
 | 0:45 | **Demander** | Regarder les étapes se cocher | « Mistral Large 4 planifie. Timestral prévoit 84 bilans. Le critique vérifie. » |
 | 1:30 | **Demander** | La dernière étape passe au rouge | « La demande dépasse les créneaux. Les agents s'arrêtent et demandent. » |
-| 1:45 | **Décider** | Ouvrir la campagne de la clinique E, **Valider la campagne** | « Sans incident : 37 chats à rappeler sans risque, 67 à la médiane. Rien ne part sans le vétérinaire. » |
+| 1:45 | **Décider** | Ouvrir « Clinique E, chat », **Valider** | « Sans incident : 37 chats à rappeler sans risque, 67 à la médiane. Rien ne part sans le vétérinaire. » |
 | 2:30 | **Décider** | Ouvrir « Clinique E, chien » | « Même chaîne pour le chien senior, diabète et Cushing : 22 chiens sans risque, 47 à la médiane. » |
 | 2:45 | **Agents** | Ouvrir l'exécution `prop-d35a7f64`, puis **Ouvrir la trace Langfuse** | « Le plan, le SQL, la prévision, le coût : tout est tracé. Trois centimes par exécution. » |
 | 3:45 | **Preuves** | Lire les trois chiffres | « Sur de vraies cliniques : 31 % d'erreur en moins. Le nombre sûr tenait 78 % du temps. On a corrigé : 94 %, testé à l'aveugle. » |
