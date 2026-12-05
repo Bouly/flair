@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flair</title>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&amp;display=swap" media="print" onload="this.media='all'">
 <style>
 {{FONT}}
 :root{
@@ -16,7 +18,7 @@
   --toile:#ffffff;--brume:#f5f5f7;--filet:#d6d6d6;--encre:#1d1d1f;--encre-attenuee:#707070;
   --degrade-produit:radial-gradient(115% 90% at 50% 0%,#fdfdfe 0%,#f3f3f6 32%,transparent 72%),
                     linear-gradient(180deg,#e6e6eb 0%,#cfcfd7 100%);
-  --font:"Satoshi Variable",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font:"Satoshi Variable","Satoshi",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
   --background:#161616;--foreground:#fafafa;--card:#222222;--muted:#2e2e2e;--muted-foreground:#a6a6a6;
@@ -127,6 +129,25 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .accueil .chapeau{font-size:18px;color:var(--secondary-foreground);max-width:36em;margin:16px 0 22px}
 .accueil .actions{display:flex;gap:10px;flex-wrap:wrap}
 .accueil .dessin{width:100%;max-width:300px;height:auto;justify-self:center;margin:0 auto}
+/* Le chat de l'accueil cherche : son dessin, découpé en calques SVG par le script plus bas, respire, se penche,
+   balaie avec la loupe, plisse les yeux et cligne. Pause hors de l'accueil ; rien ne bouge si l'on a demandé moins d'animations. */
+.flair-search{overflow:visible}
+.flair-search .cat-breathe{transform-origin:340px 615px;animation:flair-breathe 4s ease-in-out infinite}
+.flair-search .cat-lean{transform-origin:340px 615px;animation:flair-lean 12s ease-in-out infinite}
+.flair-search .cat-lens{transform-origin:84px 276px;animation:flair-lens 12s ease-in-out infinite}
+.flair-search .cat-gaze{animation:flair-gaze 12s ease-in-out infinite}
+.flair-search .cat-focus{transform-origin:290px 153px;animation:flair-focus 12s ease-in-out infinite}
+.flair-search .cat-blink{transform-origin:290px 158px;animation:flair-blink 12s linear infinite}
+.flair-search .cat-glint{opacity:0;animation:flair-glint 12s ease-in-out infinite}
+@keyframes flair-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.003,1.008)}}
+@keyframes flair-lean{0%,100%{transform:rotate(0)}15%,27%{transform:rotate(-2deg)}43%,53%{transform:rotate(1.8deg)}63%,70%{transform:rotate(.8deg)}77%{transform:rotate(-1.5deg)}81%{transform:rotate(-.6deg)}85%,91%{transform:rotate(-1.2deg)}}
+@keyframes flair-lens{0%,100%{transform:rotate(0)}14%,27%{transform:rotate(-12deg)}42%,53%{transform:rotate(13deg)}62%,70%{transform:rotate(7deg)}76%{transform:rotate(-8deg)}80%{transform:rotate(-3deg)}84%,91%{transform:rotate(-7deg)}}
+@keyframes flair-gaze{0%,100%{transform:translate(0,0)}8%,27%{transform:translate(-4px,1px)}36%,53%{transform:translate(4px,-1px)}60%,70%{transform:translate(1px,3px)}73%,78%{transform:translate(-4px,0)}81%{transform:translate(0,-2px)}84%,91%{transform:translate(-4px,1px)}}
+@keyframes flair-focus{0%,55%,74%,100%{transform:scaleY(1)}61%,69%{transform:scaleY(.65)}}
+@keyframes flair-blink{0%,5%,7%,30%,32%,33.5%,35.5%,72%,74%,93%,95%,100%{transform:scaleY(1)}6%,31%,34.5%,73%,94%{transform:scaleY(.07)}}
+@keyframes flair-glint{0%,40%,52%,100%{opacity:0;transform:translateX(-65px)}43%{opacity:.26}49%{opacity:0;transform:translateX(100px)}}
+.vue:not(.active) .flair-search g{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.flair-search g,.flair-search .cat-glint{animation:none!important;transform:none!important}}
 .rail{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .rail div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--border);background:var(--sidebar)}
 .rail div:last-child{border-right:0}
@@ -169,7 +190,9 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .alerte.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info)}
 /* Chat : le fil au centre, la saisie en bas, les étapes dans la réponse. */
 #vue-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 202px);min-height:440px}
-.chat-tete{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-bottom:6px}
+.chat-tete{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:nowrap;margin-bottom:6px}
+.chat-tete h2{font-size:clamp(24px,2.5vw,34px);flex:1 1 auto;min-width:0}
+.chat-tete .ligne{flex:none;flex-wrap:nowrap}
 .fil{flex:1;min-height:0;overflow-y:auto;padding:14px 4px 18px}
 .fil>*{max-width:820px;margin-left:auto;margin-right:auto}
 .accroche{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:100%}
@@ -216,6 +239,16 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .nombres span{font-size:14px;font-weight:500}
 .nombres small{font-size:12px;color:var(--muted-foreground)}
 .grand{font-size:18px;font-weight:500;line-height:1.35}
+/* « D'où vient le 37 ? » : sous le texte, la demande prévue face aux bilans que la clinique peut faire. */
+.dou .jauge-barre{margin-top:10px}
+.dou .jauge-legende{margin-top:6px}
+.jauge-barre{position:relative;height:24px;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--card)}
+.jauge-barre i{position:absolute;top:0;bottom:0;left:0}
+.dou i.prevu{background:var(--secondary-foreground)}
+.dou i.monte{background:repeating-linear-gradient(135deg,var(--warn-bg) 0 5px,var(--warn-border) 5px 8px)}
+.dou i.libre{background:color-mix(in srgb,var(--ok) 28%,var(--card));box-shadow:inset 0 0 0 1px var(--ok-border)}
+.jauge-legende{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--secondary-foreground)}
+.jauge-legende i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .pistes{display:flex;gap:8px;flex-wrap:wrap;max-width:820px;width:100%;margin:0 auto 10px}
 .pistes button{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13.5px;
   cursor:pointer;white-space:nowrap}
@@ -288,6 +321,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 @media (max-width:900px){
   .app{padding:8px 8px 96px}.panneau{padding:22px 16px 28px;border-radius:14px}
   .accueil,.etape,.deux,.trois{grid-template-columns:1fr}#vue-chat.active{height:calc(100dvh - 156px)}.rang{grid-template-columns:20px minmax(0,1fr) 16px}.rang .res{grid-column:2;text-align:left}.rang .chevron{grid-column:3;grid-row:1}.detail{padding-left:14px}.bulle{max-width:94%}.trois div{border-right:0;border-bottom:1px solid var(--border)}.trois div:last-child{border-bottom:0}.colonne{position:static}.cadre{padding:12px}
+  .chat-tete,.chat-tete .ligne{flex-wrap:wrap}
   .rail{grid-template-columns:1fr}.rail div{border-right:0;border-bottom:1px solid var(--border)}
   .pied{grid-template-columns:1fr;justify-items:center;padding:0 8px 10px}.marque,.chiffres{display:none}
   .dock{gap:8px;padding:0 12px 12px;max-width:100%;overflow-x:auto}
@@ -424,7 +458,7 @@ function courbe(k) {
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Poids sur trois ans"><polyline points="${pts.map(([m, v]) => x(m).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}" fill="none" stroke="var(--ko)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(fin[0]).toFixed(1)}" cy="${y(fin[1]).toFixed(1)}" r="2.4" fill="var(--ko)"/></svg><div class="petit">${fin[1] >= max ? fr(min, 1) + " kg au plus bas" : fr(max, 1) + " kg au plus haut"}, ${fr(fin[1], 1)} kg aujourd'hui</div>`;
 }
 // D'où vient le nombre à rappeler : la prévision de Timestral, ce que la clinique peut faire, le taux de réponse.
-const dou = (p) => `<details class="dou"><summary>D'où vient le ${fr(p.recall_safe)} ?</summary><p>Un rappel, c'est proposer au propriétaire un bilan de santé pour son animal. Sans aucun rappel, Timestral prévoit entre ${fr(p.demand_q10)} et ${fr(p.demand_q90)} bilans à la clinique sur 8 semaines. Elle peut en faire ${fr(p.slots_total)} : même si la prévision haute se réalise, il lui reste du temps pour ${fr(p.free_at_q90)} bilans de plus. Comme ${fr(p.response_rate * 10)} propriétaires sur 10 répondent à un rappel, on peut en rappeler ${fr(p.recall_safe)}.</p></details>`;
+const dou = (p) => `<details class="dou"><summary>D'où vient le ${fr(p.recall_safe)} ?</summary><p>Un rappel, c'est proposer au propriétaire un bilan de santé pour son animal. Sans aucun rappel, Timestral prévoit entre ${fr(p.demand_q10)} et ${fr(p.demand_q90)} bilans à la clinique sur 8 semaines. Elle peut en faire ${fr(p.slots_total)} : même si la prévision haute se réalise, il lui reste du temps pour ${fr(p.free_at_q90)} bilans de plus. Comme ${fr(p.response_rate * 10)} propriétaires sur 10 répondent à un rappel, on peut en rappeler ${fr(p.recall_safe)}.</p>${barre(p)}</details>`;
 // La réponse finale sans la redite du plan (les exécutions déjà enregistrées peuvent l'avoir en tête).
 const sansPlan = (t) => { const p = String(t ?? "").trim().split(/\n\s*\n/).filter((x) => x.trim()); while (p.length > 1 && /^(plan\b|\d+[.)]\s)/i.test(p[0].trim())) p.shift(); return p.join("\n\n"); };
 const animaux = (liste, titre = "À rappeler d'abord") => { const poids = liste.some((k) => (k.poids_kg || []).length > 1), pris = new Set();
@@ -532,9 +566,15 @@ function rendre(e) {
 const fil = $("#fil");
 const enBas = () => { fil.scrollTop = fil.scrollHeight; };
 function vider() { fil.innerHTML = ""; }
+// En fin d'exécution, la réponse chiffrée doit être à l'écran, pas sous le pli.
+function montrerReponse(e) {
+  const v = e.el.querySelector(".verdict, .alerte"); if (!v) return;
+  const haut = v.getBoundingClientRect().top - fil.getBoundingClientRect().top;
+  if (haut < 0 || haut > fil.clientHeight - 160) fil.scrollTop += haut - 12;
+}
 function accroche() {
   fil.innerHTML = `<div class="accroche">${icone("accueil-chat")}<h3>Quelle maladie voulez-vous devancer ?</h3><p>Les reins qui fatiguent chez le chat. Le diabète et la maladie de Cushing (un dérèglement hormonal) chez le chien. Les agents repèrent les animaux à risque et proposent lesquels faire revenir pour un bilan de santé. Rien ne part sans vous.</p></div>`;
-  $("#nouvelle").hidden = true;
+  $("#nouvelle").hidden = true; $("#pistes").hidden = false;
 }
 function ajouter(question, contexte, vivant) {
   const el = document.createElement("div"); el.className = "echange";
@@ -542,7 +582,7 @@ function ajouter(question, contexte, vivant) {
   const e = {el, sorties: [], fini: false, arret: false, erreur: null, ouverts: new Set(), debut: vivant ? Date.now() : null, duree: null, inconnue: false};
   parEl.set(el, e);
   const vide = fil.querySelector(".accroche"); if (vide) vide.remove();
-  fil.append(el); $("#nouvelle").hidden = false;
+  fil.append(el); $("#nouvelle").hidden = false; $("#pistes").hidden = true;
   rendre(e); enBas();
   return e;
 }
@@ -594,7 +634,7 @@ async function suivre(e) {
         const dem = e.sorties.find((s) => s.kind === "demande");
         if (dem && e.inconnue) { e.el.querySelector(".bulle").innerHTML = texte(dem.content); e.inconnue = false; }
         if (d.fini) { e.fini = true; e.arret = d.arret; e.erreur = d.erreur; e.duree = e.debut ? Math.round((Date.now() - e.debut) / 1000) : null; }
-        rendre(e); if (colle) enBas();
+        rendre(e); if (colle) enBas(); if (d.fini) montrerReponse(e);
       }
       if (d.fini) break;
       await new Promise((r) => setTimeout(r, 900));
@@ -629,10 +669,12 @@ $("#pistes").addEventListener("click", (ev) => { const b = ev.target.closest("bu
 
 /* L'historique : chaque exécution se relit comme une conversation. */
 let historique = [];
+// Le sujet d'abord : les questions commencent toutes de la même façon.
+const sujet = (r) => r.espece === "chien" ? (MALADIES[r.maladie] ? maj(MALADIES[r.maladie]) + " du chien" : "Chien senior") : r.espece === "chat" ? "Insuffisance rénale du chat" : esc(net(r.demande));
 async function chargerExecutions() {
   historique = (await api("/api/executions")).filter((r) => r.demande);     // les exécutions d'avant le chat n'ont pas de question
-  $("#executions").innerHTML = historique.length ? historique.map((r) => `<button type="button" data-id="${esc(r.run_id)}">
-    <b>${esc(net(r.demande))}</b><small>${heure(r.debut)} · ${ville(r.clinique)}${r.espece ? ", " + esc(r.espece) : ""}${MALADIES[r.maladie] ? ", " + MALADIES[r.maladie] : ""}</small>
+  $("#executions").innerHTML = historique.length ? historique.map((r) => `<button type="button" data-id="${esc(r.run_id)}" title="${esc(net(r.demande))}">
+    <b>${sujet(r)}</b><small>${heure(r.debut)} · ${ville(r.clinique)}</small>
     <span class="badge ${r.issue === "question" ? "ko" : r.issue ? "ok" : ""}">${r.issue === "question" ? "Arrêt" : r.issue ? "Campagne" : "Inachevée"}</span></button>`).join("")
     : `<div class="vide">${icone("vide")}<p>Aucune conversation enregistrée.</p></div>`;
 }
@@ -644,7 +686,7 @@ async function relire(id) {
   vider();
   const e = ajouter(dem ? dem.content : null, ctx, false);
   e.sorties = sorties; e.fini = true; e.arret = sorties.some((s) => s.kind === "question");
-  rendre(e); fil.scrollTop = 0;
+  rendre(e); fil.scrollTop = 0; montrerReponse(e);
 }
 $("#ouvrir-historique").onclick = () => tiroir(true);
 $("#fermer-historique").onclick = () => tiroir(false);
@@ -653,6 +695,13 @@ $("#executions").addEventListener("click", (ev) => { const b = ev.target.closest
 
 /* Décider */
 let ouverte = null, attente = [];
+/* La barre de « D'où vient le 37 ? » : la demande prévue par Timestral face aux bilans que la clinique peut faire. Tout vient du plan. */
+function barre(p) {
+  if (!p || !p.slots_total || p.demand_q50 == null || p.demand_q90 == null || p.free_at_q90 == null) return "";
+  const m = Math.max(p.slots_total, p.demand_q90), pc = (v) => (100 * Math.max(0, Math.min(v, m)) / m).toFixed(2) + "%";
+  return `<div class="jauge-barre" role="img" aria-label="${fr(p.demand_q50)} bilans prévus, jusqu'à ${fr(p.demand_q90)} en prévision haute, pour ${fr(p.slots_total)} possibles"><i class="prevu" style="width:${pc(p.demand_q50)}"></i><i class="monte" style="left:${pc(p.demand_q50)};width:${pc(p.demand_q90 - p.demand_q50)}"></i><i class="libre" style="left:${pc(p.demand_q90)};width:${pc(p.slots_total - p.demand_q90)}"></i></div>
+    <div class="jauge-legende"><span><i class="prevu"></i>${fr(p.demand_q50)} bilans prévus</span><span><i class="monte"></i>jusqu'à ${fr(p.demand_q90)} en prévision haute</span><span><i class="libre"></i>du temps pour ${fr(p.free_at_q90)} bilans de plus</span></div>`;
+}
 function graphe(p) {
   // Un an de bilans par semaine, puis les 8 semaines prévues. L'échelle part de zéro.
   const h = p.historique.map((r) => +r[1]), f = p.prevision || [];
@@ -786,6 +835,30 @@ $("#theme").onclick = () => {
   const lancer = () => { if (!boucle) boucle = requestAnimationFrame(pas); };
   nav.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; x = e.clientX; lancer(); });
   nav.addEventListener("pointerleave", () => { x = null; lancer(); });
+})();
+
+/* Le chat de l'accueil : le dessin d'origine, découpé en calques SVG (corps, yeux, loupe, reflet) qu'anime la feuille de style. Ni requête ni dépendance. */
+(() => {
+  const ns = "http://www.w3.org/2000/svg";
+  document.querySelectorAll(".accueil > img.dessin").forEach((img, i) => {
+    const id = "flair-cat-" + i, svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", img.className + " flair-search");
+    svg.setAttribute("viewBox", "0 0 523 640"); svg.setAttribute("width", "523"); svg.setAttribute("height", "640");
+    svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+    svg.innerHTML = `<defs><image id="${id}-art" width="523" height="640"/>
+        <mask id="${id}-base" maskUnits="userSpaceOnUse" x="0" y="0" width="523" height="640"><rect width="523" height="640" fill="white"/><path d="M0 0H182V193L131 231L117 270H0Z" fill="black"/></mask>
+        <clipPath id="${id}-lens"><path d="M0 0H182V193L131 231L117 280H0Z"/></clipPath>
+        <clipPath id="${id}-eyes"><path d="M245 150H267V175H245Z M320 153H343V176H320Z"/></clipPath>
+        <clipPath id="${id}-glass"><ellipse cx="94" cy="139" rx="57" ry="78" transform="rotate(12 94 139)"/></clipPath></defs>
+      <g class="cat-breathe"><g class="cat-lean">
+        <use href="#${id}-art" mask="url(#${id}-base)"/>
+        <path d="M245 150H267V175H245Z M320 153H343V176H320Z" fill="#fff"/>
+        <g class="cat-gaze"><g class="cat-focus"><g class="cat-blink"><use href="#${id}-art" clip-path="url(#${id}-eyes)"/></g></g></g>
+        <g class="cat-lens"><use href="#${id}-art" clip-path="url(#${id}-lens)"/><g clip-path="url(#${id}-glass)"><path class="cat-glint" d="M36 40H49L112 230H99Z" fill="#ee866b"/></g></g>
+      </g></g>`;
+    svg.querySelector("image").setAttribute("href", img.currentSrc || img.src);
+    img.replaceWith(svg);
+  });
 })();
 
 chargerEtat().then(() => {
