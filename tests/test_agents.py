@@ -86,7 +86,7 @@ class FakeLLM:
         self.replies = list(replies)
         self.seen = []
 
-    def chat(self, messages, *, model=None, tools=None, json_mode=False):
+    def chat(self, messages, *, model=None, tools=None, json_mode=False, effort=None):
         self.seen.append({"model": model, "messages": messages})
         reply = self.replies.pop(0)
         return reply(messages) if callable(reply) else reply

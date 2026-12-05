@@ -156,7 +156,7 @@ def data_agent(run: Run, demande: str) -> dict:
     trace_safely("update_current_span", input={"demande": demande})
     schema = SCHEMA.format(db=run.db.database)
     reply = run.chat([{"role": "system", "content": DATA_PROMPT.format(schema=schema)},
-                      {"role": "user", "content": demande}], model=run.llm.worker, json_mode=True)
+                      {"role": "user", "content": demande}], model=run.llm.worker, json_mode=True, effort="low")
     try:
         sql = guard.check_select(_json(reply.content)["sql"], run.db.database)
     except (ValueError, KeyError, TypeError) as error:
@@ -252,7 +252,7 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
              "backtest": raw["backtest"], "controles": checks, "verdict_des_controles": measured}
     reply = run.chat([{"role": "system", "content": CRITIC_PROMPT},
                       {"role": "user", "content": json.dumps(facts, ensure_ascii=False, default=str)}],
-                     model=run.llm.worker, json_mode=True)
+                     model=run.llm.worker, json_mode=True, effort="low")
     try:
         opinion = _json(reply.content)
         said = opinion.get("verdict") if opinion.get("verdict") in plan.ORDER else "prudence"
@@ -307,7 +307,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
              "exemples": [{"score": cat["score"], "faits": cat["facts"]} for cat in cats[:3]]}
     reply = run.chat([{"role": "system", "content": DRAFTER_PROMPT},
                       {"role": "user", "content": json.dumps(brief, ensure_ascii=False, default=str)}],
-                     model=run.llm.worker, json_mode=True)
+                     model=run.llm.worker, json_mode=True, effort="low")
     draft, corrected = {}, False
     try:
         parsed = _json(reply.content)

@@ -74,9 +74,11 @@ class MistralLLM:
 
     @observe(name="mistral.chat", as_type="generation", capture_input=False, capture_output=False)
     def chat(self, messages: list[dict], *, model: str | None = None, tools: list[dict] | None = None,
-             json_mode: bool = False) -> Reply:
+             json_mode: bool = False, effort: str | None = None) -> Reply:
         model = model or self.orchestrator
         kwargs = {"model": model, "messages": messages, "temperature": 0.1}
+        if effort:
+            kwargs["reasoning_effort"] = effort          # « low » pour les agents : plus rapide, moins cher
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
