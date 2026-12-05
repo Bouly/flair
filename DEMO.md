@@ -16,7 +16,7 @@ Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 |---|---|---|---|
 | 0:00 | **Accueil** | Aucun | « Un chat sur trois meurt dans le mois du diagnostic. Son poids décrochait 21 mois avant. » |
 | 0:30 | **Chat** | Cliquer **Insuffisance rénale du chat** | « On pose la question. Mistral Large 4 planifie, Timestral prévoit, le critique vérifie. » |
-| 1:30 | **Chat** | Lire la réponse | « 37 propriétaires à rappeler, ça tient 9 fois sur 10. » |
+| 1:30 | **Chat** | Lire la réponse | « 37 propriétaires à rappeler sans risque : la clinique aura assez de places 9 fois sur 10. » |
 | 1:45 | **Chat** | Déplier **Timestral prévoit**, puis **Trace Langfuse** | « Chaque étape se déplie : la prévision, le SQL, le coût. Deux centimes par question. » |
 | 2:30 | **Chat** | **Historique**, ouvrir la conversation marquée **Arrêt** | « La demande dépasse les créneaux. Les agents s'arrêtent et demandent. C'est dans le code. » |
 | 3:15 | **Décider** | Ouvrir « Paris, chat », **Valider** | « Rien ne part sans le vétérinaire. » |

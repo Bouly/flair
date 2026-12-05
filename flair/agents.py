@@ -81,8 +81,8 @@ Règles :
    agent_donnees sert à vérifier UN point de l'historique : une seule demande, courte et précise, pas plus.
 4. Si agent_critique répond « demander_humain », n'insiste pas : transmets sa question au vétérinaire.
 5. Ta réponse finale, en français, en 3 phrases courtes, sans gras ni liste ni identifiant technique :
-   la décision avec ses deux nombres (le nombre prudent, qui tient 9 fois sur 10, et le nombre maximal, qui
-   tient 1 fois sur 2), puis la raison, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
+   la décision avec ses deux nombres, dits ainsi : « Rappelez N propriétaires : la clinique aura assez de places
+   pour les recevoir 9 fois sur 10. Au-delà, jusqu'à M, il y a 1 risque sur 2 de manquer de places. », puis la raison, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
    Tu écris pour un vétérinaire : jamais « q10 », « q50 », « q90 », « médiane » ni « quantile ».
 
 Clinique concernée : {clinic}. Date du jour : {today}.
@@ -103,8 +103,8 @@ variable, pas de code, pas d'anglais. N'invente aucun chiffre : cite ceux qu'on 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
 (voir « sujet »). Rédige, en français simple, pour un vétérinaire pressé.
 Réponds uniquement par un JSON :
-{"recommandation": "2 phrases : combien de propriétaires rappeler pour que les créneaux suffisent 9 fois sur 10,
-et jusqu'à combien si on accepte que cela ne tienne qu'1 fois sur 2. Reprends exactement les nombres du plan.
+{"recommandation": "2 phrases, sur ce modèle : « Rappelez N propriétaires : la clinique aura assez de places pour
+les recevoir 9 fois sur 10. Au-delà, jusqu'à M, il y a 1 risque sur 2 de manquer de places. » Reprends exactement les nombres du plan.
 Jamais « q10 », « q50 », « q90 », « médiane » ni « quantile ».",
  "compromis": "1 phrase : ce qu'on risque dans chaque cas.",
  "message_proprietaire": "le SMS au propriétaire, 300 caractères au plus, sans diagnostic ni alarme, avec [NOM_ANIMAL] et [CLINIQUE]."}
@@ -364,8 +364,8 @@ def _record_stop(run: Run, name: str, raw: dict, critique: dict) -> None:
 
 
 def _fallback_text(numbers: plan.CapacityPlan) -> str:
-    return (f"Rappeler {numbers.recall_safe} propriétaires dès maintenant : les créneaux suffisent 9 fois sur 10. "
-            f"Monter jusqu'à {numbers.recall_at_median} si on accepte que cela ne tienne qu'1 fois sur 2.")
+    return (f"Rappeler {numbers.recall_safe} propriétaires dès maintenant : la clinique aura assez de places pour les recevoir 9 fois sur 10. "
+            f"Au-delà, jusqu'à {numbers.recall_at_median}, il y a 1 risque sur 2 de manquer de places.")
 
 
 @observe(name="agent_redacteur", as_type="agent", capture_input=False)
@@ -422,6 +422,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
               "recommandation": payload["recommandation"], "compromis": payload["compromis"],
               "hypothese": payload["hypothese"], "chats_signales_disponibles": len(cats),
               "trois_premiers_chats": [{"score": cat["score"], "faits": cat["facts"]} for cat in cats[:3]],
+              "animaux_a_rappeler_d_abord": [{"cle": cat["cat_key"], "score": cat["score"], "faits": cat["facts"]} for cat in cats[:5]],
               "rappel": "Rien n'est envoyé : la proposition attend la validation du vétérinaire."}
     run.log("agent_redacteur", "proposition", result)
     return result

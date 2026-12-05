@@ -408,6 +408,11 @@ const TIRETS = new RegExp("\\s*[" + String.fromCharCode(8212, 8211) + "]\\s*", "
 // Les cliniques simulées portent une lettre dans les données et un nom de ville à l'écran.
 const VILLES = {A: "Lyon", B: "Marseille", C: "Toulouse", D: "Nice", E: "Paris", F: "Nantes", G: "Bordeaux", H: "Lille"};
 const ville = (c) => VILLES[c] || c || "?";
+// Les animaux sont simulés : la page leur donne un prénom, toujours le même pour une même clé.
+const PRENOMS = ["Moka", "Luna", "Simba", "Nala", "Oscar", "Cookie", "Tigrou", "Plume", "Roxy", "Max", "Mimi", "Rocky", "Caramel", "Nougat", "Pixel", "Ulysse", "Praline", "Biscotte", "Filou", "Maya", "Gribouille", "Olaf", "Vanille", "Sushi"];
+const prenom = (cle) => { const n = parseInt(String(cle).replace(/\D/g, ""), 10) || 0; return PRENOMS[n % PRENOMS.length]; };
+const risque = (score) => (score >= 6 ? ["ko", "Très élevé"] : score >= 4 ? ["warn", "Élevé"] : ["", "À surveiller"]);
+const animaux = (liste) => `<table><thead><tr><th>À rappeler d'abord</th><th>Risque</th><th>Sur quoi ça se base</th></tr></thead><tbody>${liste.map((k) => { const [ton, lib] = risque(+k.score); return `<tr><td><b>${prenom(k.cle)}</b></td><td><span class="badge ${ton}">${lib}</span></td><td>${esc(net((k.faits || []).join(", ")))}</td></tr>`; }).join("")}</tbody></table>`;
 const net = (s) => String(s ?? "").replace(TIRETS, ", ").replace(/\bclinique ([A-H])\b/g, (m, c) => "clinique de " + VILLES[c]);
 const texte = (s) => esc(net(s)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
 const fr = (n, d = 0) => Number(n).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -495,11 +500,12 @@ function rendre(e) {
   else if (e.fini && prop) {
     const p = prop.content.plan;
     verdict = `<div class="verdict"><div class="nombres">
-        <div><strong>${fr(p.recall_safe)}</strong><span>propriétaires à rappeler</span><small>tient 9 fois sur 10</small></div>
-        <div><strong>${fr(p.recall_at_median)}</strong><span>au maximum</span><small>tient 1 fois sur 2</small></div>
+        <div><strong>${fr(p.recall_safe)}</strong><span>à rappeler sans risque</span><small>assez de places 9 fois sur 10</small></div>
+        <div><strong>${fr(p.recall_at_median)}</strong><span>au grand maximum</span><small>1 risque sur 2 de manquer de places</small></div>
         <div><strong>${fr(p.demand_q50)}</strong><span>bilans prévus</span><small>par Timestral, sur 8 semaines</small></div></div>
       <p class="texte">${texte(dec ? dec.content : prop.content.recommandation)}</p>
-      <div class="ligne"><a class="btn noir" href="#decider" data-prop="${esc(prop.content.proposition_id)}">Voir la proposition</a>${trace}</div></div>`;
+      ${(prop.content.animaux_a_rappeler_d_abord || []).length ? animaux(prop.content.animaux_a_rappeler_d_abord) : ""}
+      <div class="ligne"><a class="btn noir" href="#decider" data-prop="${esc(prop.content.proposition_id)}">Voir toute la liste</a>${trace}</div></div>`;
   } else if (e.fini && dec) verdict = `<div class="verdict"><p class="texte">${texte(dec.content)}</p><div class="ligne">${trace}</div></div>`;
   const relance = de(["relance"]).length ? `<p class="petit">Mistral Large 4 n'avait lancé aucun agent : le code l'a relancé.</p>` : "";
   e.el.querySelector(".reponse").innerHTML = `<div class="qui-parle">Flair${badge}${meta ? `<span class="petit">${meta}</span>` : ""}</div><div class="suite">${rangs}</div>${relance}${verdict}`;
@@ -655,17 +661,15 @@ function proposition(p) {
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
   return `<div class="ecran"><div class="ligne entre"><h3>${ville(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
       <div class="kpis" style="margin-top:14px">
-        <div class="kpi"><span>Propriétaires à rappeler</span><strong>${fr(pl.recall_safe)}</strong><small>tient 9 fois sur 10</small></div>
-        <div class="kpi"><span>Au maximum</span><strong>${fr(pl.recall_at_median)}</strong><small>tient 1 fois sur 2</small></div>
+        <div class="kpi"><span>À rappeler sans risque</span><strong>${fr(pl.recall_safe)}</strong><small>assez de places 9 fois sur 10</small></div>
+        <div class="kpi"><span>Au grand maximum</span><strong>${fr(pl.recall_at_median)}</strong><small>1 risque sur 2 de manquer de places</small></div>
         <div class="kpi"><span>Bilans prévus sur 8 semaines</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}</small></div>
       </div>
       <div style="margin:16px 0 4px">${graphe(p)}</div>
       <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p>
       <div class="ligne" style="margin-top:16px"><button type="button" class="btn noir" data-action="valider">Valider</button><button type="button" class="btn" data-action="ecarter">Écarter</button><a class="btn" href="#chat" data-run="${esc(p.run_id)}">Voir le travail des agents</a><span class="petit" id="retour"></span></div>
     </div>
-    <div class="ecran"><table><thead><tr><th>À rappeler d'abord</th><th>Pourquoi</th></tr></thead><tbody>
-      ${d.slice(0, 5).map((k) => `<tr><td><code>${esc(k.cat_key)}</code></td><td>${esc(net((k.facts || []).join(", ")))}</td></tr>`).join("")}
-      </tbody></table></div>`;
+    <div class="ecran">${animaux(d.slice(0, 12).map((k) => ({cle: k.cat_key, score: k.score, faits: k.facts})))}</div>`;
 }
 async function chargerAttente(garder) {
   const d = await api("/api/en-attente"); attente = d.propositions;
