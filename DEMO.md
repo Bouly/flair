@@ -3,38 +3,40 @@
 Suit les cinq étapes demandées par les organisateurs : la question ou l'événement, le plan de
 l'orchestrateur, le SQL et l'appel de prévision, la décision avec sa fourchette, la trace Langfuse.
 
-**Aucune commande pendant la démo.** Tout se fait dans la page Flair, en quatre onglets.
+**Aucune commande pendant la démo.** Tout se fait dans la page Flair, à la direction artistique de
+Treats. Le menu est le dock en bas de l'écran : Accueil, Demander, Agents, Décider, Preuves.
 
 ## Avant de monter sur scène
 
 Une seule commande, lancée avant, à laisser tourner :
 
 ```bash
-uv run streamlit run app.py
+uv run python -m flair.server
 ```
 
 Puis, dans le navigateur :
 
-1. Ouvrir la page Flair (`http://localhost:8501`) et, dans un second onglet, le projet Langfuse.
-2. Dans la page Flair, onglet **1 · Demander** : clinique **E**. Le compteur doit afficher 14 créneaux
-   par semaine. S'il affiche autre chose, cliquer sur **Rétablir**.
-3. Écrire son nom dans le champ de gauche (il sert à valider).
-4. Cliquer une fois sur **Lancer les agents** pour chauffer Timestral, puis ignorer le résultat.
+1. Ouvrir la page Flair (`http://localhost:8600`) et, dans un second onglet, le projet Langfuse.
+2. Dans le dock, **Demander** : clinique **E**. Le compteur doit afficher 14 créneaux par semaine.
+   S'il affiche autre chose, cliquer sur **Rétablir**.
+3. Dans le dock, **Décider** : écrire son nom dans le champ de gauche (il sert à valider).
+4. Revenir sur **Accueil** : c'est l'écran de départ de la démo.
 
-## 0:00 — Le problème (30 s, sans toucher à l'écran)
+## 0:00 — Le problème (30 s, sur l'écran d'accueil)
 
 « Un chat sur trois meurt dans le mois où on découvre son insuffisance rénale. Pourtant son poids
 décroche près de deux ans avant. Les cliniques ont les signaux ; ce qui leur manque, c'est de savoir
 combien de chats elles peuvent rappeler sans saturer leur agenda. »
 
-## 0:30 — Un événement, et les agents en direct (onglet 1 · Demander)
+## 0:30 — Un événement, et les agents en direct (dock : Demander)
 
 « Un vétérinaire est absent huit semaines : la clinique E passe de 14 à 9 créneaux de bilan par semaine. »
 
-1. Cliquer sur **Appliquer** : le compteur passe à 9.
+1. Cliquer sur **Déclarer l'absence** : le compteur passe à 9, sa barre devient rouge.
 2. Cliquer sur **Lancer les agents**.
 
-Les étapes s'affichent une à une, pendant environ une minute. À commenter au fil de l'eau :
+À gauche, les cinq étapes se cochent une à une. À droite, chaque sortie d'agent s'affiche, pendant
+environ une minute. À commenter au fil de l'eau :
 
 - **Le plan de l'orchestrateur** (Mistral Large 4) : ses étapes, avec l'agent de chacune.
 - **L'agent de prévision** : `Timestral-28M`, 84 bilans seniors chat prévus, entre 60 et 97. La colonne
@@ -48,7 +50,7 @@ le code dès que le critique le prononce : le modèle ne peut pas passer outre. 
 
 Cliquer sur **Rétablir** : le compteur revient à 14.
 
-## 1:45 — Le vétérinaire décide (onglet 3 · Décider)
+## 1:45 — Le vétérinaire décide (dock : Décider)
 
 Deux éléments attendent : la question qu'on vient de voir, et une proposition faite sans incident.
 Sur la proposition :
@@ -58,17 +60,17 @@ Sur la proposition :
   demande suit la médiane**.
 - Les 37 chats à rappeler d'abord, avec leurs faits (« Poids −11 % en un an », « Créatinine jamais
   recontrôlée »).
-- Effacer le nom à gauche et cliquer **Valider** : refusé. Remettre le nom, valider : « 37 messages
-  préparés au bac à sable, aucun envoi réel ».
+- Effacer le nom à gauche et cliquer **Valider la campagne** : refusé. Remettre le nom, valider :
+  « 37 messages préparés au bac à sable, aucun envoi réel ».
 
 Phrase à dire : « Rien ne part. Et une validation écrite par un agent est refusée par le code :
 c'est testé. »
 
-## 2:45 — La trace (onglet 2 · Ce que les agents ont fait, puis Langfuse)
+## 2:45 — La trace (dock : Agents, puis Langfuse)
 
 Choisir dans la liste l'exécution de la clinique E qui porte la proposition `prop-d35a7f64`. Tout est
 relu dans ClickHouse, rien n'est recalculé. Descendre jusqu'en bas : jetons, coût, puis cliquer sur
-**Ouvrir la trace de cette exécution dans Langfuse**.
+**Ouvrir la trace Langfuse**.
 
 Dans Langfuse :
 
@@ -77,7 +79,7 @@ Dans Langfuse :
 - La durée et le coût : environ 0,03 $ par exécution.
 - Les notes : verdict du critique, résultat du backtest, coût.
 
-## 3:45 — Les preuves, y compris ce qui a raté (onglet 4 · Les preuves)
+## 3:45 — Les preuves, y compris ce qui a raté (dock : Preuves)
 
 L'histoire à raconter, en suivant la page de haut en bas :
 
@@ -90,7 +92,7 @@ L'histoire à raconter, en suivant la page de haut en bas :
 5. **Vérifiée à l'aveugle** sur 84 décisions de séries réelles jamais regardées, avec la règle écrite
    avant : le nombre « sûr » tient dans 94 % des cas, la médiane tombe juste à 50 %.
 
-À dire sans détour (c'est la dernière partie de la page) :
+À dire sans détour (c'est le bloc « Ce qui reste » de la page) :
 
 - **La démo tourne sur des cliniques simulées** ; les vérifications, elles, sont sur du réel.
 - **Le recalage a un prix** : la fourchette s'élargit, donc le nombre « sûr » baisse.
@@ -99,8 +101,8 @@ L'histoire à raconter, en suivant la page de haut en bas :
 
 ## Si quelque chose casse
 
-- **L'exécution en direct ne finit pas** : passer à l'onglet 2 et choisir l'exécution de la clinique E
-  marquée `prop-e2fcdf50` : c'est le même incident, déjà enregistré.
+- **L'exécution en direct ne finit pas** : dans le dock, **Agents**, choisir l'exécution de la
+  clinique E marquée `prop-e2fcdf50` : c'est le même incident, déjà enregistré.
 - **La page ne répond plus** : recharger l'onglet du navigateur. Les exécutions passées restent
   dans ClickHouse.
 - **Pas de réseau** : les fichiers de `results/` et ce document suffisent pour raconter la démo.
@@ -114,5 +116,5 @@ L'histoire à raconter, en suivant la page de haut en bas :
 
 Projet Langfuse : https://cloud.langfuse.com/project/cmxabkrbd002xad0gxemkmm1n
 
-En secours, les mêmes actions existent en ligne de commande : `flair.run`, `flair.replay`,
-`flair.incident` (voir le README).
+En secours : l'ancienne page (`uv run streamlit run app.py`, mêmes fonctions sans l'habillage), ou
+la ligne de commande (`flair.run`, `flair.replay`, `flair.incident`, voir le README).

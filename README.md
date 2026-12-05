@@ -182,12 +182,14 @@ uv run python -m flair.decision_calibree reel_aveugle   # la même, avec le reca
 uv run python -m flair.run --clinic E
 uv run python -m flair.run --clinic B
 uv run python -m flair.replay        # relit la dernière exécution depuis ClickHouse
-uv run streamlit run app.py          # le front : toute la démo, sans autre commande
+uv run python -m flair.server        # le front, sur http://localhost:8600 : toute la démo, sans autre commande
 ```
 
-Le front (`app.py`) a quatre onglets : demander (lancer les agents, injecter l'absence d'un
-vétérinaire), ce que les agents ont fait (relu dans ClickHouse), décider (valider ou écarter), et
-les preuves (backtests et vérifications).
+Le front (`web/index.html`, servi par `flair/server.py`) suit la direction artistique de Treats, avec
+le dock du kit en menu. Cinq vues : accueil, demander (lancer les agents, réduire les créneaux),
+agents (chaque étape relue dans ClickHouse), décider (valider ou écarter), preuves (backtests et
+vérifications). La police Satoshi n'est pas commitée : sans elle, la page prend la police du système.
+Une version Streamlit plus simple reste disponible (`uv run streamlit run app.py`).
 
 Aucune donnée ni aucune clé n'est commitée.
 

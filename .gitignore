@@ -14,3 +14,6 @@ __pycache__/
 .ruff_cache/
 
 .DS_Store
+
+# Police Satoshi : licence Fontshare, à ne pas redistribuer
+web/assets/fonts/

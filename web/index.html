@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flair</title>
+<style>
+{{FONT}}
+:root{
+  --background:#f4f5f7;--foreground:#111316;--card:#ffffff;--muted:#f1f2f4;--muted-foreground:#686c73;
+  --secondary-foreground:#3f4650;--border:#e4e5e9;--input:#e4e5e9;
+  --brand:#111316;--brand-foreground:#ffffff;--brand-bg:#eceef1;--brand-border:#d3d6db;--sidebar:#fbfbfc;
+  --ok:#1f6e4b;--ok-bg:#e7f2ec;--ok-border:#c8e0d3;--warn:#8a5a16;--warn-bg:#fbf0df;--warn-border:#f0e0c6;
+  --info:#2e5aac;--info-bg:#e8eef9;--info-border:#d3e0f4;--ko:#b3261e;--ko-bg:#fdf6f5;--ko-border:#e7c4c0;
+  --el-rest:0 1px 3px rgb(17 19 22 / .05);--pop-shadow:0 10px 28px rgb(17 19 22 / .12);
+  --toile:#ffffff;--brume:#f5f5f7;--filet:#d6d6d6;--encre:#1d1d1f;--encre-attenuee:#707070;
+  --degrade-produit:radial-gradient(115% 90% at 50% 0%,#fdfdfe 0%,#f3f3f6 32%,transparent 72%),
+                    linear-gradient(180deg,#e6e6eb 0%,#cfcfd7 100%);
+  --font:"Satoshi Variable",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --background:#161616;--foreground:#fafafa;--card:#222222;--muted:#2e2e2e;--muted-foreground:#a6a6a6;
+  --secondary-foreground:#d4d4d4;--border:rgb(255 255 255 / .1);--input:rgb(255 255 255 / .35);
+  --brand:#f4f5f7;--brand-foreground:#16181b;--brand-bg:#26282c;--brand-border:#3f4248;--sidebar:#1d1d1d;
+  --ok:#37c283;--ok-bg:#082014;--ok-border:#155e39;--warn:#e8a33d;--warn-bg:#271b09;--warn-border:#573e14;
+  --info:#6aa8f8;--info-bg:#0b1727;--info-border:#1e3a5f;--ko:#f08a80;--ko-bg:#2a1210;--ko-border:#6b2a24;
+  --el-rest:0 1px 3px rgb(0 0 0 / .45);--pop-shadow:0 10px 28px rgb(0 0 0 / .55);
+  --toile:#0f0f10;--brume:#18191b;--filet:#34353a;--encre:#f5f5f7;--encre-attenuee:#a1a1a6;
+  --degrade-produit:radial-gradient(115% 90% at 50% 0%,#404146 0%,#26272a 32%,transparent 72%),
+                    linear-gradient(180deg,#18191b 0%,#000000 100%);
+}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --background:#161616;--foreground:#fafafa;--card:#222222;--muted:#2e2e2e;--muted-foreground:#a6a6a6;
+  --secondary-foreground:#d4d4d4;--border:rgb(255 255 255 / .1);--input:rgb(255 255 255 / .35);
+  --brand:#f4f5f7;--brand-foreground:#16181b;--brand-bg:#26282c;--brand-border:#3f4248;--sidebar:#1d1d1d;
+  --ok:#37c283;--ok-bg:#082014;--ok-border:#155e39;--warn:#e8a33d;--warn-bg:#271b09;--warn-border:#573e14;
+  --info:#6aa8f8;--info-bg:#0b1727;--info-border:#1e3a5f;--ko:#f08a80;--ko-bg:#2a1210;--ko-border:#6b2a24;
+  --el-rest:0 1px 3px rgb(0 0 0 / .45);--pop-shadow:0 10px 28px rgb(0 0 0 / .55);
+  --toile:#0f0f10;--brume:#18191b;--filet:#34353a;--encre:#f5f5f7;--encre-attenuee:#a1a1a6;
+  --degrade-produit:radial-gradient(115% 90% at 50% 0%,#404146 0%,#26272a 32%,transparent 72%),
+                    linear-gradient(180deg,#18191b 0%,#000000 100%);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--background);color:var(--foreground);font-family:var(--font);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.ic{width:18px;height:18px;flex:none}
+.dessin.sombre{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dessin.clair{display:none}
+  :root:not([data-theme="light"]) .dessin.sombre{display:block}}
+:root[data-theme="dark"] .dessin.clair{display:none}
+:root[data-theme="dark"] .dessin.sombre{display:block}
+
+/* La coque : un panneau arrondi, et en pied le logo, le dock et deux chiffres. */
+.app{min-height:100vh;padding:16px 16px 104px}
+.panneau{max-width:1240px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:16px;
+  box-shadow:var(--el-rest);min-height:calc(100vh - 120px);padding:36px 40px 44px}
+.pied{position:fixed;left:0;right:0;bottom:0;height:88px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  gap:16px;padding:0 28px 12px;background:var(--background)}
+.marque{display:flex;align-items:baseline;gap:10px;color:var(--foreground)}
+.logo{height:19px;width:auto;display:block}
+.marque span{font-size:15px;font-weight:600;color:var(--muted-foreground)}
+.dock{display:flex;align-items:flex-end;gap:16px;height:64px;padding:0 16px 12px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;box-shadow:var(--el-rest)}
+.dock a{--d:var(--dock-d,40px);position:relative;display:flex;align-items:center;justify-content:center;flex:none;
+  width:var(--d);height:var(--d);border-radius:50%;background:var(--muted);color:var(--foreground);text-decoration:none;outline:none}
+.dock a:hover{background:var(--brand-bg)}
+.dock a:focus-visible{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--foreground)}
+.dock a .ic{width:50%;height:50%}
+.dock a[aria-current="page"]{background:var(--brand);color:var(--brand-foreground)}
+.dock a[aria-current="page"]::after{content:"";position:absolute;top:100%;left:50%;margin-top:4px;width:4px;height:4px;
+  border-radius:50%;background:var(--foreground);transform:translateX(-50%)}
+.dock a b{position:absolute;bottom:100%;left:50%;margin-bottom:8px;transform:translate(-50%,4px);padding:2px 8px;
+  border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--foreground);font-size:12px;font-weight:500;
+  white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.dock a:hover b,.dock a:focus-visible b{opacity:1;transform:translate(-50%,0)}
+.chiffres{display:flex;justify-content:flex-end;align-items:center;gap:22px}
+.chiffres div{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.chiffres strong{font-size:19px;font-weight:600}
+.chiffres span{font-size:12px;color:var(--muted-foreground)}
+.theme{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--card);display:flex;
+  align-items:center;justify-content:center;cursor:pointer}
+.theme .lune{display:none}
+:root[data-theme="dark"] .theme .lune{display:block}
+:root[data-theme="dark"] .theme .soleil{display:none}
+
+.vue{display:none}
+.vue.active{display:block}
+h1{font-size:clamp(36px,6.2vw,72px);font-weight:600;letter-spacing:-.025em;line-height:1.02}
+h1 em,h2 em{font-style:normal;color:var(--muted-foreground)}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+h3{font-size:25px;font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.gris{color:var(--muted-foreground)}
+.petit{font-size:12px;color:var(--muted-foreground)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--border);
+  background:var(--card);font-weight:500;cursor:pointer;text-decoration:none;color:var(--foreground);transition:background .15s}
+.btn:hover{background:var(--muted)}
+.btn.noir{background:var(--brand);color:var(--brand-foreground);border-color:var(--brand)}
+.btn.noir:hover{opacity:.88;background:var(--brand)}
+.btn[disabled]{opacity:.55;cursor:default}
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:5px;font-size:12px;font-weight:500;
+  border:1px solid var(--border);background:var(--muted);color:var(--secondary-foreground);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+.badge.ko{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
+.badge.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info)}
+.champ{width:100%;border:1px solid var(--input);border-radius:8px;background:var(--card);padding:9px 12px;outline:none}
+.champ:focus{border-color:var(--foreground)}
+textarea.champ{resize:vertical;min-height:84px;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-foreground);text-align:left;
+  padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--muted);overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+
+/* Accueil : tient sur un écran. */
+.accueil{display:grid;grid-template-columns:1.25fr .75fr;gap:28px 40px;align-items:center}
+.accueil .chapeau{font-size:18px;color:var(--secondary-foreground);max-width:36em;margin:16px 0 22px}
+.accueil .actions{display:flex;gap:10px;flex-wrap:wrap}
+.accueil .dessin{width:100%;max-width:300px;height:auto;justify-self:center;margin:0 auto}
+.rail{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.rail div{padding:14px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--border);background:var(--sidebar)}
+.rail div:last-child{border-right:0}
+.rail strong{display:flex;align-items:center;gap:8px;font-weight:600}
+.rail span{font-size:12.5px;color:var(--muted-foreground)}
+.avant-apres{border:1px solid var(--border);border-radius:14px;padding:6px 18px}
+.avant-apres p{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.avant-apres p:last-child{border-bottom:0}
+.avant-apres s{color:var(--muted-foreground)}
+.avant-apres .tete{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-foreground)}
+.faits{display:grid;gap:14px}
+.faits div{display:grid;grid-template-columns:124px 1fr;gap:14px;align-items:baseline}
+.faits strong{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.faits span{font-size:13.5px;color:var(--secondary-foreground)}
+
+/* Le motif d'étape : une colonne qui reste visible, et l'écran dans un cadre. */
+.tete-vue{display:flex;align-items:center;gap:22px;margin-bottom:26px}
+.tete-vue .dessin{width:92px;height:auto;flex:none}
+.etape{display:grid;grid-template-columns:320px minmax(0,1fr);gap:36px;align-items:start}
+.colonne{position:sticky;top:24px;display:flex;flex-direction:column;gap:14px}
+.repere{font-size:12px;color:var(--muted-foreground)}
+.etats{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.etats li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:14px;color:var(--secondary-foreground)}
+.etats li .coche{width:20px;height:20px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none;color:transparent}
+.etats li .coche .ic{width:13px;height:13px}
+.etats li.encours{background:var(--muted);color:var(--foreground)}
+.etats li.encours .coche{border-color:var(--warn);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 10px var(--warn)}
+.etats li.fait .coche{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.etats li.stop .coche{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
+.etats li.fait,.etats li.stop{color:var(--foreground)}
+.qui{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;font-size:13.5px;padding-top:12px;border-top:1px solid var(--border)}
+.qui dt{color:var(--muted-foreground)}
+.qui dd{margin:0}
+.cadre{background:var(--degrade-produit);border-radius:14px;padding:28px}
+.ecran{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--pop-shadow);padding:20px;font-size:13.5px}
+.ecran+.ecran{margin-top:16px}
+.ligne{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.entre{justify-content:space-between}
+.libelle{font-size:12px;color:var(--muted-foreground);margin-bottom:6px;display:block}
+.cliniques{display:flex;gap:6px;flex-wrap:wrap}
+.cliniques button{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:600;cursor:pointer}
+.cliniques button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground);border-color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;color:var(--muted-foreground)}
+.kpi strong{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.kpi small{font-size:12px;color:var(--muted-foreground)}
+.barre{height:4px;border-radius:2px;background:var(--muted);margin-top:8px;overflow:hidden}
+.barre i{display:block;height:100%;background:var(--foreground);border-radius:2px;transition:width .19s}
+.barre.bas i{background:var(--ko)}
+.pas{display:inline-flex;align-items:center;border:1px solid var(--input);border-radius:8px;overflow:hidden}
+.pas button{width:34px;height:36px;border:0;background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pas button:hover{background:var(--muted)}
+.pas output{min-width:38px;text-align:center;font-weight:600}
+.sortie{display:flex;flex-direction:column;gap:12px}
+.sortie h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sortie p{font-size:13.5px}
+.texte b{font-weight:600}
+.alerte{border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.alerte.ko{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
+.alerte.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.alerte.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info)}
+.liste{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto}
+.liste button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;
+  border-radius:8px;border:0;background:none;cursor:pointer;font-size:13.5px}
+.liste button:hover{background:var(--muted)}
+.liste button[aria-pressed="true"]{background:var(--brand-bg)}
+.vide{display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 16px;text-align:center;color:var(--muted-foreground)}
+.vide .dessin{width:120px;height:auto}
+.graphe{width:100%;height:auto;display:block}
+.legende{display:flex;gap:16px;font-size:12px;color:var(--muted-foreground);margin-top:6px;flex-wrap:wrap}
+.legende i{display:inline-block;width:14px;height:2px;background:var(--foreground);vertical-align:middle;margin-right:6px}
+.legende i.prev{background:var(--info)}
+.legende i.bande{height:8px;background:var(--info-bg);border:1px solid var(--info-border)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.reste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.reste li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px}
+.reste li .ic{margin-top:2px;color:var(--warn)}
+.reste li.tient .ic{color:var(--ok)}
+.reste li span{display:block;font-size:13px;color:var(--muted-foreground)}
+.bloc{border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.bloc h3{font-size:18px;margin-bottom:12px}
+@media (max-width:900px){
+  .app{padding:8px 8px 96px}.panneau{padding:22px 16px 28px;border-radius:14px}
+  .accueil,.etape,.deux{grid-template-columns:1fr}.colonne{position:static}.cadre{padding:12px}
+  .rail{grid-template-columns:1fr}.rail div{border-right:0;border-bottom:1px solid var(--border)}
+  .pied{grid-template-columns:1fr;justify-items:center;padding:0 8px 10px}.marque,.chiffres{display:none}
+  .dock{gap:8px;padding:0 12px 12px;max-width:100%;overflow-x:auto}
+  .accueil .dessin{max-width:180px}.tete-vue .dessin{width:64px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<main class="panneau">
+
+<section class="vue" id="vue-accueil">
+  <div class="accueil">
+    <div>
+      <h1>Flair. <em>Voir venir l'insuffisance rénale du chat.</em></h1>
+      <p class="chapeau">Timestral prévoit la demande de bilans de la clinique. Quatre agents proposent qui rappeler, et le vétérinaire décide.</p>
+      <div class="actions">
+        <a class="btn noir" href="#demander">{{IC:PlayIcon}}Lancer les agents</a>
+        <a class="btn" href="#preuves">Voir les preuves</a>
+      </div>
+    </div>
+    {{IMG:chat-loupe}}
+    <div class="rail">
+      <div><strong>{{IC:Database01Icon}}ClickHouse</strong><span>L'historique de la clinique</span></div>
+      <div><strong>{{IC:ChartLineData01Icon}}Timestral</strong><span>La demande sur 8 semaines</span></div>
+      <div><strong>{{IC:SecurityCheckIcon}}Critique</strong><span>Vérifie, ou arrête tout</span></div>
+      <div><strong>{{IC:PencilEdit02Icon}}Rédacteur</strong><span>La campagne de rappel</span></div>
+      <div><strong>{{IC:Stethoscope02Icon}}Vétérinaire</strong><span>Valide ou écarte</span></div>
+    </div>
+    <div class="avant-apres">
+      <p class="tete"><span>Aujourd'hui</span><span>Avec Flair</span></p>
+      <p><s>Diagnostic au stade de la crise</s><strong>Rappel avant les signes</strong></p>
+      <p><s>Rappels au jugé</s><strong>Un nombre sûr, un nombre à la médiane</strong></p>
+      <p><s>Envois sans contrôle</s><strong>Rien ne part sans le vétérinaire</strong></p>
+    </div>
+    <div class="faits">
+      <div><strong>1 sur 3</strong><span>chats morts dans le mois du diagnostic. Étude Treats, 868 chats.</span></div>
+      <div><strong>21 mois</strong><span>d'avance : le poids décroche bien avant le diagnostic.</span></div>
+      <div><strong>94 %</strong><span>des décisions réelles sous le nombre sûr, pour 90 % attendus.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="vue-demander">
+  <div class="tete-vue">{{IMG:veterinaire-clavier}}<h2>Demander. <em>Les agents travaillent sous vos yeux.</em></h2></div>
+  <div class="etape">
+    <div class="colonne">
+      <span class="repere">01 · Flair › Demander</span>
+      <h3>Posez la question</h3>
+      <p class="gris">Choisissez la clinique, déclarez une absence si besoin, puis lancez. Une exécution prend environ une minute.</p>
+      <ul class="etats" id="etats">
+        <li data-etape="plan"><span class="coche">{{IC:Tick02Icon}}</span>Plan de l'orchestrateur</li>
+        <li data-etape="prevision"><span class="coche">{{IC:Tick02Icon}}</span>Prévision Timestral</li>
+        <li data-etape="lecture"><span class="coche">{{IC:Tick02Icon}}</span>Lecture ClickHouse</li>
+        <li data-etape="critique"><span class="coche">{{IC:Tick02Icon}}</span>Critique</li>
+        <li data-etape="issue"><span class="coche">{{IC:Tick02Icon}}</span>Proposition ou question</li>
+      </ul>
+      <dl class="qui"><dt>Qui</dt><dd>Le responsable de la clinique</dd><dt>Sortie</dt><dd>Une proposition en attente, ou une question</dd></dl>
+    </div>
+    <div class="cadre">
+      <div class="ecran">
+        <div class="ligne entre" style="align-items:flex-start">
+          <div><span class="libelle">Clinique</span><div class="cliniques" id="cliniques"></div></div>
+          <div class="kpi" style="min-width:230px">
+            <span>Créneaux de bilan senior chat par semaine</span>
+            <strong id="creneaux">…</strong><small id="creneaux-note">&nbsp;</small>
+            <div class="barre" id="creneaux-barre"><i style="width:100%"></i></div>
+          </div>
+        </div>
+        <div style="margin-top:16px"><span class="libelle">Un vétérinaire est absent : créneaux restants par semaine</span>
+          <div class="ligne">
+            <div class="pas"><button type="button" id="moins" aria-label="Moins">{{IC:MinusSignIcon}}</button><output id="absence">9</output><button type="button" id="plus" aria-label="Plus">{{IC:PlusSignIcon}}</button></div>
+            <button type="button" class="btn" id="appliquer">Déclarer l'absence</button>
+            <button type="button" class="btn" id="retablir">Rétablir</button>
+          </div>
+        </div>
+        <div style="margin-top:16px"><label class="libelle" for="question">La question posée aux agents</label>
+          <textarea class="champ" id="question">{{QUESTION}}</textarea></div>
+        <div class="ligne" style="margin-top:14px"><button type="button" class="btn noir" id="lancer">{{IC:PlayIcon}}<span>Lancer les agents</span></button><span class="petit" id="lancer-note"></span></div>
+      </div>
+      <div class="sortie" id="direct" style="margin-top:16px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="vue-agents">
+  <div class="tete-vue">{{IMG:chat-loupe}}<h2>Agents. <em>Chaque étape est relue dans ClickHouse.</em></h2></div>
+  <div class="etape">
+    <div class="colonne">
+      <span class="repere">02 · Flair › Agents</span>
+      <h3>Ce qu'ils ont fait</h3>
+      <p class="gris">Rien n'est recalculé : le plan, le SQL, la prévision et la décision viennent de la table des sorties d'agents.</p>
+      <div class="liste" id="executions"></div>
+    </div>
+    <div class="cadre"><div class="sortie" id="etapes"></div></div>
+  </div>
+</section>
+
+<section class="vue" id="vue-decider">
+  <div class="tete-vue">{{IMG:chat-pansement}}<h2>Décider. <em>Rien ne part sans le vétérinaire.</em></h2></div>
+  <div class="etape">
+    <div class="colonne">
+      <span class="repere">03 · Flair › Décider</span>
+      <h3>Le vétérinaire tranche</h3>
+      <p class="gris">Une proposition validée prépare les messages au bac à sable. Aucun envoi réel.</p>
+      <div><label class="libelle" for="qui">Votre nom, pour signer la décision</label><input class="champ" id="qui" autocomplete="off"></div>
+      <div class="liste" id="attente"></div>
+      <dl class="qui"><dt>Qui</dt><dd>Le vétérinaire</dd><dt>Sortie</dt><dd>Validée, écartée avec un motif, ou classée</dd></dl>
+    </div>
+    <div class="cadre"><div id="proposition"></div></div>
+  </div>
+</section>
+
+<section class="vue" id="vue-preuves">
+  <div class="tete-vue">{{IMG:chien-et-chat-merci}}<h2>Preuves. <em>Mesuré sur de vraies cliniques, ratés compris.</em></h2></div>
+  <div id="preuves"></div>
+</section>
+
+</main>
+<footer class="pied">
+  <div class="marque">{{LOGO}}<span>Flair</span></div>
+  <nav class="dock" aria-label="Navigation de Flair">
+    <a href="#accueil" data-vue="accueil">{{IC:Home01Icon}}<b>Accueil</b></a>
+    <a href="#demander" data-vue="demander">{{IC:PlayIcon}}<b>Demander</b></a>
+    <a href="#agents" data-vue="agents">{{IC:WorkflowSquare01Icon}}<b>Agents</b></a>
+    <a href="#decider" data-vue="decider">{{IC:CheckmarkBadge01Icon}}<b>Décider</b></a>
+    <a href="#preuves" data-vue="preuves">{{IC:Analytics01Icon}}<b>Preuves</b></a>
+  </nav>
+  <div class="chiffres">
+    <div><strong id="n-attente">0</strong><span>en attente</span></div>
+    <div><strong id="n-executions">0</strong><span>exécutions</span></div>
+    <button type="button" class="theme" id="theme" aria-label="Changer de thème"><span class="soleil">{{IC:Sun03Icon}}</span><span class="lune">{{IC:Moon02Icon}}</span></button>
+  </div>
+</footer>
+</div>
+
+<template id="t-coche">{{IC:Tick02Icon}}</template>
+<template id="t-horloge">{{IC:Clock01Icon}}</template>
+<template id="t-alerte">{{IC:Alert02Icon}}</template>
+<template id="t-lien">{{IC:LinkSquare02Icon}}</template>
+<template id="t-vide">{{IMG:chat-tiroir-vide}}</template>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+// Le texte des agents est nettoyé à l'affichage : pas de tiret long à l'écran.
+const TIRETS = new RegExp("\\s*[" + String.fromCharCode(8212, 8211) + "]\\s*", "g");
+const net = (s) => String(s ?? "").replace(TIRETS, ", ");
+const texte = (s) => esc(net(s)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+const fr = (n, d = 0) => Number(n).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const heure = (s) => { const d = new Date(String(s).replace(" ", "T").replace(/(\+00:00)?$/, "Z")); return isNaN(d) ? "" : d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}).replace(":", " h "); };
+const icone = (id) => $("#t-" + id).innerHTML;
+const api = async (url, body) => {
+  const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.erreur || "Erreur");
+  return data;
+};
+const AGENTS = {orchestrateur: "Orchestrateur, Mistral Large 4", agent_donnees: "Agent de données", agent_prevision: "Agent de prévision, Timestral",
+  agent_critique: "Agent critique", agent_redacteur: "Agent rédacteur"};
+
+/* Une sortie d'agent, en direct comme en relecture. */
+function etape(s) {
+  const c = s.content, nom = AGENTS[s.agent] || s.agent;
+  if (s.kind === "plan") return `<div class="ecran"><h4>${esc(nom)}<span class="badge">Plan</span></h4><p class="texte">${texte(c)}</p></div>`;
+  if (s.kind === "lecture") return `<div class="ecran"><h4>${esc(nom)}<span class="badge info">${fr(c.nombre_de_lignes)} lignes lues</span></h4><pre>${esc(c.sql)}</pre></div>`;
+  if (s.kind === "prevision") {
+    const lignes = Object.entries(c.series).map(([nomSerie, v]) => `<tr><td>${esc(nomSerie)}</td><td class="n">${fr(v.total.q10)}</td><td class="n"><b>${fr(v.total.q50)}</b></td><td class="n">${fr(v.total.q90)}</td><td class="n">${v.meme_periode_an_dernier == null ? "" : fr(v.meme_periode_an_dernier)}</td><td>${v.recalage && v.recalage.fait ? `<span class="badge ok">Recalé × ${fr(v.recalage.biais, 2)}</span>` : `<span class="badge">Brut</span>`}</td></tr>`).join("");
+    const premier = Object.values(c.series)[0];
+    return `<div class="ecran"><h4>${esc(nom)}<span class="badge">${esc(c.modele)}</span><span class="badge">${c.horizon_semaines} semaines</span></h4>
+      <table><thead><tr><th>Série</th><th class="n">q10</th><th class="n">Médiane</th><th class="n">q90</th><th class="n">An dernier</th><th>Total</th></tr></thead><tbody>${lignes}</tbody></table>
+      <details style="margin-top:10px"><summary class="petit" style="cursor:pointer">Le SQL de l'historique</summary><pre style="margin-top:8px">${esc(premier.sql)}</pre></details></div>`;
+  }
+  if (s.kind === "critique") {
+    const ton = c.verdict === "ok" ? "ok" : c.verdict === "prudence" ? "warn" : "ko";
+    const lib = c.verdict === "ok" ? "Peut agir" : c.verdict === "prudence" ? "Prudence" : "Demander au vétérinaire";
+    const raisons = [...(c.raisons || []), ...(c.controles || []).map((k) => "Contrôle chiffré : " + k.fait)];
+    return `<div class="ecran"><h4>${esc(nom)}<span class="badge ${ton}">${lib}</span></h4><ul style="margin:0;padding-left:18px">${raisons.map((r) => `<li>${texte(r)}</li>`).join("")}</ul></div>`;
+  }
+  if (s.kind === "proposition") {
+    const p = c.plan;
+    return `<div class="ecran"><h4>${esc(nom)}<span class="badge warn">En attente de validation</span></h4>
+      <div class="kpis"><div class="kpi"><span>Créneaux</span><strong>${fr(p.slots_total)}</strong></div><div class="kpi"><span>À rappeler, sûr</span><strong>${fr(p.recall_safe)}</strong><small>couvre le q90</small></div><div class="kpi"><span>À rappeler, médiane</span><strong>${fr(p.recall_at_median)}</strong></div></div>
+      <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p></div>`;
+  }
+  if (s.kind === "question") return `<div class="ecran"><h4>${esc(nom)}<span class="badge ko">Arrêt</span></h4><p class="texte">${texte(c.question_au_veterinaire)}</p></div>`;
+  if (s.kind === "decision") return `<div class="ecran"><h4>${esc(nom)}<span class="badge">Décision</span></h4><p class="texte">${texte(c)}</p></div>`;
+  if (s.kind === "bilan") return `<div class="ecran"><div class="kpis"><div class="kpi"><span>Jetons en entrée</span><strong>${fr(c.jetons_entree)}</strong></div><div class="kpi"><span>Jetons en sortie</span><strong>${fr(c.jetons_sortie)}</strong></div><div class="kpi"><span>Coût</span><strong>${c.cout_usd == null ? "inconnu" : fr(c.cout_usd, 3) + " $"}</strong></div></div>
+    ${c.trace_url ? `<p style="margin-top:12px"><a class="btn" href="${esc(c.trace_url)}" target="_blank" rel="noopener">${icone("lien")}Ouvrir la trace Langfuse</a></p>` : ""}</div>`;
+  if (s.kind === "relance") return `<p class="petit">L'orchestrateur n'avait appelé aucun agent : le code l'a relancé.</p>`;
+  if (s.kind === "texte_ecarte") return "";
+  return `<div class="ecran"><h4>${esc(nom)}<span class="badge">${esc(s.kind)}</span></h4><pre>${esc(JSON.stringify(c, null, 2))}</pre></div>`;
+}
+
+/* 01 · Demander */
+let clinique = "E", etat = null, absence = 9, jeton = null;
+async function chargerEtat() {
+  etat = await api("/api/etat?clinic=" + clinique);
+  $("#cliniques").innerHTML = etat.cliniques.map((c) => `<button type="button" aria-pressed="${c === clinique}" data-c="${c}">${c}</button>`).join("");
+  const bas = etat.creneaux < etat.creneaux_normaux;
+  $("#creneaux").textContent = fr(etat.creneaux);
+  $("#creneaux-note").textContent = bas ? fr(etat.creneaux - etat.creneaux_normaux) + " par rapport à la normale" : "Capacité normale";
+  $("#creneaux-barre").className = "barre" + (bas ? " bas" : "");
+  $("#creneaux-barre i").style.width = Math.round(100 * etat.creneaux / etat.creneaux_normaux) + "%";
+  absence = Math.min(absence, etat.creneaux_normaux - 1) || Math.max(1, Math.round(etat.creneaux_normaux * 0.65));
+  $("#absence").textContent = fr(absence);
+  $("#n-attente").textContent = fr(etat.en_attente);
+  $("#n-executions").textContent = fr(etat.executions);
+}
+$("#cliniques").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; clinique = b.dataset.c; absence = 99; chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#absence").textContent = fr(absence); }); });
+$("#moins").onclick = () => { absence = Math.max(1, absence - 1); $("#absence").textContent = fr(absence); };
+$("#plus").onclick = () => { absence = Math.min(etat.creneaux_normaux, absence + 1); $("#absence").textContent = fr(absence); };
+$("#appliquer").onclick = async () => { await api("/api/incident", {clinique, creneaux: absence}); chargerEtat(); };
+$("#retablir").onclick = async () => { await api("/api/incident", {clinique, retablir: true}); chargerEtat(); };
+
+function marquer(sorties, fini, arret) {
+  const vus = new Set(sorties.map((s) => s.kind));
+  const ordre = ["plan", "prevision", "lecture", "critique", "issue"];
+  const fait = {plan: vus.has("plan"), prevision: vus.has("prevision"), lecture: vus.has("lecture"), critique: vus.has("critique"), issue: vus.has("proposition") || vus.has("question")};
+  let encours = !fini;
+  for (const cle of ordre) {
+    const li = $(`#etats [data-etape="${cle}"]`);
+    li.className = "";
+    if (fait[cle]) li.className = cle === "issue" && arret ? "stop" : "fait";
+    else if (encours) { li.className = "encours"; encours = false; }
+  }
+}
+async function suivre() {
+  let n = 0, tout = [];
+  const zone = $("#direct");
+  for (;;) {
+    const d = await api(`/api/direct/${jeton}?depuis=${n}`);
+    for (const s of d.etapes) { tout.push(s); zone.insertAdjacentHTML("beforeend", etape(s)); }
+    n = d.total;
+    marquer(tout, d.fini, d.arret);
+    if (d.fini) {
+      if (d.erreur) zone.insertAdjacentHTML("beforeend", `<div class="alerte ko">L'exécution a échoué : ${esc(d.erreur)}</div>`);
+      else zone.insertAdjacentHTML("beforeend", d.arret
+        ? `<div class="alerte ko">Les agents se sont arrêtés. La question attend le vétérinaire dans <a href="#decider" style="color:inherit">Décider</a>.</div>`
+        : `<div class="alerte ok">Une proposition attend le vétérinaire dans <a href="#decider" style="color:inherit">Décider</a>.</div>`);
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  $("#lancer").disabled = false; $("#lancer span").textContent = "Lancer les agents"; $("#lancer-note").textContent = "";
+  jeton = null; chargerEtat();
+}
+$("#lancer").onclick = async () => {
+  $("#direct").innerHTML = ""; marquer([], false, false);
+  $("#lancer").disabled = true; $("#lancer span").textContent = "Les agents travaillent"; $("#lancer-note").textContent = "Environ une minute";
+  try { jeton = (await api("/api/lancer", {clinique, question: $("#question").value})).jeton; suivre(); }
+  catch (e) { $("#direct").innerHTML = `<div class="alerte ko">${esc(e.message)}</div>`; $("#lancer").disabled = false; $("#lancer span").textContent = "Lancer les agents"; $("#lancer-note").textContent = ""; }
+};
+
+/* 02 · Agents */
+let choisie = null;
+async function chargerExecutions() {
+  const liste = await api("/api/executions");
+  if (!liste.length) { $("#executions").innerHTML = ""; $("#etapes").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune exécution enregistrée.</p></div>`; return; }
+  if (!choisie || !liste.some((r) => r.run_id === choisie)) choisie = liste[0].run_id;
+  $("#executions").innerHTML = liste.map((r) => `<button type="button" data-id="${r.run_id}" aria-pressed="${r.run_id === choisie}">
+    <span>${heure(r.debut)}</span><span>Clinique ${esc(r.clinique || "?")}</span>
+    <span class="badge ${r.proposition_id ? "" : "warn"}">${r.proposition_id ? esc(r.proposition_id) : "Sans issue"}</span></button>`).join("");
+  const sorties = await api("/api/executions/" + choisie);
+  $("#etapes").innerHTML = sorties.map(etape).join("");
+}
+$("#executions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisie = b.dataset.id; chargerExecutions(); } });
+
+/* 03 · Décider */
+let ouverte = null, attente = [];
+function graphe(p) {
+  const h = p.historique.map((r) => +r[1]), f = p.prevision || [];
+  const n = h.length + f.length, W = 640, H = 200, g = 8;
+  const max = Math.max(...h, ...f.map((r) => +r[3]), 1) * 1.08;
+  const x = (i) => g + i * (W - 2 * g) / Math.max(1, n - 1), y = (v) => H - g - v * (H - 2 * g) / max;
+  const reel = h.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const med = f.map((r, i) => `${x(h.length + i).toFixed(1)},${y(+r[2]).toFixed(1)}`).join(" ");
+  const haut = f.map((r, i) => `${x(h.length + i).toFixed(1)},${y(+r[3]).toFixed(1)}`), bas = f.map((r, i) => `${x(h.length + i).toFixed(1)},${y(+r[1]).toFixed(1)}`).reverse();
+  return `<svg class="graphe" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bilans par semaine et prévision">
+    <line x1="${g}" y1="${H - g}" x2="${W - g}" y2="${H - g}" stroke="var(--border)"/>
+    ${f.length ? `<polygon points="${[...haut, ...bas].join(" ")}" fill="var(--info-bg)" stroke="var(--info-border)"/>` : ""}
+    <polyline points="${reel}" fill="none" stroke="var(--foreground)" stroke-width="1.6" stroke-linejoin="round"/>
+    ${f.length ? `<polyline points="${med}" fill="none" stroke="var(--info)" stroke-width="1.8"/>` : ""}</svg>
+    <div class="legende"><span><i></i>Bilans réels, 52 semaines</span><span><i class="prev"></i>Médiane prévue</span><span><i class="bande"></i>Entre q10 et q90, par semaine</span></div>`;
+}
+function proposition(p) {
+  const c = p.contenu;
+  if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
+    <p class="texte" style="margin:12px 0">${texte(c.question)}</p><ul style="margin:0 0 14px;padding-left:18px">${(c.controles || []).map((k) => `<li>${texte(k.fait)}</li>`).join("")}</ul>
+    <label class="libelle" for="motif">Votre réponse</label><input class="champ" id="motif">
+    <div class="ligne" style="margin-top:12px"><button type="button" class="btn noir" data-action="ecarter">Classer la question</button><span class="petit" id="retour"></span></div></div>`;
+  const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
+  return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}</h3><span class="badge warn">En attente de validation</span></div>
+      <div style="margin:14px 0 6px">${graphe(p)}</div>
+      <div class="kpis" style="margin-top:14px">
+        <div class="kpi"><span>Créneaux, 8 semaines</span><strong>${fr(pl.slots_total)}</strong></div>
+        <div class="kpi"><span>Demande prévue</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}</small></div>
+        <div class="kpi"><span>À rappeler, sûr</span><strong>${fr(pl.recall_safe)}</strong><small>couvre le q90</small></div>
+        <div class="kpi"><span>À rappeler, médiane</span><strong>${fr(pl.recall_at_median)}</strong></div>
+      </div>
+      <p class="texte" style="margin-top:14px">${texte(c.recommandation)}</p>
+      ${c.compromis ? `<p class="texte gris" style="margin-top:6px">${texte(c.compromis)}</p>` : ""}
+      <p class="petit" style="margin-top:8px">Hypothèse : ${texte(c.hypothese)}. Avis du critique : ${esc(c.verdict_du_critique)}.</p>
+    </div>
+    <div class="ecran"><table><thead><tr><th>Chat</th><th class="n">Score</th><th>Faits</th></tr></thead><tbody>
+      ${d.slice(0, 8).map((k) => `<tr><td><code>${esc(k.cat_key)}</code></td><td class="n">${fr(k.score, 1)}</td><td>${esc(net((k.facts || []).join(", ")))}</td></tr>`).join("")}
+      </tbody></table><p class="petit" style="margin-top:8px">${fr(d.length)} chats à rappeler d'abord, ${fr(Math.min(8, d.length))} affichés.</p></div>
+    <div class="ecran"><span class="libelle">Message proposé au propriétaire</span><p>${texte(c.message_proprietaire)}</p></div>
+    <div class="ecran"><label class="libelle" for="motif">Motif, obligatoire pour écarter</label><input class="champ" id="motif">
+      <div class="ligne" style="margin-top:12px"><button type="button" class="btn noir" data-action="valider">Valider la campagne</button><button type="button" class="btn" data-action="ecarter">Écarter</button><span class="petit" id="retour"></span></div></div>`;
+}
+async function chargerAttente(garder) {
+  const d = await api("/api/en-attente"); attente = d.propositions;
+  $("#n-attente").textContent = fr(attente.length);
+  if (!attente.length) { $("#attente").innerHTML = ""; if (!garder) $("#proposition").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune proposition en attente.</p></div>`; return; }
+  if (!ouverte || !attente.some((p) => p.proposition_id === ouverte)) ouverte = attente[0].proposition_id;
+  $("#attente").innerHTML = attente.map((p) => `<button type="button" data-id="${p.proposition_id}" aria-pressed="${p.proposition_id === ouverte}">
+    <span>${heure(p.cree_le)}</span><span>Clinique ${esc(p.contenu.clinique || "?")}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Question" : "Campagne"}</span></button>`).join("");
+  if (!garder) $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte));
+}
+$("#attente").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { ouverte = b.dataset.id; chargerAttente(); } });
+$("#proposition").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-action]"); if (!b) return;
+  const retour = $("#retour");
+  try {
+    const r = await api("/api/decider", {proposition_id: ouverte, qui: $("#qui").value, action: b.dataset.action, motif: ($("#motif") || {}).value || ""});
+    const message = b.dataset.action === "valider" ? `Validée par ${esc($("#qui").value)}. ${fr(r.messages)} messages préparés au bac à sable, aucun envoi réel.` : "Décision enregistrée.";
+    $("#proposition").innerHTML = `<div class="ecran"><div class="alerte ok">${message}</div></div>`;
+    ouverte = null; chargerAttente(true); chargerEtat();
+  } catch (err) { retour.textContent = err.message; retour.style.color = "var(--ko)"; }
+});
+
+/* 04 · Preuves */
+async function chargerPreuves() {
+  const p = await api("/api/preuves");
+  if (!p.simule || !p.reel || !p.avant || !p.aveugle || !p.bilans) { $("#preuves").innerHTML = `<div class="vide">${icone("vide")}<p>Les fichiers de résultats sont absents.</p></div>`; return; }
+  const pct = (v) => fr(100 * v) + " %";
+  $("#preuves").innerHTML = `
+  <div class="deux">
+    <div class="bloc"><h3>Timestral contre les réflexes d'une clinique</h3>
+      <table><thead><tr><th></th><th class="n">Simulé</th><th class="n">Réel</th></tr></thead><tbody>
+        <tr><td>Séries</td><td class="n">${fr(p.simule.series)}</td><td class="n">${fr(p.reel.series)}</td></tr>
+        <tr><td>Semaines notées</td><td class="n">${fr(p.simule.semaines_notees)}</td><td class="n">${fr(p.reel.semaines_notees)}</td></tr>
+        <tr><td>Erreur face à l'an dernier</td><td class="n">${fr(p.simule.erreur_relative_vs_saisonniere, 3)}</td><td class="n"><b>${fr(p.reel.erreur_relative_vs_saisonniere, 3)}</b></td></tr>
+        <tr><td>Erreur face aux 8 dernières semaines</td><td class="n">${fr(p.simule.erreur_relative_vs_recente, 3)}</td><td class="n"><b>${fr(p.reel.erreur_relative_vs_recente, 3)}</b></td></tr>
+        <tr><td>Fourchette q10 à q90, attendu 80 %</td><td class="n">${fr(100 * p.simule.couverture_q10_q90, 1)} %</td><td class="n">${fr(100 * p.reel.couverture_q10_q90, 1)} %</td></tr>
+      </tbody></table><p class="petit" style="margin-top:10px">Sous 1, Timestral fait moins d'erreur que la référence. Réel : deux cliniques Treats, comptages par semaine.</p></div>
+    <div class="bloc"><h3>Le nombre sûr l'est-il vraiment</h3>
+      <div class="kpis">
+        <div class="kpi"><span>Avant correction</span><strong>${pct(p.avant.part_sous_q90)}</strong><small>${fr(p.avant.decisions)} décisions réelles</small></div>
+        <div class="kpi"><span>Recalé, mêmes décisions</span><strong>${pct(p.bilans.recale.sous_q90)}</strong><small>déjà vues</small></div>
+        <div class="kpi"><span>Recalé, à l'aveugle</span><strong>${pct(p.aveugle.recale.sous_q90)}</strong><small>${fr(p.aveugle.decisions)} décisions jamais vues</small></div>
+      </div>
+      <table style="margin-top:12px"><thead><tr><th>À l'aveugle</th><th class="n">Brut</th><th class="n">Recalé</th><th class="n">Attendu</th></tr></thead><tbody>
+        <tr><td>Total réel sous le q90</td><td class="n">${pct(p.aveugle.brut.sous_q90)}</td><td class="n"><b>${pct(p.aveugle.recale.sous_q90)}</b></td><td class="n">90 %</td></tr>
+        <tr><td>Total réel sous la médiane</td><td class="n">${pct(p.aveugle.brut.sous_mediane)}</td><td class="n"><b>${pct(p.aveugle.recale.sous_mediane)}</b></td><td class="n">50 %</td></tr>
+      </tbody></table><p class="petit" style="margin-top:10px">Protocole et règle d'adoption écrits avant chaque exécution, dans PREREG.md.</p></div>
+  </div>
+  <div class="deux" style="margin-top:24px">
+    <div class="bloc"><h3>Ce qui tient</h3><ul class="reste">
+      <li class="tient">${icone("coche")}<div>Timestral bat « même semaine l'an dernier »<span>Sur les ${fr(p.reel.series)} séries réelles, sans exception.</span></div></li>
+      <li class="tient">${icone("coche")}<div>Le nombre sûr tient après recalage<span>${pct(p.aveugle.recale.sous_q90)} à l'aveugle, pour 90 % attendus.</span></div></li>
+      <li class="tient">${icone("coche")}<div>Les agents s'arrêtent quand c'est risqué<span>L'arrêt est écrit par le code, pas laissé au modèle.</span></div></li>
+      <li class="tient">${icone("coche")}<div>Rien ne part sans le vétérinaire<span>Une validation écrite par un agent est refusée.</span></div></li></ul></div>
+    <div class="bloc"><h3>Ce qui reste</h3><ul class="reste">
+      <li>${icone("horloge")}<div>La démo tourne sur des cliniques simulées<span>Seules les vérifications sont faites sur du réel.</span></div></li>
+      <li>${icone("horloge")}<div>La prévision chat par chat ne marchait pas<span>Timestral ne battait pas une simple droite. Flair prévoit par clinique.</span></div></li>
+      <li>${icone("horloge")}<div>Sur les chats seniors, pas de gain sur la moyenne récente<span>Le gain vient des séries plus grosses.</span></div></li>
+      <li>${icone("horloge")}<div>Le test à l'aveugle est petit<span>Deux cliniques, une année. Timestral 209M ne change rien.</span></div></li></ul></div>
+  </div>`;
+}
+
+/* Les vues : l'adresse porte la vue. */
+const VUES = ["accueil", "demander", "agents", "decider", "preuves"];
+function ouvrir() {
+  const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
+  for (const n of VUES) $("#vue-" + n).classList.toggle("active", n === v);
+  for (const a of document.querySelectorAll(".dock a")) a.dataset.vue === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  if (v === "agents") chargerExecutions();
+  if (v === "decider") chargerAttente();
+  if (v === "preuves") chargerPreuves();
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", ouvrir);
+
+/* Le thème, gardé en local. */
+try { const t = localStorage.getItem("flair-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+$("#theme").onclick = () => {
+  const sombre = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  document.documentElement.dataset.theme = sombre ? "light" : "dark";
+  try { localStorage.setItem("flair-theme", document.documentElement.dataset.theme); } catch (e) {}
+};
+
+/* Le dock du kit Treats : le rond sous la souris grossit, ses voisins avec lui. */
+(() => {
+  const nav = $(".dock"), REPOS = 40, MAX = 80, PORTEE = 150, RAIDEUR = 0.16, FROTTEMENT = 0.72;
+  const etats = new Map(); let x = null, boucle = 0;
+  const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function pas() {
+    let bouge = false;
+    for (const el of nav.querySelectorAll("a")) {
+      let e = etats.get(el); if (!e) etats.set(el, e = {d: REPOS, v: 0});
+      let cible = REPOS;
+      if (x !== null && !calme()) { const b = el.getBoundingClientRect(); cible = REPOS + (MAX - REPOS) * Math.max(0, 1 - Math.abs(x - (b.left + b.width / 2)) / PORTEE); }
+      e.v = (e.v + (cible - e.d) * RAIDEUR) * FROTTEMENT; e.d += e.v;
+      if (Math.abs(cible - e.d) > 0.1 || Math.abs(e.v) > 0.1) bouge = true; else { e.d = cible; e.v = 0; }
+      if (e.d === REPOS) el.style.removeProperty("--dock-d"); else el.style.setProperty("--dock-d", e.d.toFixed(1) + "px");
+    }
+    boucle = bouge ? requestAnimationFrame(pas) : 0;
+  }
+  const lancer = () => { if (!boucle) boucle = requestAnimationFrame(pas); };
+  nav.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; x = e.clientX; lancer(); });
+  nav.addEventListener("pointerleave", () => { x = null; lancer(); });
+})();
+
+chargerEtat().then(ouvrir);
+</script>
+</body>
+</html>
