@@ -190,7 +190,7 @@ def test_drafter_keeps_the_numbers_of_the_plan_when_the_model_gets_them_wrong():
     result = drafter_agent(run, forecast_id)
     payload = json.loads(run.db.log[0]["payload"])
     assert payload["texte_corrige_par_le_garde_fou"] is True
-    assert "82" in result["recommandation"] and "100" in result["recommandation"] and "500" not in result["recommandation"]
+    assert "82" in result["recommandation"] and "500" not in result["recommandation"]
     assert len(payload["chats_a_rappeler_d_abord"]) == 82
 
 
@@ -206,7 +206,7 @@ def test_drafter_does_not_match_safe_count_as_substring_of_another_number():
     payload = json.loads(run.db.log[0]["payload"])
     assert payload["plan"]["recall_safe"] == 2 and payload["plan"]["recall_at_median"] == 20
     assert payload["texte_corrige_par_le_garde_fou"] is True
-    assert "2 propriétaires" in result["recommandation"] and "20" in result["recommandation"]
+    assert "2 propriétaires" in result["recommandation"]
 
 
 def full_run():
@@ -282,7 +282,7 @@ def test_when_agents_stop_the_final_text_cannot_invent_a_campaign():
     assert [event["event"] for event in run.db.log] == ["question"]
 
 
-def test_final_text_always_carries_the_two_numbers_of_the_plan():
+def test_final_text_always_carries_the_priority_number_of_the_plan():
     forecast_id = {}
 
     def ask_critic(messages):
@@ -299,7 +299,7 @@ def test_final_text_always_carries_the_two_numbers_of_the_plan():
     ]
     run = make_run(replies=replies)
     summary = orchestrate(run)
-    assert "82" in summary["decision"] and "100" in summary["decision"]
+    assert "82" in summary["decision"]
 
 
 def test_orchestrator_is_pushed_back_when_it_describes_calls_instead_of_making_them():

@@ -81,8 +81,9 @@ Règles :
    agent_donnees sert à vérifier UN point de l'historique : une seule demande, courte et précise, pas plus.
 4. Si agent_critique répond « demander_humain », n'insiste pas : transmets sa question au vétérinaire.
 5. Ta réponse finale, en français, en 3 phrases courtes, sans gras ni liste ni identifiant technique :
-   la décision avec ses deux nombres, dits ainsi : « Rappelez N propriétaires : la clinique aura assez de places
-   pour les recevoir 9 fois sur 10. Au-delà, jusqu'à M, il y a 1 risque sur 2 de manquer de places. », puis la raison, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
+   la décision, dite ainsi : « A animaux à risque sont détectés. Rappelez-en N en priorité sur les 8 prochaines
+   semaines, en commençant par les plus à risque. » (A = chats_signales_disponibles, N = recall_safe), puis la raison
+   médicale (les signaux observés), sans parler de créneaux, de places ni de capacité, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
    Tu écris pour un vétérinaire : jamais « q10 », « q50 », « q90 », « médiane » ni « quantile ».
 
 Clinique concernée : {clinic}. Date du jour : {today}.
@@ -103,8 +104,9 @@ variable, pas de code, pas d'anglais. N'invente aucun chiffre : cite ceux qu'on 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
 (voir « sujet »). Rédige, en français simple, pour un vétérinaire pressé.
 Réponds uniquement par un JSON :
-{"recommandation": "2 phrases, sur ce modèle : « Rappelez N propriétaires : la clinique aura assez de places pour
-les recevoir 9 fois sur 10. Au-delà, jusqu'à M, il y a 1 risque sur 2 de manquer de places. » Reprends exactement les nombres du plan.
+{"recommandation": "2 phrases, sur ce modèle : « A animaux à risque sont détectés. Rappelez-en N en priorité sur les
+8 prochaines semaines, en commençant par les plus à risque. » (A = chats_signales_disponibles, N = recall_safe du plan), puis
+les signaux qui les désignent. Ne parle ni de créneaux, ni de places, ni de capacité. Reprends exactement les nombres.
 Jamais « q10 », « q50 », « q90 », « médiane » ni « quantile ».",
  "compromis": "1 phrase : ce qu'on risque dans chaque cas.",
  "message_proprietaire": "le SMS au propriétaire, 300 caractères au plus, sans diagnostic ni alarme, avec [NOM_ANIMAL] et [CLINIQUE]."}
@@ -364,8 +366,7 @@ def _record_stop(run: Run, name: str, raw: dict, critique: dict) -> None:
 
 
 def _fallback_text(numbers: plan.CapacityPlan) -> str:
-    return (f"Rappeler {numbers.recall_safe} propriétaires dès maintenant : la clinique aura assez de places pour les recevoir 9 fois sur 10. "
-            f"Au-delà, jusqu'à {numbers.recall_at_median}, il y a 1 risque sur 2 de manquer de places.")
+    return f"Rappelez {numbers.recall_safe} propriétaires en priorité sur les 8 prochaines semaines, en commençant par les animaux les plus à risque."
 
 
 @observe(name="agent_redacteur", as_type="agent", capture_input=False)
@@ -399,7 +400,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
         parsed = _json(reply.content)
         draft = parsed if isinstance(parsed, dict) else {}
         text = str(draft["recommandation"])
-        if not _has_number(text, numbers.recall_safe) or not _has_number(text, numbers.recall_at_median):
+        if not _has_number(text, numbers.recall_safe):
             raise ValueError("les nombres du plan ne sont pas dans la recommandation")
     except (ValueError, KeyError, TypeError):
         draft = {**draft, "recommandation": _fallback_text(numbers)}     # les nombres priment sur la prose
@@ -450,7 +451,7 @@ def _checked_decision(run: Run, text: str) -> str:
 
     - Les agents se sont arrêtés : le texte du modèle est écarté (et gardé pour relecture), la décision
       est la question posée au vétérinaire, sans aucun nombre de rappels.
-    - Une campagne est proposée : ses deux nombres doivent figurer dans le texte, sinon on les ajoute.
+    - Une campagne est proposée : le nombre à rappeler en priorité doit figurer dans le texte, sinon on l'ajoute.
     """
     if run.stop is not None:
         if text:
@@ -464,7 +465,7 @@ def _checked_decision(run: Run, text: str) -> str:
                 + f" Question au vétérinaire : {run.stop['question']} Rien n'est envoyé.")
     if run.proposal_id is None:
         return "Exécution incomplète : aucun agent n'a produit de proposition, rien n'est à valider.\n\n" + text
-    if run.numbers is not None and (not _has_number(text, run.numbers.recall_safe) or not _has_number(text, run.numbers.recall_at_median)):
+    if run.numbers is not None and not _has_number(text, run.numbers.recall_safe):
         text += ("\n\nRappel chiffré du plan : " + _fallback_text(run.numbers)
                  + " Rien n'est envoyé tant que le vétérinaire n'a pas validé.")
     return text

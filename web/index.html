@@ -512,8 +512,8 @@ function rendre(e) {
   else if (e.fini && prop) {
     const p = prop.content.plan;
     verdict = `<div class="verdict"><div class="nombres">
-        <div><strong>${fr(p.recall_safe)}</strong><span>à rappeler sans risque</span><small>assez de places 9 fois sur 10</small></div>
-        <div><strong>${fr(p.recall_at_median)}</strong><span>au grand maximum</span><small>1 risque sur 2 de manquer de places</small></div>
+        <div><strong>${fr(prop.content.chats_signales_disponibles ?? p.recall_safe)}</strong><span>animaux à risque détectés</span><small>à ${ville(prop.content.clinique || clinique)}</small></div>
+        <div><strong>${fr(p.recall_safe)}</strong><span>à rappeler en priorité</span><small>sur les 8 prochaines semaines</small></div>
         <div><strong>${fr(p.demand_q50)}</strong><span>bilans prévus</span><small>par Timestral, sur 8 semaines</small></div></div>
       <p class="texte">${texte(dec ? dec.content : prop.content.recommandation)}</p>
       ${(prop.content.animaux_a_rappeler_d_abord || []).length ? animaux(prop.content.animaux_a_rappeler_d_abord) : ""}
@@ -673,8 +673,8 @@ function proposition(p) {
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
   return `<div class="ecran"><div class="ligne entre"><h3>${ville(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
       <div class="kpis" style="margin-top:14px">
-        <div class="kpi"><span>À rappeler sans risque</span><strong>${fr(pl.recall_safe)}</strong><small>assez de places 9 fois sur 10</small></div>
-        <div class="kpi"><span>Au grand maximum</span><strong>${fr(pl.recall_at_median)}</strong><small>1 risque sur 2 de manquer de places</small></div>
+        <div class="kpi"><span>Animaux à risque détectés</span><strong>${fr(d.length + (c.chats_ensuite || []).length)}</strong><small>à ${ville(c.clinique)}</small></div>
+        <div class="kpi"><span>À rappeler en priorité</span><strong>${fr(pl.recall_safe)}</strong><small>sur les 8 prochaines semaines</small></div>
         <div class="kpi"><span>Bilans prévus sur 8 semaines</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}</small></div>
       </div>
       <div style="margin:16px 0 4px">${graphe(p)}</div>
