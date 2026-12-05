@@ -1,0 +1,16 @@
+# Secrets et données : ne jamais commiter
+.env
+.env.*
+!.env.example
+data/
+*.csv
+*.parquet
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+.DS_Store
