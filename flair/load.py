@@ -1,0 +1,51 @@
+"""Crée les tables et charge les données simulées dans ClickHouse.
+
+    uv run python -m flair.load            # tables + données
+    uv run python -m flair.load --team     # en plus : un compte SQL pour l'équipe, écrit dans .env.team
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+from flair import cats, clinics, store
+
+SOURCE = "simulation"
+
+
+def main() -> None:
+    client = store.connect()
+    db = store.database()
+    store.create_schema(client)
+
+    client.command(f"ALTER TABLE {db}.clinic_weekly DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
+    weekly = [(clinic, series, date.fromisoformat(week), value, SOURCE) for clinic, series, week, value in clinics.simulate()]
+    client.insert(f"{db}.clinic_weekly", weekly, column_names=["clinic", "series", "week", "value", "source"])
+
+    client.command(f"ALTER TABLE {db}.cats_at_risk DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
+    as_of = date.fromisoformat(cats.AS_OF)
+    flagged = [(c.clinic, c.cat_key, as_of, c.age_years, c.score, c.signals, c.facts, c.last_weight_kg,
+                c.weight_change_pct, SOURCE) for c in cats.at_risk()]
+    client.insert(f"{db}.cats_at_risk", flagged, column_names=[
+        "clinic", "cat_key", "as_of", "age_years", "score", "signals", "facts", "last_weight_kg",
+        "weight_change_pct", "source"])
+
+    series = client.query(f"SELECT uniqExact(clinic, series), count(), min(week), max(week) FROM {db}.clinic_weekly").result_rows[0]
+    print(f"clinic_weekly : {series[0]} séries, {series[1]} lignes, du {series[2]} au {series[3]}")
+    print(f"cats_at_risk  : {client.query(f'SELECT count() FROM {db}.cats_at_risk').result_rows[0][0]} chats signalés")
+
+    if "--team" in sys.argv:
+        password = store.create_team_user(client)
+        host = os.environ.get("CLICKHOUSE_HOST", "")
+        Path(".env.team").write_text(
+            "# À partager avec l'équipe par message privé. Ne pas commiter.\n"
+            f"CLICKHOUSE_HOST={host}\nCLICKHOUSE_USER=flair_team\nCLICKHOUSE_PASSWORD={password}\n"
+            f"CLICKHOUSE_DATABASE={db}\n")
+        print("Compte équipe créé : identifiants écrits dans .env.team (non commité).")
+
+
+if __name__ == "__main__":
+    main()
