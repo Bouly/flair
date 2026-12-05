@@ -251,3 +251,9 @@ d'études faites par Treats avant l'événement, sur ses propres données. Aucun
 client n'est dans ce dépôt ni dans ClickHouse. Seuls des nombres de consultations par semaine de
 deux cliniques, sous des noms anonymes, sont dans ClickHouse, avec l'accord de Treats ; ils ne sont
 pas dans le dépôt.
+
+## Contributeurs
+
+- Ahmed B. (`@Bouly`)
+- Zouhair Tajdine (`@L3awdMan`)
+- Anisse Bendrihem (`@mamumi`)

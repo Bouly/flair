@@ -240,15 +240,17 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .nombres small{font-size:12px;color:var(--muted-foreground)}
 .grand{font-size:18px;font-weight:500;line-height:1.35}
 /* « D'où vient le 37 ? » : sous le texte, la demande prévue face aux bilans que la clinique peut faire. */
-.dou .jauge-barre{margin-top:10px}
-.dou .jauge-legende{margin-top:6px}
-.jauge-barre{position:relative;height:24px;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--card)}
-.jauge-barre i{position:absolute;top:0;bottom:0;left:0}
-.dou i.prevu{background:var(--secondary-foreground)}
-.dou i.monte{background:repeating-linear-gradient(135deg,var(--warn-bg) 0 5px,var(--warn-border) 5px 8px)}
-.dou i.libre{background:color-mix(in srgb,var(--ok) 28%,var(--card));box-shadow:inset 0 0 0 1px var(--ok-border)}
-.jauge-legende{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--secondary-foreground)}
-.jauge-legende i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dou .jauge-tete{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted-foreground)}
+.dou .jauge-tete b{color:var(--foreground);font-weight:600}
+.dou .jauge-barre{margin-top:6px}
+.dou .jauge-legende{margin-top:8px}
+.jauge-barre{position:relative;display:flex;gap:3px;height:30px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.jauge-barre i{position:relative;display:flex;align-items:center;justify-content:center;height:100%;border-radius:6px;font-style:normal;font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap;transition:width .35s ease}
+.dou i.prevu{background:var(--secondary-foreground);color:var(--card)}
+.dou i.monte{background:repeating-linear-gradient(135deg,var(--warn-bg) 0 5px,var(--warn-border) 5px 8px);color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn-border)}
+.dou i.libre{background:color-mix(in srgb,var(--ok) 22%,var(--card));color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok-border)}
+.jauge-legende{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--secondary-foreground)}
+.jauge-legende i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .pistes{display:flex;gap:8px;flex-wrap:wrap;max-width:820px;width:100%;margin:0 auto 10px}
 .pistes button{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13.5px;
   cursor:pointer;white-space:nowrap}
@@ -297,12 +299,45 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .liste button[aria-pressed="true"]{background:var(--brand-bg)}
 .vide{display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 16px;text-align:center;color:var(--muted-foreground)}
 .vide .dessin{width:120px;height:auto}
-.graphe{width:100%;height:auto;display:block}
-.legende{display:flex;gap:16px;font-size:12px;color:var(--muted-foreground);margin-top:6px;flex-wrap:wrap}
+.graphe-cadre{position:relative;border:1px solid var(--border);border-radius:14px;background:var(--sidebar);padding:14px 16px 12px}
+.graphe-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.graphe-tete b{display:block;font-size:14px;font-weight:600;color:var(--foreground)}
+.graphe-tete small{display:block;font-size:12px;color:var(--muted-foreground)}
+.graphe-zone{position:relative}
+.graphe{width:100%;height:auto;display:block;overflow:visible;cursor:crosshair}
+.graphe-bulle{position:absolute;top:8px;left:0;pointer-events:none;z-index:4;min-width:176px;padding:9px 11px;border-radius:10px;
+  border:1px solid var(--border);background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);
+  box-shadow:var(--pop-shadow);font-size:12.5px;line-height:1.4;opacity:0;transform:translateY(2px);transition:opacity .12s,transform .12s}
+.graphe-bulle.visible{opacity:1;transform:none}
+.graphe-bulle .gb-date{font-size:11.5px;color:var(--muted-foreground);margin-bottom:3px;font-weight:500}
+.graphe-bulle .gb-val{font-size:14px;font-weight:600;color:var(--foreground)}
+.graphe-bulle .gb-sub{font-size:12px;color:var(--secondary-foreground);margin-top:2px}
+.graphe-bulle .gb-tag{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600}
+.legende{display:flex;gap:8px 18px;font-size:12px;color:var(--muted-foreground);margin-top:10px;flex-wrap:wrap;align-items:center}
 .kpi:first-child strong{font-size:40px}
-.legende i{display:inline-block;width:14px;height:2px;background:var(--foreground);vertical-align:middle;margin-right:6px}
+.legende i{display:inline-block;width:14px;height:2.5px;border-radius:2px;background:var(--foreground);vertical-align:middle;margin-right:6px}
 .legende i.prev{background:var(--info)}
-.legende i.bande{height:8px;background:var(--info);opacity:.3}
+.legende i.bande{height:9px;border-radius:3px;background:color-mix(in srgb,var(--info) 22%,transparent);border:1px solid var(--info-border)}
+.legende i.cap{height:0;border-top:2px dashed var(--ok);background:none}
+.poids-cell{display:flex;flex-direction:column;gap:3px;min-width:152px}
+.poids-cell svg{display:block;overflow:visible}
+.poids-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-foreground)}
+.poids-delta{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600}
+.poids-delta.ko{background:var(--ko-bg);color:var(--ko)}
+.poids-delta.warn{background:var(--warn-bg);color:var(--warn)}
+.poids-delta.ok{background:var(--info-bg);color:var(--info)}
+.pbar-bloc{display:flex;flex-direction:column;gap:14px}
+.pbar-item{display:flex;flex-direction:column;gap:5px}
+.pbar-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px}
+.pbar-head b{font-weight:600;white-space:nowrap}
+.pbar-track{position:relative;height:14px;border-radius:999px;background:var(--muted);overflow:visible}
+.pbar-fill{height:100%;border-radius:999px;background:var(--secondary-foreground);transition:width .4s ease}
+.pbar-fill.ok{background:var(--ok)}
+.pbar-fill.info{background:var(--info)}
+.pbar-fill.warn{background:var(--warn)}
+.pbar-fill.muted{background:var(--muted-foreground);opacity:.45}
+.pbar-cible{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--foreground);border-radius:2px}
+.pbar-cible span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:var(--foreground);white-space:nowrap}
 .deux{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .trois{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .trois div{padding:26px 24px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
@@ -448,14 +483,52 @@ const ville = (c) => VILLES[c] || c || "?";
 const PRENOMS = ["Moka", "Luna", "Simba", "Nala", "Oscar", "Cookie", "Tigrou", "Plume", "Roxy", "Max", "Mimi", "Rocky", "Caramel", "Nougat", "Pixel", "Ulysse", "Praline", "Biscotte", "Filou", "Maya", "Gribouille", "Olaf", "Vanille", "Sushi"];
 const prenom = (cle) => { const n = parseInt(String(cle).replace(/\D/g, ""), 10) || 0; return PRENOMS[n % PRENOMS.length]; };
 const risque = (score) => (score >= 6 ? ["ko", "Très élevé"] : score >= 4 ? ["warn", "Élevé"] : ["", "À surveiller"]);
+// Courbe lisse (spline de Catmull-Rom amortie) pour des graphiques nets et lisibles.
+let _gid = 0;
+function cheminLisse(pts, yMin = -Infinity, yMax = Infinity) {
+  if (!pts.length) return "";
+  if (pts.length === 1) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  if (pts.length === 2) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)}`;
+  const cl = (v) => Math.max(yMin, Math.min(yMax, v));
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const t = 0.28;
+    const c1x = p1[0] + (p2[0] - p0[0]) * t, c1y = cl(p1[1] + (p2[1] - p0[1]) * t);
+    const c2x = p2[0] - (p3[0] - p1[0]) * t, c2y = cl(p2[1] - (p3[1] - p1[1]) * t);
+    d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
 // La courbe de poids d'un animal sur trois ans : ses pesées, de la plus ancienne à aujourd'hui.
 function courbe(k) {
   const pts = (k.poids_kg || []).map((p, i) => [-(k.pesees_il_y_a_mois || [])[i], +p]).filter(([m]) => m >= -36).sort((a, b) => a[0] - b[0]);
   if (pts.length < 2) return "";
-  const W = 120, H = 34, g = 4, ys = pts.map((p) => p[1]), min = Math.min(...ys), max = Math.max(...ys), x0 = pts[0][0];
-  const x = (m) => g + (m - x0) * (W - 2 * g) / Math.max(1, -x0), y = (v) => H - g - (v - min) * (H - 2 * g) / Math.max(0.05, max - min);
-  const fin = pts[pts.length - 1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Poids sur trois ans"><polyline points="${pts.map(([m, v]) => x(m).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}" fill="none" stroke="var(--ko)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(fin[0]).toFixed(1)}" cy="${y(fin[1]).toFixed(1)}" r="2.4" fill="var(--ko)"/></svg><div class="petit">${fin[1] >= max ? fr(min, 1) + " kg au plus bas" : fr(max, 1) + " kg au plus haut"}, ${fr(fin[1], 1)} kg aujourd'hui</div>`;
+  const W = 152, H = 44, gx = 6, gy = 7;
+  const ys = pts.map((p) => p[1]), min = Math.min(...ys), max = Math.max(...ys), span = Math.max(0.15, max - min);
+  const lo = min - span * 0.14, hi = max + span * 0.14, x0 = pts[0][0], xSpan = Math.max(1, pts[pts.length - 1][0] - x0);
+  const x = (m) => gx + (m - x0) * (W - 2 * gx) / xSpan;
+  const y = (v) => H - gy - (v - lo) * (H - 2 * gy) / Math.max(0.05, hi - lo);
+  const fin = pts[pts.length - 1], pic = pts.reduce((a, b) => (b[1] > a[1] ? b : a), pts[0]);
+  const pct = max > 0 ? Math.round(100 * (fin[1] - max) / max) : 0;
+  const ton = pct <= -5 ? "ko" : pct <= -2 ? "warn" : "ok";
+  const col = ton === "ko" ? "var(--ko)" : ton === "warn" ? "var(--warn)" : "var(--info)";
+  const coords = pts.map(([m, v]) => [x(m), y(v)]), gid = "gp" + (++_gid);
+  const line = cheminLisse(coords);
+  const area = `${line} L${coords[coords.length - 1][0].toFixed(1)},${H - 2} L${coords[0][0].toFixed(1)},${H - 2} Z`;
+  const dots = pts.map(([m, v], i) => {
+    const cx = coords[i][0].toFixed(1), cy = coords[i][1].toFixed(1);
+    const quand = m === 0 ? "aujourd'hui" : `il y a ${fr(-m)} mois`;
+    return `<circle cx="${cx}" cy="${cy}" r="${i === pts.length - 1 ? 3 : 2}" fill="${i === pts.length - 1 ? col : "var(--card)"}" stroke="${col}" stroke-width="1.5"><title>${quand} : ${fr(v, 1)} kg</title></circle>`;
+  }).join("");
+  const delta = pct <= -2 ? `<span class="poids-delta ${ton}">${fr(pct)} %</span>` : `<span class="poids-delta ok">stable</span>`;
+  return `<div class="poids-cell"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Poids sur trois ans">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity=".22"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${gx}" y1="${y(max).toFixed(1)}" x2="${W - gx}" y2="${y(max).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3"/>
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="${coords[coords.length - 1][0].toFixed(1)}" cy="${coords[coords.length - 1][1].toFixed(1)}" r="6" fill="${col}" fill-opacity=".16"/>
+    ${dots}</svg><div class="poids-meta"><span>${fr(pic[1], 1)} → <b>${fr(fin[1], 1)} kg</b></span>${delta}</div></div>`;
 }
 // D'où vient le nombre à rappeler : la prévision de Timestral, ce que la clinique peut faire, le taux de réponse.
 const dou = (p) => `<details class="dou"><summary>D'où vient le ${fr(p.recall_safe)} ?</summary><p>Un rappel, c'est proposer au propriétaire un bilan de santé pour son animal. Sans aucun rappel, Timestral prévoit entre ${fr(p.demand_q10)} et ${fr(p.demand_q90)} bilans à la clinique sur 8 semaines. Elle peut en faire ${fr(p.slots_total)} : même si la prévision haute se réalise, il lui reste du temps pour ${fr(p.free_at_q90)} bilans de plus. Comme ${fr(p.response_rate * 10)} propriétaires sur 10 répondent à un rappel, on peut en rappeler ${fr(p.recall_safe)}.</p>${barre(p)}</details>`;
@@ -698,32 +771,147 @@ let ouverte = null, attente = [];
 /* La barre de « D'où vient le 37 ? » : la demande prévue par Timestral face aux bilans que la clinique peut faire. Tout vient du plan. */
 function barre(p) {
   if (!p || !p.slots_total || p.demand_q50 == null || p.demand_q90 == null || p.free_at_q90 == null) return "";
-  const m = Math.max(p.slots_total, p.demand_q90), pc = (v) => (100 * Math.max(0, Math.min(v, m)) / m).toFixed(2) + "%";
-  return `<div class="jauge-barre" role="img" aria-label="${fr(p.demand_q50)} bilans prévus, jusqu'à ${fr(p.demand_q90)} en prévision haute, pour ${fr(p.slots_total)} possibles"><i class="prevu" style="width:${pc(p.demand_q50)}"></i><i class="monte" style="left:${pc(p.demand_q50)};width:${pc(p.demand_q90 - p.demand_q50)}"></i><i class="libre" style="left:${pc(p.demand_q90)};width:${pc(p.slots_total - p.demand_q90)}"></i></div>
-    <div class="jauge-legende"><span><i class="prevu"></i>${fr(p.demand_q50)} bilans prévus</span><span><i class="monte"></i>jusqu'à ${fr(p.demand_q90)} en prévision haute</span><span><i class="libre"></i>du temps pour ${fr(p.free_at_q90)} bilans de plus</span></div>`;
+  const m = Math.max(p.slots_total, p.demand_q90), pct = (v) => 100 * Math.max(0, Math.min(v, m)) / m;
+  const w1 = pct(p.demand_q50), w2 = pct(p.demand_q90 - p.demand_q50), w3 = pct(p.slots_total - p.demand_q90);
+  const seg = (cls, w, txt) => w > 0.4 ? `<i class="${cls}" style="width:${w.toFixed(2)}%">${w >= 11 ? txt : ""}</i>` : "";
+  return `<div class="jauge-tete"><span>Répartition sur ${fr(p.horizon_weeks || 8)} semaines</span><b>Capacité : ${fr(p.slots_total)} bilans max</b></div>
+    <div class="jauge-barre" role="img" aria-label="${fr(p.demand_q50)} bilans prévus, jusqu'à ${fr(p.demand_q90)} en prévision haute, pour ${fr(p.slots_total)} possibles">${seg("prevu", w1, fr(p.demand_q50))}${seg("monte", w2, "+" + fr(p.demand_q90 - p.demand_q50))}${seg("libre", w3, fr(p.free_at_q90) + " libres")}</div>
+    <div class="jauge-legende"><span><i class="prevu"></i><b>${fr(p.demand_q50)}</b> bilans prévus</span><span><i class="monte"></i>marge jusqu'à <b>${fr(p.demand_q90)}</b> (cas haut)</span><span><i class="libre"></i><b>${fr(p.free_at_q90)}</b> bilans de marge sûre</span></div>`;
 }
+let fenetreGraphe = 26, _grapheCourant = null;
+const moisCourt = (iso) => {
+  const d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
+  return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", {month: "short"}).replace(/\.$/, "");
+};
+const dateSemaine = (iso) => {
+  const d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
+  return isNaN(d) ? String(iso) : d.toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"});
+};
 function graphe(p) {
-  // Un an de bilans par semaine, puis les 8 semaines prévues. L'échelle part de zéro.
-  const h = p.historique.map((r) => +r[1]), f = p.prevision || [];
-  const n = h.length + f.length, W = 640, H = 220, gl = 34, gr = 10, gt = 12, gb = 26;
-  const max = Math.ceil(Math.max(...h, ...f.map((r) => +r[3]), 1) * 1.1 / 5) * 5;
-  const x = (i) => gl + i * (W - gl - gr) / Math.max(1, n - 1), y = (v) => H - gb - v * (H - gt - gb) / max;
-  const pt = (i, v) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`;
-  const d = h.length - 1;                                   // aujourd'hui : la dernière semaine connue
-  const reel = h.map((v, i) => pt(i, v)).join(" ");
-  const med = [pt(d, h[d]), ...f.map((r, i) => pt(h.length + i, +r[2]))].join(" ");
-  const haut = [pt(d, h[d]), ...f.map((r, i) => pt(h.length + i, +r[3]))], bas = f.map((r, i) => pt(h.length + i, +r[1])).reverse();
-  const lignes = [0, max / 2, max].map((v) => `<line x1="${gl}" y1="${y(v).toFixed(1)}" x2="${W - gr}" y2="${y(v).toFixed(1)}" stroke="var(--border)"/><text x="${gl - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">${fr(v)}</text>`).join("");
-  const sous = (i, t, ancre) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${ancre}" font-size="11" fill="var(--muted-foreground)">${t}</text>`;
-  return `<p class="petit" style="margin-bottom:4px">Bilans de santé par semaine à la clinique : un an passé, puis les 8 semaines prévues par Timestral</p>
-    <svg class="graphe" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bilans de santé par semaine : un an passé et 8 semaines prévues">
-    ${lignes}
-    ${f.length ? `<polygon points="${[...haut, ...bas].join(" ")}" fill="var(--info)" fill-opacity=".18"/>
-    <line x1="${x(d).toFixed(1)}" y1="${gt}" x2="${x(d).toFixed(1)}" y2="${H - gb}" stroke="var(--muted-foreground)" stroke-dasharray="3 3"/>` : ""}
-    <polyline points="${reel}" fill="none" stroke="var(--foreground)" stroke-width="1.6" stroke-linejoin="round"/>
-    ${f.length ? `<polyline points="${med}" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round"/>` : ""}
-    ${sous(0, "il y a un an", "start")}<text x="${(x(d) - 6).toFixed(1)}" y="${gt + 9}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">aujourd'hui</text>${f.length ? sous(n - 1, "dans 8 semaines", "end") : ""}</svg>
-    <div class="legende"><span><i></i>Ce qui s'est passé</span><span><i class="prev"></i>Ce que Timestral prévoit</span><span><i class="bande"></i>Entre le cas bas et le cas haut</span></div>`;
+  // Historique (6 mois ou 1 an) + 8 semaines prévues par Timestral + ligne de capacité hebdomadaire + survol interactif.
+  const tout = p.historique || [], f = p.prevision || [], pl = (p.contenu && p.contenu.plan) || {};
+  const hist = tout.slice(-Math.min(tout.length, fenetreGraphe));
+  if (!hist.length) return "";
+  const capSem = pl.slots_total && pl.horizon_weeks ? pl.slots_total / pl.horizon_weeks : null;
+  const n = hist.length + f.length, W = 680, H = 252, gl = 36, gr = 16, gt = 28, gb = 28;
+  const maxVal = Math.max(...hist.map((r) => +r[1]), ...f.map((r) => +r[3]), capSem || 0, 4);
+  const step = maxVal <= 12 ? 3 : maxVal <= 25 ? 5 : maxVal <= 60 ? 10 : 20;
+  const max = Math.ceil(maxVal * 1.15 / step) * step;
+  const x = (i) => gl + i * (W - gl - gr) / Math.max(1, n - 1);
+  const y = (v) => H - gb - Math.max(0, v) * (H - gt - gb) / Math.max(1, max);
+  const d = hist.length - 1, gid = "gf" + (++_gid);
+  const hPts = hist.map((r, i) => [x(i), y(+r[1])]);
+  const fMedPts = f.length ? [hPts[d], ...f.map((r, i) => [x(hist.length + i), y(+r[2])])] : [];
+  const fHiPts = f.length ? [hPts[d], ...f.map((r, i) => [x(hist.length + i), y(+r[3])])] : [];
+  const fLoPts = f.length ? [hPts[d], ...f.map((r, i) => [x(hist.length + i), y(+r[1])])] : [];
+  const hLine = cheminLisse(hPts, gt, H - gb);
+  const hArea = `${hLine} L${hPts[d][0].toFixed(1)},${H - gb} L${hPts[0][0].toFixed(1)},${H - gb} Z`;
+  const mLine = cheminLisse(fMedPts, gt, H - gb), hiLine = cheminLisse(fHiPts, gt, H - gb);
+  const bandPath = f.length ? `${hiLine} L${fLoPts[fLoPts.length - 1][0].toFixed(1)},${fLoPts[fLoPts.length - 1][1].toFixed(1)} ${fLoPts.slice(0, -1).reverse().map((q) => `L${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ")} Z` : "";
+  const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(v);
+  const grille = ticks.map((v) => `<line x1="${gl}" y1="${y(v).toFixed(1)}" x2="${W - gr}" y2="${y(v).toFixed(1)}" stroke="var(--border)" ${v ? 'stroke-dasharray="3 4"' : ""}/><text x="${gl - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">${fr(v)}</text>`).join("");
+  // Étiquettes de mois espacées proprement.
+  const dates = [...hist.map((r) => r[0]), ...f.map((r) => r[0])];
+  const mois = []; let dernierX = -99, dernierM = "";
+  dates.forEach((iso, i) => {
+    const m = moisCourt(iso), xi = x(i);
+    if (m && m !== dernierM && xi - dernierX >= 56 && xi < W - gr - 12) {
+      mois.push(`<text x="${xi.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${i >= hist.length ? "var(--info)" : "var(--muted-foreground)"}" font-weight="${i >= hist.length ? "600" : "400"}">${m}</text>`);
+      dernierX = xi; dernierM = m;
+    }
+  });
+  // Zone de marge verte entre cas haut et capacité sur les 8 semaines prévues.
+  let margeZone = "", capLine = "";
+  if (capSem != null) {
+    const yc = y(capSem);
+    if (f.length && f.some((r) => +r[3] < capSem)) {
+      const mPts = f.map((r, i) => `${x(hist.length + i).toFixed(1)},${Math.max(yc, y(+r[3])).toFixed(1)}`);
+      margeZone = `<polygon points="${x(d).toFixed(1)},${yc.toFixed(1)} ${x(n - 1).toFixed(1)},${yc.toFixed(1)} ${mPts.reverse().join(" ")} ${x(d).toFixed(1)},${Math.max(yc, hPts[d][1]).toFixed(1)}" fill="var(--ok)" fill-opacity=".11"/>`;
+    }
+    capLine = `<line x1="${gl}" y1="${yc.toFixed(1)}" x2="${W - gr}" y2="${yc.toFixed(1)}" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="5 4" stroke-opacity=".85"/>
+      <g transform="translate(${gl + 6},${Math.max(gt + 2, yc - 18).toFixed(1)})"><rect width="124" height="16" rx="8" fill="var(--ok-bg)" stroke="var(--ok-border)"/><text x="62" y="11.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ok)">Capacité : ${fr(capSem, 0)} / sem.</text></g>`;
+  }
+  const fZone = f.length ? `<rect x="${x(d).toFixed(1)}" y="${gt}" width="${(W - gr - x(d)).toFixed(1)}" height="${H - gt - gb}" fill="var(--info)" fill-opacity=".05" rx="4"/>
+    <line x1="${x(d).toFixed(1)}" y1="${gt - 4}" x2="${x(d).toFixed(1)}" y2="${H - gb}" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <g transform="translate(${(x(d) - 36).toFixed(1)},6)"><rect width="72" height="17" rx="8.5" fill="var(--card)" stroke="var(--border)"/><text x="36" y="12" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Aujourd'hui</text></g>
+    <text x="${(W - gr - 4).toFixed(1)}" y="18" text-anchor="end" font-size="11" font-weight="600" fill="var(--info)">Prévision · 8 sem.</text>` : "";
+  const fDots = f.map((r, i) => `<circle cx="${x(hist.length + i).toFixed(1)}" cy="${y(+r[2]).toFixed(1)}" r="${i === f.length - 1 ? 4 : 2.8}" fill="var(--card)" stroke="var(--info)" stroke-width="2"/>`).join("");
+  const hDots = fenetreGraphe <= 26 ? hPts.map((pt, i) => `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${i === d ? 3.8 : 2}" fill="${i === d ? "var(--foreground)" : "var(--card)"}" stroke="var(--foreground)" stroke-width="1.4" opacity="${i === d ? 1 : .75}"/>`).join("") : `<circle cx="${hPts[d][0].toFixed(1)}" cy="${hPts[d][1].toFixed(1)}" r="3.8" fill="var(--foreground)"/>`;
+  // Données pour le survol interactif.
+  _grapheCourant = {W, H, gl, gr, gt, gb, capSem, pts: [
+    ...hist.map((r, i) => ({x: x(i), y: y(+r[1]), date: r[0], reel: +r[1]})),
+    ...f.map((r, i) => ({x: x(hist.length + i), y: y(+r[2]), yLo: y(+r[1]), yHi: y(+r[3]), date: r[0], q10: +r[1], q50: +r[2], q90: +r[3]})),
+  ]};
+  return `<div class="graphe-cadre">
+    <div class="graphe-tete">
+      <div><b>Bilans de santé par semaine à la clinique</b><small>Passez la souris sur la courbe pour voir le détail semaine par semaine</small></div>
+      <div class="seg" role="group" aria-label="Période affichée">
+        <button type="button" data-fenetre="26" aria-pressed="${fenetreGraphe === 26}">6 mois</button>
+        <button type="button" data-fenetre="52" aria-pressed="${fenetreGraphe === 52}">1 an</button>
+      </div>
+    </div>
+    <div class="graphe-zone" id="graphe-zone">
+      <svg class="graphe" id="graphe-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bilans de santé par semaine : historique et 8 semaines prévues par Timestral">
+        <defs>
+          <linearGradient id="${gid}-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--foreground)" stop-opacity=".11"/><stop offset="100%" stop-color="var(--foreground)" stop-opacity="0"/></linearGradient>
+          <linearGradient id="${gid}-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--info)" stop-opacity=".26"/><stop offset="100%" stop-color="var(--info)" stop-opacity=".06"/></linearGradient>
+        </defs>
+        ${fZone}${grille}${margeZone}${capLine}
+        <path d="${hArea}" fill="url(#${gid}-h)"/>
+        ${f.length ? `<path d="${bandPath}" fill="url(#${gid}-f)"/><path d="${hiLine}" fill="none" stroke="var(--info)" stroke-width="1" stroke-dasharray="3 3" stroke-opacity=".55"/>` : ""}
+        <path d="${hLine}" fill="none" stroke="var(--foreground)" stroke-width="2" stroke-linecap="round"/>
+        ${f.length ? `<path d="${mLine}" fill="none" stroke="var(--info)" stroke-width="2.5" stroke-linecap="round"/>` : ""}
+        ${hDots}${fDots}${mois}
+        <g id="g-curseur" style="display:none">
+          <line id="g-ligne" y1="${gt}" y2="${H - gb}" stroke="var(--foreground)" stroke-opacity=".3" stroke-width="1.2"/>
+          <line id="g-etendue" stroke="var(--info)" stroke-width="3" stroke-linecap="round" stroke-opacity=".45" style="display:none"/>
+          <circle id="g-halo" r="8" fill="var(--info)" fill-opacity=".18"/>
+          <circle id="g-point" r="4.2" fill="var(--card)" stroke="var(--info)" stroke-width="2.4"/>
+        </g>
+      </svg>
+      <div class="graphe-bulle" id="graphe-bulle"></div>
+    </div>
+    <div class="legende">
+      <span><i></i>Réalisé</span>
+      <span><i class="prev"></i>Prévision Timestral</span>
+      <span><i class="bande"></i>Fourchette (bas à haut)</span>
+      ${capSem != null ? `<span><i class="cap"></i>Capacité (${fr(capSem, 0)} / sem.)</span>` : ""}
+    </div>
+  </div>`;
+}
+function activerSurvolGraphe() {
+  const svg = $("#graphe-svg"), bulle = $("#graphe-bulle"), cur = $("#g-curseur");
+  if (!svg || !bulle || !cur || !_grapheCourant) return;
+  const g = _grapheCourant, l = $("#g-ligne"), et = $("#g-etendue"), halo = $("#g-halo"), pt = $("#g-point");
+  svg.onmousemove = (ev) => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * g.W / r.width;
+    let best = g.pts[0], bd = Infinity;
+    for (const p of g.pts) { const dist = Math.abs(p.x - sx); if (dist < bd) { bd = dist; best = p; } }
+    const estPrev = best.q50 != null, col = estPrev ? "var(--info)" : "var(--foreground)";
+    cur.style.display = ""; l.setAttribute("x1", best.x); l.setAttribute("x2", best.x);
+    halo.setAttribute("cx", best.x); halo.setAttribute("cy", best.y); halo.setAttribute("fill", col);
+    pt.setAttribute("cx", best.x); pt.setAttribute("cy", best.y); pt.setAttribute("stroke", col);
+    if (estPrev) {
+      et.style.display = ""; et.setAttribute("x1", best.x); et.setAttribute("x2", best.x);
+      et.setAttribute("y1", best.yHi); et.setAttribute("y2", best.yLo);
+      const marge = g.capSem != null ? g.capSem - best.q90 : null;
+      const tag = marge == null ? "" : marge >= 0
+        ? `<div class="gb-tag" style="background:var(--ok-bg);color:var(--ok)">Marge sûre : +${fr(marge, 1)} / sem.</div>`
+        : `<div class="gb-tag" style="background:var(--warn-bg);color:var(--warn)">Proche de la capacité</div>`;
+      bulle.innerHTML = `<div class="gb-date">Semaine du ${dateSemaine(best.date)} · Prévision</div>
+        <div class="gb-val">${fr(best.q50, 1)} bilans prévus</div>
+        <div class="gb-sub">Fourchette : ${fr(best.q10, 1)} à ${fr(best.q90, 1)}</div>${tag}`;
+    } else {
+      et.style.display = "none";
+      bulle.innerHTML = `<div class="gb-date">Semaine du ${dateSemaine(best.date)}</div>
+        <div class="gb-val">${fr(best.reel, 0)} bilans réalisés</div>`;
+    }
+    bulle.classList.add("visible");
+    const px = best.x / g.W * r.width, bw = bulle.offsetWidth || 184;
+    const left = px + 14 + bw > r.width ? Math.max(4, px - bw - 14) : px + 14;
+    bulle.style.left = left.toFixed(0) + "px";
+  };
+  svg.onmouseleave = () => { cur.style.display = "none"; bulle.classList.remove("visible"); };
 }
 const MALADIES = {diabete: "diabète", cushing: "Cushing"};
 const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat")) + (MALADIES[c.maladie] ? ", " + MALADIES[c.maladie] : "");
@@ -755,10 +943,11 @@ async function chargerAttente(garder) {
   if (!ouverte || !attente.some((p) => p.proposition_id === ouverte)) ouverte = attente[0].proposition_id;
   $("#attente").innerHTML = attente.map((p) => `<button type="button" data-id="${p.proposition_id}" aria-pressed="${p.proposition_id === ouverte}">
     <span>${heure(p.cree_le)}</span><span>${ville(p.contenu.clinique)}, ${nomEspece(p.contenu)}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Arrêt" : "Campagne"}</span></button>`).join("");
-  if (!garder) $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte));
+  if (!garder) { $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte)); activerSurvolGraphe(); }
 }
 $("#attente").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { ouverte = b.dataset.id; chargerAttente(); } });
 $("#proposition").addEventListener("click", async (e) => {
+  const fen = e.target.closest("[data-fenetre]"); if (fen) { fenetreGraphe = +fen.dataset.fenetre; $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte)); activerSurvolGraphe(); return; }
   const lien = e.target.closest("[data-run]"); if (lien) { relire(lien.dataset.run); return; }
   const b = e.target.closest("[data-action]"); if (!b) return;
   const retour = $("#retour");
@@ -776,13 +965,35 @@ async function chargerPreuves() {
   if (!p.simule || !p.reel || !p.avant || !p.aveugle || !p.bilans) { $("#preuves").innerHTML = `<div class="vide">${icone("vide")}<p>Les fichiers de résultats sont absents.</p></div>`; return; }
   const pct = (v) => fr(100 * v) + " %";
   const gain = Math.round(100 * (1 - p.reel.erreur_relative_vs_saisonniere));
+  const errTim = Math.round(100 * p.reel.erreur_relative_vs_saisonniere);
+  const errRec = Math.round(100 * p.reel.erreur_relative_vs_saisonniere / p.reel.erreur_relative_vs_recente);
   $("#preuves").innerHTML = `
   <div class="trois">
     <div><strong>${fr(gain)} %</strong><span>d'erreur en moins que « faire comme l'an dernier »</span><small>Mesuré sur 2 vraies cliniques</small></div>
     <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre à rappeler</span><small>Avant, puis après notre correction. Objectif : 90 %.</small></div>
     <div><strong>${fr(p.aveugle.decisions)}</strong><span>décisions testées sur des données jamais vues</span><small>La règle de réussite était écrite avant</small></div>
   </div>
-  <div class="deux" style="margin-top:28px">
+  <div class="deux" style="margin-top:24px">
+    <div class="bloc"><h3>Fiabilité du nombre « sans risque »</h3>
+      <div class="pbar-bloc" style="margin-top:18px">
+        <div class="pbar-item"><div class="pbar-head"><span>Avant correction (brut)</span><b style="color:var(--warn)">${pct(p.avant.part_sous_q90)}</b></div>
+          <div class="pbar-track"><div class="pbar-fill warn" style="width:${(100 * p.avant.part_sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"><span>Objectif 90 %</span></div></div></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Après recalage (à l'aveugle, ${fr(p.aveugle.decisions)} décisions)</span><b style="color:var(--ok)">${pct(p.aveugle.recale.sous_q90)}</b></div>
+          <div class="pbar-track"><div class="pbar-fill ok" style="width:${(100 * p.aveugle.recale.sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"></div></div></div>
+      </div>
+    </div>
+    <div class="bloc"><h3>Erreur sur 2 vraies cliniques (moins = mieux)</h3>
+      <div class="pbar-bloc" style="margin-top:14px">
+        <div class="pbar-item"><div class="pbar-head"><span>Faire comme l'an dernier</span><b class="gris">100 %</b></div>
+          <div class="pbar-track"><div class="pbar-fill muted" style="width:100%"></div></div></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Moyenne des 8 dernières semaines</span><b>${fr(errRec)} %</b></div>
+          <div class="pbar-track"><div class="pbar-fill" style="width:${errRec}%"></div></div></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Timestral (Flair)</span><b style="color:var(--info)">${fr(errTim)} % <span class="badge ok" style="margin-left:4px">-${fr(gain)} %</span></b></div>
+          <div class="pbar-track"><div class="pbar-fill info" style="width:${errTim}%"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="deux" style="margin-top:24px">
     <div class="bloc"><h3>Ce qui tient</h3><ul class="reste">
       <li class="tient">${icone("coche")}<div>Timestral prévoit mieux que « comme l'an dernier »<span>Sur toutes les séries réelles testées.</span></div></li>
       <li class="tient">${icone("coche")}<div>Le nombre à rappeler est fiable<span>${pct(p.aveugle.recale.sous_q90)} sur des données jamais vues. Objectif : 90 %.</span></div></li>
