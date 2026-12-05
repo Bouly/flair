@@ -626,7 +626,15 @@ $("#theme").onclick = () => {
   nav.addEventListener("pointerleave", () => { x = null; lancer(); });
 })();
 
-chargerEtat().then(ouvrir);
+chargerEtat().then(() => {
+  ouvrir();
+  // Une exécution tournait déjà (page rechargée) : on se raccroche à elle.
+  if (etat.execution_en_cours && !jeton) {
+    jeton = etat.execution_en_cours;
+    $("#lancer").disabled = true; $("#lancer span").textContent = "Les agents travaillent"; $("#lancer-note").textContent = "Environ une minute";
+    suivre();
+  }
+});
 </script>
 </body>
 </html>
