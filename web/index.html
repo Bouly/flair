@@ -1011,22 +1011,24 @@ async function chargerPreuves() {
     <div><strong>${fr(p.aveugle.decisions)}</strong><span>décisions testées sur des données jamais vues</span><small>La règle de réussite était écrite avant</small></div>
   </div>
   <div class="deux" style="margin-top:24px">
-    <div class="bloc"><h3>Fiabilité du nombre « sans risque »</h3>
+    <div class="bloc"><h3>Le nombre à rappeler est-il fiable ?</h3>
       <div class="pbar-bloc" style="margin-top:18px">
-        <div class="pbar-item"><div class="pbar-head"><span>Avant correction (brut)</span><b style="color:var(--warn)">${pct(p.avant.part_sous_q90)}</b></div>
-          <div class="pbar-track"><div class="pbar-fill warn" style="width:${(100 * p.avant.part_sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"><span>Objectif 90 %</span></div></div></div>
-        <div class="pbar-item"><div class="pbar-head"><span>Après recalage (à l'aveugle, ${fr(p.aveugle.decisions)} décisions)</span><b style="color:var(--ok)">${pct(p.aveugle.recale.sous_q90)}</b></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Avant notre correction</span><b style="color:var(--warn)">${pct(p.avant.part_sous_q90)}</b></div>
+          <div class="pbar-track"><div class="pbar-fill warn" style="width:${(100 * p.avant.part_sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"></div></div></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Après, sur ${fr(p.aveugle.decisions)} décisions jamais vues</span><b style="color:var(--ok)">${pct(p.aveugle.recale.sous_q90)}</b></div>
           <div class="pbar-track"><div class="pbar-fill ok" style="width:${(100 * p.aveugle.recale.sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"></div></div></div>
+        <p class="petit">Le trait vertical marque l'objectif : 90 %. Avant, on était en dessous. Après, on est au-dessus.</p>
       </div>
     </div>
-    <div class="bloc"><h3>Erreur sur 2 vraies cliniques (moins = mieux)</h3>
+    <div class="bloc"><h3>Erreur de prévision, sur 2 vraies cliniques</h3>
       <div class="pbar-bloc" style="margin-top:14px">
-        <div class="pbar-item"><div class="pbar-head"><span>Faire comme l'an dernier</span><b class="gris">100 %</b></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Sans Timestral : refaire comme l'an dernier</span><b class="gris">100 %</b></div>
           <div class="pbar-track"><div class="pbar-fill muted" style="width:100%"></div></div></div>
-        <div class="pbar-item"><div class="pbar-head"><span>Moyenne des 8 dernières semaines</span><b>${fr(errRec)} %</b></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Sans Timestral : la moyenne des 8 dernières semaines</span><b>${fr(errRec)} %</b></div>
           <div class="pbar-track"><div class="pbar-fill" style="width:${errRec}%"></div></div></div>
-        <div class="pbar-item"><div class="pbar-head"><span>Timestral (Flair)</span><b style="color:var(--info)">${fr(errTim)} % <span class="badge ok" style="margin-left:4px">-${fr(gain)} %</span></b></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Avec Timestral</span><b style="color:var(--info)">${fr(errTim)} % <span class="badge ok" style="margin-left:4px">-${fr(gain)} %</span></b></div>
           <div class="pbar-track"><div class="pbar-fill info" style="width:${errTim}%"></div></div></div>
+        <p class="petit">Plus la barre est courte, moins la prévision se trompe.</p>
       </div>
     </div>
   </div>
@@ -1038,8 +1040,8 @@ async function chargerPreuves() {
       <li class="tient">${icone("coche")}<div>Le nombre à rappeler est fiable<span>${pct(p.aveugle.recale.sous_q90)} sur des données jamais vues. Objectif : 90 %.</span></div></li>
       <li class="tient">${icone("coche")}<div>Les agents s'arrêtent quand c'est risqué<span>L'arrêt est dans le code, pas dans le modèle.</span></div></li></ul></div>
     <div class="bloc"><h3>Ce qui reste</h3><ul class="reste">
-      <li>${icone("horloge")}<div>Les cliniques de la démo sont simulées<span>Les trois chiffres ci-dessus, eux, sont réels.</span></div></li>
-      <li>${icone("horloge")}<div>Prévoir animal par animal ne marchait pas<span>Flair prévoit donc par clinique.</span></div></li>
+      <li>${icone("horloge")}<div>Les cliniques de la démo sont simulées<span>Les mesures de l'onglet « Les chiffres », elles, viennent de vraies cliniques.</span></div></li>
+      <li>${icone("horloge")}<div>Prévoir la maladie animal par animal ne marchait pas<span>On l'a mesuré. Timestral prévoit donc l'activité de la clinique, et les signaux désignent les animaux.</span></div></li>
       <li>${icone("horloge")}<div>Le test reste petit<span>Deux cliniques, une année.</span></div></li></ul></div>
   </div>
   </div>${avecCas ? `<div id="preuves-histoire" hidden>${casRejoue(p.cas)}</div>` : ""}`;
