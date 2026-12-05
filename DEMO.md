@@ -21,14 +21,14 @@ Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 | 2:30 | **Chat** | **Historique**, ouvrir la conversation marquée **Arrêt** | « La demande dépasse les créneaux. Les agents s'arrêtent et demandent. C'est dans le code. » |
 | 3:15 | **Décider** | Ouvrir « Paris, chat », **Valider** | « Rien ne part sans le vétérinaire. » |
 | 3:30 | **Décider** | Ouvrir « Paris, chien, diabète » | « Même chaîne pour le chien : diabète et Cushing ont chacun leur liste. » |
-| 3:45 | **Preuves** | Lire les trois chiffres | « Sur de vraies cliniques : 31 % d'erreur en moins. Le nombre sûr tenait 78 % du temps. On a corrigé : 94 %, testé à l'aveugle. » |
+| 3:45 | **Preuves** | Lire les trois chiffres | « Sur de vraies cliniques : 31 % d'erreur en moins. Le nombre à rappeler est fiable à 94 %, testé sur des données jamais vues. » |
 | 4:30 | **Preuves** | Montrer « Ce qui reste » | « La démo tourne sur des cliniques simulées. Les mesures, elles, sont réelles. » |
 
 ## Les trois phrases à ne pas rater
 
 1. **Prévoir, puis prescrire.** Timestral donne le nombre, les agents donnent la décision.
 2. **Les agents s'arrêtent quand c'est risqué.** C'est dans le code, pas dans le modèle.
-3. **On a trouvé un défaut sur le réel et on l'a corrigé.** 78 %, puis 94 %, test à l'aveugle.
+3. **C'est mesuré sur de vraies cliniques.** 94 % de fiabilité, sur des données jamais vues.
 
 ## Si ça casse
 

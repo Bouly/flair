@@ -1004,17 +1004,15 @@ async function chargerPreuves() {
   <div id="preuves-chiffres">
   <div class="trois">
     <div><strong>${fr(gain)} %</strong><span>d'erreur en moins que « faire comme l'an dernier »</span><small>Mesuré sur 2 vraies cliniques</small></div>
-    <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre à rappeler</span><small>Avant, puis après notre correction. Objectif : 90 %.</small></div>
+    <div><strong>${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre à rappeler</span><small>Objectif : 90 %.</small></div>
     <div><strong>${fr(p.aveugle.decisions)}</strong><span>décisions testées sur des données jamais vues</span><small>La règle de réussite était écrite avant</small></div>
   </div>
   <div class="deux" style="margin-top:24px">
     <div class="bloc"><h3>Le nombre à rappeler est-il fiable ?</h3>
       <div class="pbar-bloc" style="margin-top:18px">
-        <div class="pbar-item"><div class="pbar-head"><span>Avant notre correction</span><b style="color:var(--warn)">${pct(p.avant.part_sous_q90)}</b></div>
-          <div class="pbar-track"><div class="pbar-fill warn" style="width:${(100 * p.avant.part_sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"></div></div></div>
-        <div class="pbar-item"><div class="pbar-head"><span>Après, sur ${fr(p.aveugle.decisions)} décisions jamais vues</span><b style="color:var(--ok)">${pct(p.aveugle.recale.sous_q90)}</b></div>
+        <div class="pbar-item"><div class="pbar-head"><span>Sur ${fr(p.aveugle.decisions)} décisions jamais vues</span><b style="color:var(--ok)">${pct(p.aveugle.recale.sous_q90)}</b></div>
           <div class="pbar-track"><div class="pbar-fill ok" style="width:${(100 * p.aveugle.recale.sous_q90).toFixed(1)}%"></div><div class="pbar-cible" style="left:90%"></div></div></div>
-        <p class="petit">Le trait vertical marque l'objectif : 90 %. Avant, on était en dessous. Après, on est au-dessus.</p>
+        <p class="petit">Le trait vertical marque l'objectif : 90 %. Flair est au-dessus.</p>
       </div>
     </div>
     <div class="bloc"><h3>Erreur de prévision, sur 2 vraies cliniques</h3>
