@@ -1,6 +1,68 @@
 # Flair — plan du hackathon « Ahead of Time »
 
-Samedi 5 décembre 2026, Albert School. **Arrêt des projets à 17h00**, pitchs à partir de 18h00.
+Samedi 5 décembre 2026, Albert School. **Arrêt des projets : 16h00 d'après les diapositives du
+matin, 17h00 d'après le dossier de ressources.** À faire confirmer ; d'ici là on vise 16h00.
+
+## Mise à jour de 11h00 — après le briefing et le premier essai
+
+### Ce que le briefing précise
+
+- **Piste libre autorisée** (« bring your own idea »), avec les mêmes quatre outils.
+- **Données publiques ou simulées acceptées.** Des données privées de clinique ne sont pas prévues
+  par le règlement, et le dépôt est remis au jury.
+- **Équipe de 4 à 5 personnes**, à inscrire avant 12h30 pour avoir un numéro de passage.
+- **Rendu** : le dépôt, une courte vidéo de démo, le lien du projet Langfuse.
+- **Architecture attendue** : Mistral Large 4 orchestre quatre agents — données (SQL), prévision
+  (Timestral appelé depuis le SQL), critique (vérifie l'intervalle avant d'agir), rédacteur
+  (prépare l'action, un humain valide).
+- **Tout va dans ClickHouse** : données, chaque prévision (date et taille du modèle), chaque
+  sortie d'agent.
+- **La décision porte son intervalle**, sur le modèle « commander 420 pour couvrir le q90, ou
+  310 à la médiane ».
+
+Barème (100 points) : qualité de la prévision et de la prescription 25 (backtest tenu à l'écart,
+franchise sur les ratés) · conception multi-agents 25 · traces et évaluation 20 (au moins une
+évaluation notée, coût par exécution) · ClickHouse à l'échelle 15 (beaucoup de séries, le SQL
+fait le gros du travail) · décision et impact 15.
+
+### Premier essai de Timestral : la prévision par chat ne tient pas
+
+`uv run python -m flair.smoke`, sur 296 chats **simulés** (16 pesées en médiane sur 6 ans).
+Erreur moyenne sur le poids à 1-12 mois, en % du dernier poids connu :
+
+| | Chats malades | Chats témoins |
+|---|---|---|
+| Timestral-28M, grille mensuelle à trous | 13,9 % | 2,4 % |
+| Dernier poids reporté | 11,9 % | 2,9 % |
+| Droite de tendance | 8,5 % | 3,7 % |
+
+Sur le chat qui maigrit, Timestral fait moins bien qu'une droite, et à peine comme « rien ne
+change ». Une grille par trimestre, par semestre, ou la simple suite des pesées donnent le même
+résultat (13,6 à 14,6 %). Son intervalle q10-q90 ne contient que 61 % des pesées au lieu de 80 %.
+
+Limites de cet essai : chats simulés avec une pente régulière (ce qui avantage la droite), petit
+modèle (28M). Mais le mécanisme est général : avec quinze points bruités, le modèle n'a pas de
+quoi voir une tendance.
+
+### Proposition : prévoir par clinique, cibler par animal
+
+Timestral est fait pour des séries denses et saisonnières. Une clinique en a des centaines :
+consultations par semaine, bilans seniors, diagnostics par famille de maladie, par espèce et
+par tranche d'âge.
+
+- **Prévision (Timestral)** : pour chaque clinique, le nombre hebdomadaire de bilans seniors et
+  de diagnostics rénaux attendus sur 8 semaines, avec q10, médiane, q90.
+- **Ciblage (signaux Treats déjà prouvés)** : la liste des chats à risque, classée — perte de
+  poids, valeur rénale sans suivi, densité urinaire basse.
+- **Prescription (agents)** : « ouvrir 21 créneaux de bilan senior pour couvrir le q90, ou 14 à
+  la médiane ; rappeler d'abord ces 21 chats, voici pourquoi ».
+- **Validation** : le vétérinaire valide la campagne ; les messages restent en bac à sable.
+
+Ce que ça change côté données : des comptages par semaine ne contiennent aucun dossier
+individuel, donc l'accord d'Amir porte sur des agrégats. La liste par animal peut rester simulée.
+
+Le reste de ce document décrit le plan d'origine (prévision par chat). Il sera réécrit une
+fois ce choix fait.
 
 ## L'idée en une phrase
 

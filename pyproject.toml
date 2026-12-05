@@ -1,0 +1,29 @@
+[project]
+name = "flair-vet"
+version = "0.1.0"
+description = "Voir venir l'insuffisance rénale du chat : Timestral prévoit, un agent propose, le vétérinaire décide."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "timestral",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "clickhouse-connect>=0.8",
+    "mistralai>=1.5",
+    "langfuse>=3",
+    "streamlit>=1.40",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# Version figée : le commit du 15/10/2026 (timestral 1.0.0).
+timestral = { git = "https://github.com/mistralai/timestral.git", rev = "a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
