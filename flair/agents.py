@@ -80,7 +80,8 @@ Règles :
 3. Ordre obligatoire : agent_prevision, puis agent_critique sur cette prévision, puis agent_redacteur.
    agent_donnees sert à vérifier UN point de l'historique : une seule demande, courte et précise, pas plus.
 4. Si agent_critique répond « demander_humain », n'insiste pas : transmets sa question au vétérinaire.
-5. Ta réponse finale, en français, en 3 phrases courtes, sans gras ni liste ni identifiant technique :
+5. Ta réponse finale, en français, en 3 phrases courtes, sans gras ni liste ni identifiant technique, écrite pour
+   quelqu'un qui n'est pas vétérinaire (mots de tous les jours, aucun terme médical sans l'expliquer en trois mots) :
    la décision, dite ainsi : « A animaux à risque sont détectés. Rappelez-en N en priorité sur les 8 prochaines
    semaines, en commençant par les plus à risque. » (A = chats_signales_disponibles, N = recall_safe), puis la raison
    médicale (les signaux observés), sans parler de créneaux, de places ni de capacité, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
@@ -102,7 +103,8 @@ Deux raisons au plus, une phrase courte chacune, en français simple pour un vé
 variable, pas de code, pas d'anglais. N'invente aucun chiffre : cite ceux qu'on te donne."""
 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
-(voir « sujet »). Rédige, en français simple, pour un vétérinaire pressé.
+(voir « sujet »). Rédige en français de tous les jours, compréhensible par quelqu'un qui n'est pas vétérinaire :
+phrases courtes, aucun terme médical sans l'expliquer en trois mots (« reins fatigués », « trop de sucre dans le sang »).
 Réponds uniquement par un JSON :
 {"recommandation": "2 phrases, sur ce modèle : « A animaux à risque sont détectés. Rappelez-en N en priorité sur les
 8 prochaines semaines, en commençant par les plus à risque. » (A = chats_signales_disponibles, N = recall_safe du plan), puis

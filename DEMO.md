@@ -39,9 +39,9 @@ Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 
 | | Exécution | Proposition |
 |---|---|---|
-| Insuffisance rénale du chat, Paris | `run-cbd1e1f172` | `prop-beed6b31` |
-| Diabète du chien, Paris | `run-95e0e47dec` | `prop-98c73e2e` |
-| Cushing du chien, Paris | `run-20d36148a9` | `prop-a2b0b56b` |
+| Insuffisance rénale du chat, Paris | `run-e6fc9ac3f0` | `prop-6334909a` |
+| Diabète du chien, Paris | `run-1b698914e9` | `prop-d84f7b4b` |
+| Cushing du chien, Paris | `run-aa9d950b30` | `prop-1090ab7c` |
 | Arrêt des agents (chat, Paris) | `run-397ed0a4b5` | `prop-2474ce55` |
 
 Langfuse : https://cloud.langfuse.com/project/cmxabkrbd002xad0gxemkmm1n

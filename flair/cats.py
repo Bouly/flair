@@ -59,7 +59,7 @@ def _weight_fact(cat: Cat) -> tuple[bool, float, str]:
     if recent.size == 0 or reference.size == 0:
         return False, 0.0, ""
     change = 100.0 * (recent[-1] / reference.max() - 1.0)
-    fact = f"Poids {fr(change, 0)} % en un an ({fr(reference.max())} kg → {fr(recent[-1])} kg)"
+    fact = f"A perdu {fr(-change, 0)} % de son poids en un an ({fr(reference.max())} kg → {fr(recent[-1])} kg)"
     return baselines.treats_rule(cat.months, cat.weights, TODAY, cat.birth), change, fact
 
 
@@ -83,10 +83,10 @@ def at_risk(n_cases: int = 260, n_controls: int = 2600, seed: int = 20261205) ->
         if rng.random() < (0.30 if sick else 0.02):
             value = rng.uniform(19, 26)
             signals.append("VALEUR_RENALE_SANS_SUIVI")
-            facts.append(f"Créatinine {fr(value, 0)} mg/L il y a {int(rng.uniform(2, 14))} mois, jamais recontrôlée")
+            facts.append(f"Prise de sang : reins fatigués (créatinine {fr(value, 0)} mg/L) il y a {int(rng.uniform(2, 14))} mois, jamais refaite")
         if rng.random() < (0.20 if sick else 0.03):
             signals.append("DENSITE_BASSE_CREAT_NORMALE")
-            facts.append(f"Densité urinaire 1,0{int(rng.uniform(18, 34))} avec une créatinine normale")
+            facts.append(f"Urine trop diluée, premier signe de reins fatigués (densité 1,0{int(rng.uniform(18, 34))})")
         if not signals:
             continue
         age = (TODAY - cat.birth) / 12.0
@@ -133,13 +133,13 @@ def dogs_at_risk(seed: int = 20261206) -> list[AtRisk]:
             signals, facts = [], []
             if rng.random() < 0.75:
                 signals.append("SOIF_SANS_BILAN")
-                facts.append(f"Boit beaucoup, noté il y a {int(rng.uniform(1, 9))} mois, aucun bilan depuis")
+                facts.append(f"Boit beaucoup plus qu'avant, noté il y a {int(rng.uniform(1, 9))} mois, aucune prise de sang depuis")
             if rng.random() < 0.30:
                 signals.append("GLYCEMIE_SANS_CONTROLE")
-                facts.append(f"Glycémie {fr(rng.uniform(1.4, 2.3))} g/L il y a {int(rng.uniform(2, 12))} mois, jamais recontrôlée")
+                facts.append(f"Trop de sucre dans le sang (glycémie {fr(rng.uniform(1.4, 2.3))} g/L) il y a {int(rng.uniform(2, 12))} mois, jamais recontrôlé")
             if rng.random() < 0.40 or not signals:
                 signals.append("APPETIT_AUGMENTE")
-                facts.append("Appétit augmenté noté en consultation")
+                facts.append("Mange beaucoup plus qu'avant, noté en consultation")
             age = float(rng.uniform(8, 15))
             facts.insert(0, f"{fr(age, 0)} ans")
             score = sum(DOG_POINTS[s] for s in signals) + float(rng.uniform(0, 0.9))
