@@ -41,6 +41,7 @@
                     linear-gradient(180deg,#18191b 0%,#000000 100%);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--background);color:var(--foreground);font-family:var(--font);font-size:15px;line-height:1.5;
   -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -59,9 +60,10 @@ h1,h2,h3,p{margin:0}
   box-shadow:var(--el-rest);min-height:calc(100vh - 120px);padding:36px 40px 44px}
 .pied{position:fixed;left:0;right:0;bottom:0;height:88px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
   gap:16px;padding:0 28px 12px;background:var(--background)}
-.marque{display:flex;align-items:baseline;gap:10px;color:var(--foreground)}
-.logo{height:19px;width:auto;display:block}
-.marque span{font-size:15px;font-weight:600;color:var(--muted-foreground)}
+.marque{display:flex;align-items:baseline;gap:5px;color:var(--muted-foreground)}
+.marque strong{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--foreground);margin-right:5px}
+.logo{height:11px;width:auto;display:block}
+.marque span{font-size:11px}
 .dock{display:flex;align-items:flex-end;gap:16px;height:64px;padding:0 16px 12px;background:var(--card);
   border:1px solid var(--border);border-radius:16px;box-shadow:var(--el-rest)}
 .dock a{--d:var(--dock-d,40px);position:relative;display:flex;align-items:center;justify-content:center;flex:none;
@@ -146,40 +148,17 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .etape{display:grid;grid-template-columns:320px minmax(0,1fr);gap:36px;align-items:start}
 .colonne{position:sticky;top:24px;display:flex;flex-direction:column;gap:14px}
 .repere{font-size:12px;color:var(--muted-foreground)}
-.etats{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
-.etats li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:14px;color:var(--secondary-foreground)}
-.etats li .coche{width:20px;height:20px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none;color:transparent}
-.etats li .coche .ic{width:13px;height:13px}
-.etats li.encours{background:var(--muted);color:var(--foreground)}
-.etats li.encours .coche{border-color:var(--warn);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 10px var(--warn)}
-.etats li.fait .coche{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
-.etats li.stop .coche{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
-.etats li.fait,.etats li.stop{color:var(--foreground)}
-.qui{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;font-size:13.5px;padding-top:12px;border-top:1px solid var(--border)}
-.qui dt{color:var(--muted-foreground)}
-.qui dd{margin:0}
 .cadre{background:var(--degrade-produit);border-radius:14px;padding:28px}
 .ecran{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--pop-shadow);padding:20px;font-size:13.5px}
 .ecran+.ecran{margin-top:16px}
 .ligne{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .entre{justify-content:space-between}
 .libelle{font-size:12px;color:var(--muted-foreground);margin-bottom:6px;display:block}
-.cliniques{display:flex;gap:6px;flex-wrap:wrap}
-.cliniques button{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:600;cursor:pointer}
-.cliniques button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground);border-color:var(--brand)}
-.especes button{width:auto;padding:0 14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .kpi{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .kpi span{display:block;font-size:12px;color:var(--muted-foreground)}
 .kpi strong{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .kpi small{font-size:12px;color:var(--muted-foreground)}
-.barre{height:4px;border-radius:2px;background:var(--muted);margin-top:8px;overflow:hidden}
-.barre i{display:block;height:100%;background:var(--foreground);border-radius:2px;transition:width .19s}
-.barre.bas i{background:var(--ko)}
-.pas{display:inline-flex;align-items:center;border:1px solid var(--input);border-radius:8px;overflow:hidden}
-.pas button{width:34px;height:36px;border:0;background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center}
-.pas button:hover{background:var(--muted)}
-.pas output{min-width:38px;text-align:center;font-weight:600}
 .sortie{display:flex;flex-direction:column;gap:12px}
 .sortie h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sortie p{font-size:13.5px}
@@ -188,6 +167,94 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .alerte.ko{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
 .alerte.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
 .alerte.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info)}
+/* Chat : le fil au centre, la saisie en bas, les étapes dans la réponse. */
+#vue-chat.active{display:flex;flex-direction:column;height:calc(100dvh - 202px);min-height:440px}
+.chat-tete{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-bottom:6px}
+.fil{flex:1;min-height:0;overflow-y:auto;padding:14px 4px 18px}
+.fil>*{max-width:820px;margin-left:auto;margin-right:auto}
+.accroche{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:100%}
+.accroche .dessin{width:132px;height:auto}
+.accroche p{color:var(--muted-foreground);max-width:30em}
+.echange{display:flex;flex-direction:column;gap:12px;margin-bottom:30px}
+.bulle{align-self:flex-end;max-width:84%;background:var(--brand-bg);border:1px solid var(--brand-border);
+  border-radius:16px 16px 4px 16px;padding:10px 14px}
+.contexte{align-self:flex-end;font-size:12px;color:var(--muted-foreground);margin-top:-6px}
+.reponse{display:flex;flex-direction:column;gap:12px}
+.qui-parle{display:flex;align-items:center;gap:10px;font-weight:600;flex-wrap:wrap}
+.qui-parle .petit{font-weight:400}
+.suite{border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.rang{display:grid;grid-template-columns:20px minmax(0,1fr) auto 16px;gap:10px;align-items:center;width:100%;padding:10px 14px;
+  border:0;border-top:1px solid var(--border);background:none;text-align:left;font-size:14px;cursor:pointer}
+.rang:first-child{border-top:0}
+.rang[disabled]{cursor:default}
+.rang:not([disabled]):hover{background:var(--muted)}
+.rang .coche{width:20px;height:20px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:transparent}
+.rang .coche .ic{width:13px;height:13px}
+.rang .res{font-size:13px;color:var(--muted-foreground);text-align:right}
+.rang .chevron{display:flex;color:var(--muted-foreground);transition:transform .15s}
+.rang .chevron .ic{width:16px;height:16px}
+.rang[aria-expanded="true"] .chevron{transform:rotate(180deg)}
+.rang.attend,.rang.saute{color:var(--muted-foreground)}
+.rang.encours .coche{border-color:var(--warn);border-top-color:transparent;animation:tourne .8s linear infinite}
+.rang.fait .coche{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.rang.stop .coche{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
+.rang.fait .res{color:var(--foreground);font-weight:500}
+.rang.stop .res{color:var(--ko);font-weight:500}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.detail{padding:4px 14px 14px 44px;font-size:13.5px;display:flex;flex-direction:column;gap:8px}
+.detail ul{margin:0;padding-left:18px}
+.verdict{border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;
+  background:var(--sidebar)}
+.verdict.stop{background:var(--ko-bg);border-color:var(--ko-border)}
+.verdict.stop .grand{color:var(--ko)}
+.nombres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.nombres div{display:flex;flex-direction:column;gap:1px}
+.nombres strong{font-size:40px;font-weight:600;letter-spacing:-.025em;line-height:1.05}
+.nombres div+div strong{font-size:28px;line-height:1.5}
+.nombres span{font-size:14px;font-weight:500}
+.nombres small{font-size:12px;color:var(--muted-foreground)}
+.grand{font-size:18px;font-weight:500;line-height:1.35}
+.pistes{display:flex;gap:8px;flex-wrap:wrap;max-width:820px;width:100%;margin:0 auto 10px}
+.pistes button{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13.5px;
+  cursor:pointer;white-space:nowrap}
+.pistes button:hover{background:var(--muted)}
+.pistes button[disabled]{opacity:.5;cursor:default}
+.saisie{max-width:820px;width:100%;margin:0 auto;border:1px solid var(--input);border-radius:16px;background:var(--card);
+  box-shadow:var(--el-rest);padding:12px 12px 10px 16px}
+.saisie:focus-within{border-color:var(--foreground)}
+.saisie textarea{display:block;width:100%;border:0;outline:0;resize:none;background:none;min-height:26px;max-height:120px;
+  line-height:1.45;padding:2px 0 10px}
+.saisie .bas{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.puce{position:relative;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.puce:hover{background:var(--muted)}
+.puce .ic{width:14px;height:14px}
+.puce.bas-creneaux{background:var(--ko-bg);border-color:var(--ko-border);color:var(--ko)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{height:28px;padding:0 10px;border:0;background:var(--card);font-size:13px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground)}
+.ancre{position:relative}
+.menu{position:absolute;left:0;bottom:calc(100% + 6px);display:grid;grid-template-columns:repeat(4,34px);gap:6px;padding:8px;
+  border:1px solid var(--border);border-radius:10px;background:var(--card);box-shadow:var(--pop-shadow);z-index:5}
+.menu[hidden]{display:none}
+.menu button{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:600;cursor:pointer}
+.menu button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground);border-color:var(--brand)}
+.envoyer{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-foreground);
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.envoyer[disabled]{opacity:.35;cursor:default}
+.voile{position:fixed;inset:0;z-index:20}
+.voile[hidden]{display:none}
+.tiroir{position:fixed;top:16px;right:16px;bottom:104px;width:380px;max-width:calc(100vw - 32px);z-index:21;display:flex;
+  flex-direction:column;gap:10px;padding:18px 12px 12px;background:var(--card);border:1px solid var(--border);border-radius:16px;
+  box-shadow:var(--pop-shadow);transform:translateX(calc(100% + 24px));transition:transform .2s;visibility:hidden}
+.tiroir.ouvert{transform:none;visibility:visible}
+.tiroir .ligne{padding:0 8px}
+.tiroir .liste{max-height:none;flex:1}
+.tiroir .liste button{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.tiroir .liste b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tiroir .liste small{grid-column:1;font-size:12px;color:var(--muted-foreground)}
+.tiroir .liste .badge{grid-column:2;grid-row:1 / span 2}
+.icone-seule{width:38px;padding:0;justify-content:center}
 .liste{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto}
 .liste button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;
   border-radius:8px;border:0;background:none;cursor:pointer;font-size:13.5px}
@@ -218,13 +285,13 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .bloc h3{font-size:18px;margin-bottom:12px}
 @media (max-width:900px){
   .app{padding:8px 8px 96px}.panneau{padding:22px 16px 28px;border-radius:14px}
-  .accueil,.etape,.deux,.trois{grid-template-columns:1fr}.trois div{border-right:0;border-bottom:1px solid var(--border)}.trois div:last-child{border-bottom:0}.colonne{position:static}.cadre{padding:12px}
+  .accueil,.etape,.deux,.trois{grid-template-columns:1fr}#vue-chat.active{height:calc(100dvh - 156px)}.nombres{grid-template-columns:1fr 1fr}.nombres div:last-child{display:none}.rang{grid-template-columns:20px minmax(0,1fr) 16px}.rang .res{grid-column:2;text-align:left}.rang .chevron{grid-column:3;grid-row:1}.detail{padding-left:14px}.bulle{max-width:94%}.trois div{border-right:0;border-bottom:1px solid var(--border)}.trois div:last-child{border-bottom:0}.colonne{position:static}.cadre{padding:12px}
   .rail{grid-template-columns:1fr}.rail div{border-right:0;border-bottom:1px solid var(--border)}
   .pied{grid-template-columns:1fr;justify-items:center;padding:0 8px 10px}.marque,.chiffres{display:none}
   .dock{gap:8px;padding:0 12px 12px;max-width:100%;overflow-x:auto}
   .accueil .dessin{max-width:180px}.tete-vue .dessin{width:64px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -237,7 +304,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
       <h1>Flair. <em>Voir venir la maladie, avant les signes.</em></h1>
       <p class="chapeau">Insuffisance rénale chez le chat. Diabète et Cushing chez le chien. Timestral prévoit, quatre agents proposent, le vétérinaire décide.</p>
       <div class="actions">
-        <a class="btn noir" href="#demander">{{IC:PlayIcon}}Lancer les agents</a>
+        <a class="btn noir" href="#chat">{{IC:Message01Icon}}Poser une question</a>
         <a class="btn" href="#preuves">Voir les preuves</a>
       </div>
     </div>
@@ -263,55 +330,28 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
   </div>
 </section>
 
-<section class="vue" id="vue-demander">
-  <div class="tete-vue">{{IMG:veterinaire-clavier}}<h2>Demander. <em>Les agents en direct.</em></h2></div>
-  <div class="etape">
-    <div class="colonne">
-      <h3>Les étapes</h3>
-      <ul class="etats" id="etats">
-        <li data-etape="plan"><span class="coche">{{IC:Tick02Icon}}</span>Mistral Large 4 fait son plan</li>
-        <li data-etape="prevision"><span class="coche">{{IC:Tick02Icon}}</span>Timestral prévoit</li>
-        <li data-etape="lecture"><span class="coche">{{IC:Tick02Icon}}</span>Lecture dans ClickHouse</li>
-        <li data-etape="critique"><span class="coche">{{IC:Tick02Icon}}</span>L'agent critique vérifie</li>
-        <li data-etape="issue"><span class="coche">{{IC:Tick02Icon}}</span>Proposition, ou arrêt</li>
-      </ul>
-    </div>
-    <div class="cadre">
-      <div class="ecran">
-        <div class="ligne entre" style="align-items:flex-start">
-          <div class="ligne" style="align-items:flex-start;gap:22px">
-            <div><span class="libelle">Espèce</span><div class="cliniques especes" id="especes"><button type="button" data-e="chat" aria-pressed="true">Chat</button><button type="button" data-e="chien" aria-pressed="false">Chien</button></div></div>
-            <div><span class="libelle">Clinique</span><div class="cliniques" id="cliniques"></div></div>
-          </div>
-          <div class="kpi" style="min-width:230px">
-            <span>Créneaux de bilan par semaine</span>
-            <strong id="creneaux">…</strong><small id="creneaux-note">&nbsp;</small>
-            <div class="barre" id="creneaux-barre"><i style="width:100%"></i></div>
-          </div>
-        </div>
-        <span class="libelle" style="margin-top:16px">Et si la clinique perd des créneaux ?</span>
-        <div class="ligne">
-          <button type="button" class="btn" id="appliquer">Réduire les créneaux</button>
-          <button type="button" class="btn" id="retablir">Rétablir</button>
-        </div>
-        <div style="margin-top:16px"><label class="libelle" for="question">Question</label>
-          <textarea class="champ" id="question">{{QUESTION}}</textarea></div>
-        <div class="ligne" style="margin-top:14px"><button type="button" class="btn noir" id="lancer">{{IC:PlayIcon}}<span>Lancer les agents</span></button><span class="petit" id="lancer-note"></span></div>
-      </div>
-      <div class="sortie" id="direct" style="margin-top:16px"></div>
+<section class="vue" id="vue-chat">
+  <div class="chat-tete">
+    <h2>Chat. <em>Demandez, les agents répondent.</em></h2>
+    <div class="ligne">
+      <button type="button" class="btn" id="nouvelle" hidden>{{IC:PencilEdit02Icon}}Nouvelle conversation</button>
+      <button type="button" class="btn" id="ouvrir-historique">{{IC:Clock01Icon}}Historique</button>
     </div>
   </div>
-</section>
-
-<section class="vue" id="vue-agents">
-  <div class="tete-vue">{{IMG:chat-loupe}}<h2>Agents. <em>Tout est tracé.</em></h2></div>
-  <div class="etape">
-    <div class="colonne">
-      <h3>Exécutions</h3>
-      <div class="liste" id="executions"></div>
-    </div>
-    <div class="cadre"><div class="sortie" id="etapes"></div></div>
+  <div class="fil" id="fil"></div>
+  <div class="pistes" id="pistes">
+    <button type="button" data-piste="chat">Combien de chats rappeler ?</button>
+    <button type="button" data-piste="chien">Et pour les chiens ?</button>
+    <button type="button" data-piste="incident">Et si la clinique perd des créneaux ?</button>
   </div>
+  <form class="saisie" id="saisie">
+    <textarea id="question" rows="1" placeholder="Posez votre question aux agents" aria-label="Votre question"></textarea>
+    <div class="bas">
+      <div class="ancre"><button type="button" class="puce" id="puce-clinique" aria-haspopup="true" aria-expanded="false"><span>Clinique E</span>{{IC:ArrowDown01Icon}}</button>
+        <div class="menu" id="cliniques" hidden></div></div>
+      <button type="submit" class="envoyer" id="envoyer" aria-label="Envoyer" disabled>{{IC:ArrowUp02Icon}}</button>
+    </div>
+  </form>
 </section>
 
 <section class="vue" id="vue-decider">
@@ -332,11 +372,10 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 
 </main>
 <footer class="pied">
-  <div class="marque">{{LOGO}}<span>Flair</span></div>
+  <div class="marque"><strong>Flair</strong><span>powered by</span>{{LOGO}}</div>
   <nav class="dock" aria-label="Navigation de Flair">
     <a href="#accueil" data-vue="accueil">{{IC:Home01Icon}}<b>Accueil</b></a>
-    <a href="#demander" data-vue="demander">{{IC:PlayIcon}}<b>Demander</b></a>
-    <a href="#agents" data-vue="agents">{{IC:WorkflowSquare01Icon}}<b>Agents</b></a>
+    <a href="#chat" data-vue="chat">{{IC:Message01Icon}}<b>Chat</b></a>
     <a href="#decider" data-vue="decider">{{IC:CheckmarkBadge01Icon}}<b>Décider</b></a>
     <a href="#preuves" data-vue="preuves">{{IC:Analytics01Icon}}<b>Preuves</b></a>
   </nav>
@@ -346,12 +385,19 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
     <button type="button" class="theme" id="theme" aria-label="Changer de thème"><span class="soleil">{{IC:Sun03Icon}}</span><span class="lune">{{IC:Moon02Icon}}</span></button>
   </div>
 </footer>
+<div class="voile" id="voile" hidden></div>
+<aside class="tiroir" id="tiroir" aria-label="Historique des conversations">
+  <div class="ligne entre"><h3 style="font-size:18px">Historique</h3><button type="button" class="btn icone-seule" id="fermer-historique" aria-label="Fermer">{{IC:Cancel01Icon}}</button></div>
+  <div class="liste" id="executions"></div>
+</aside>
 </div>
 
 <template id="t-coche">{{IC:Tick02Icon}}</template>
 <template id="t-horloge">{{IC:Clock01Icon}}</template>
 <template id="t-alerte">{{IC:Alert02Icon}}</template>
 <template id="t-lien">{{IC:LinkSquare02Icon}}</template>
+<template id="t-chevron">{{IC:ArrowDown01Icon}}</template>
+<template id="t-accueil-chat">{{IMG:veterinaire-clavier}}</template>
 <template id="t-vide">{{IMG:chat-tiroir-vide}}</template>
 
 <script>
@@ -370,121 +416,218 @@ const api = async (url, body) => {
   if (!r.ok) throw new Error(data.erreur || "Erreur");
   return data;
 };
-const AGENTS = {orchestrateur: "Orchestrateur, Mistral Large 4", agent_donnees: "Agent de données", agent_prevision: "Agent de prévision, Timestral",
-  agent_critique: "Agent critique", agent_redacteur: "Agent rédacteur"};
+/* Chat : une question, puis la réponse des agents avec leurs étapes. Chaque question est une exécution. */
+let clinique = "E", espece = "chat", etat = null, jeton = null, occupee = false;
+const parEl = new WeakMap();
+const maj = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+const RANGS = [
+  {cle: "plan", nom: "Mistral Large 4 fait son plan", types: ["plan"]},
+  {cle: "prevision", nom: "Timestral prévoit 8 semaines", types: ["prevision"]},
+  {cle: "lecture", nom: "L'agent de données lit ClickHouse", types: ["lecture"]},
+  {cle: "critique", nom: "L'agent critique vérifie", types: ["critique"]},
+  {cle: "issue", nom: "Proposition, ou arrêt", types: ["proposition", "question"]},
+];
+const dernier = (l) => l[l.length - 1].content;
+const principale = (c) => { const noms = Object.keys(c.series || {}); return (c.series || {})[noms.find((n) => n.startsWith("bilans_seniors")) || noms[0]]; };
 
-/* Une sortie d'agent, en direct comme en relecture. */
-function etape(s) {
-  const c = s.content, nom = AGENTS[s.agent] || s.agent;
-  if (s.kind === "plan") return `<div class="ecran"><h4>${esc(nom)}<span class="badge">Plan</span></h4><p class="texte">${texte(c)}</p></div>`;
-  if (s.kind === "lecture") return `<div class="ecran"><h4>${esc(nom)}<span class="badge info">${c.nombre_de_lignes > 1 ? fr(c.nombre_de_lignes) + " lignes lues" : "1 ligne lue"}</span></h4><pre>${esc(c.sql)}</pre></div>`;
-  if (s.kind === "prevision") {
-    const lignes = Object.entries(c.series).map(([nomSerie, v]) => `<tr><td>${esc(nomSerie.replace(/_/g, " "))}</td><td class="n">${fr(v.total.q10)}</td><td class="n"><b>${fr(v.total.q50)}</b></td><td class="n">${fr(v.total.q90)}</td><td class="n">${v.meme_periode_an_dernier == null ? "" : fr(v.meme_periode_an_dernier)}</td><td>${v.recalage && v.recalage.fait ? `<span class="badge ok">Corrigé × ${fr(v.recalage.biais, 2)}</span>` : `<span class="badge">Aucune</span>`}</td></tr>`).join("");
-    const premier = Object.values(c.series)[0];
-    return `<div class="ecran"><h4>${esc(nom)}<span class="badge">${esc(c.modele)}</span><span class="badge">${c.horizon_semaines} semaines</span></h4>
+function resume(cle, l) {
+  const c = dernier(l);
+  if (cle === "prevision") { const s = principale(c); return s && s.total ? `${fr(s.total.q50)} bilans attendus, entre ${fr(s.total.q10)} et ${fr(s.total.q90)}` : ""; }
+  if (cle === "lecture") { const n = l.reduce((a, s) => a + (s.content.nombre_de_lignes || 0), 0); return (l.length > 1 ? l.length + " requêtes, " : "") + (n > 1 ? fr(n) + " lignes lues" : "1 ligne lue"); }
+  if (cle === "critique") return c.verdict === "ok" ? "Feu vert" : c.verdict === "prudence" ? "Feu vert, avec prudence" : "Stop";
+  if (cle === "issue") { const p = l.find((s) => s.kind === "proposition"); return p ? `${fr(p.content.plan.recall_safe)} propriétaires à rappeler` : "Une question pour le vétérinaire"; }
+  return "";
+}
+function detail(cle, l) {
+  const c = dernier(l);
+  if (cle === "plan") return `<p class="texte">${texte(c)}</p>`;
+  if (cle === "prevision") {
+    const lignes = Object.entries(c.series || {}).map(([nom, v]) => `<tr><td>${esc(nom.replace(/_/g, " "))}</td><td class="n">${fr(v.total.q10)}</td><td class="n"><b>${fr(v.total.q50)}</b></td><td class="n">${fr(v.total.q90)}</td><td class="n">${v.meme_periode_an_dernier == null ? "" : fr(v.meme_periode_an_dernier)}</td><td>${v.recalage && v.recalage.fait ? `<span class="badge ok">Corrigé × ${fr(v.recalage.biais, 2)}</span>` : `<span class="badge">Aucune</span>`}</td></tr>`).join("");
+    const s = principale(c);
+    return `<div class="ligne"><span class="badge">${esc(c.modele)}</span><span class="badge">${esc(c.horizon_semaines)} semaines</span></div>
       <table><thead><tr><th>Sur 8 semaines</th><th class="n">Bas</th><th class="n">Prévu</th><th class="n">Haut</th><th class="n">An dernier</th><th>Correction</th></tr></thead><tbody>${lignes}</tbody></table>
-      <details style="margin-top:10px"><summary class="petit" style="cursor:pointer">Voir le SQL</summary><pre style="margin-top:8px">${esc(premier.sql)}</pre></details></div>`;
+      ${s && s.sql ? `<details><summary class="petit" style="cursor:pointer">Voir le SQL</summary><pre style="margin-top:8px">${esc(s.sql)}</pre></details>` : ""}`;
   }
-  if (s.kind === "critique") {
-    const ton = c.verdict === "ok" ? "ok" : c.verdict === "prudence" ? "warn" : "ko";
-    const lib = c.verdict === "ok" ? "Feu vert" : c.verdict === "prudence" ? "Feu vert, avec prudence" : "Stop : demander au vétérinaire";
-    const raisons = [...(c.raisons || []), ...(c.controles || []).map((k) => k.fait.charAt(0).toUpperCase() + k.fait.slice(1))];
-    return `<div class="ecran"><h4>${esc(nom)}<span class="badge ${ton}">${lib}</span></h4><ul style="margin:0;padding-left:18px">${raisons.map((r) => `<li>${texte(r)}</li>`).join("")}</ul></div>`;
+  if (cle === "lecture") return l.map((s) => `<p>${texte(s.content.demande || "")}</p><pre>${esc(s.content.sql || s.content.erreur || "")}</pre>`).join("");
+  if (cle === "critique") {
+    const r = [...(c.raisons || []), ...(c.controles || []).map((k) => maj(k.fait))];
+    return r.length ? `<ul>${r.map((x) => `<li>${texte(x)}</li>`).join("")}</ul>` : `<p>Aucune alerte levée.</p>`;
   }
-  if (s.kind === "proposition") {
-    const p = c.plan;
-    return `<div class="ecran"><h4>${esc(nom)}<span class="badge warn">À valider</span></h4>
-      <div class="kpis"><div class="kpi"><span>À rappeler</span><strong>${fr(p.recall_safe)}</strong><small>tient 9 fois sur 10</small></div><div class="kpi"><span>Au maximum</span><strong>${fr(p.recall_at_median)}</strong><small>tient 1 fois sur 2</small></div><div class="kpi"><span>Créneaux</span><strong>${fr(p.slots_total)}</strong></div></div>
-      <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p></div>`;
-  }
-  if (s.kind === "question") return `<div class="ecran"><h4>${esc(nom)}<span class="badge ko">Arrêt</span></h4><p class="texte">${texte(c.question_au_veterinaire)}</p></div>`;
-  if (s.kind === "decision") return `<div class="ecran"><h4>${esc(nom)}<span class="badge">Décision</span></h4><p class="texte">${texte(c)}</p></div>`;
-  if (s.kind === "bilan") return `<div class="ecran"><div class="kpis"><div class="kpi"><span>Jetons lus</span><strong>${fr(c.jetons_entree)}</strong></div><div class="kpi"><span>Jetons écrits</span><strong>${fr(c.jetons_sortie)}</strong></div><div class="kpi"><span>Coût</span><strong>${c.cout_usd == null ? "inconnu" : fr(c.cout_usd, 3) + " $"}</strong></div></div>
-    ${c.trace_url ? `<p style="margin-top:12px"><a class="btn" href="${esc(c.trace_url)}" target="_blank" rel="noopener">${icone("lien")}Ouvrir la trace Langfuse</a></p>` : ""}</div>`;
-  if (s.kind === "relance") return `<p class="petit">Mistral Large 4 n'avait lancé aucun agent : le code l'a relancé.</p>`;
-  if (s.kind === "texte_ecarte") return "";
-  return `<div class="ecran"><h4>${esc(nom)}<span class="badge">${esc(s.kind)}</span></h4><pre>${esc(JSON.stringify(c, null, 2))}</pre></div>`;
+  const p = l.find((s) => s.kind === "proposition");
+  if (!p) return `<p class="texte">${texte(c.question_au_veterinaire)}</p>`;
+  return `<p class="texte">${texte(p.content.recommandation)}</p>${p.content.compromis ? `<p class="texte gris">${texte(p.content.compromis)}</p>` : ""}${p.content.hypothese ? `<p class="petit">Hypothèse : ${texte(p.content.hypothese)}</p>` : ""}`;
+}
+const chrono = (e) => (e.debut ? fr(Math.round((Date.now() - e.debut) / 1000)) + " s" : "");
+
+function rendre(e) {
+  const de = (types) => e.sorties.filter((s) => types.includes(s.kind));
+  let attendu = !e.fini;
+  const rangs = RANGS.map((r) => {
+    const l = de(r.types); let cls = "attend", res = "", nom = r.nom;
+    if (l.length) {
+      const stop = l.some((s) => s.kind === "question") || (r.cle === "critique" && dernier(l).verdict === "demander_humain");
+      cls = stop ? "stop" : "fait"; res = resume(r.cle, l);
+      if (r.cle === "issue") nom = stop ? "Les agents s'arrêtent" : "L'agent rédacteur propose une campagne";
+    } else if (attendu) { cls = "encours"; attendu = false; res = "En cours"; }
+    else if (e.fini) { cls = "saute"; res = "Non fait"; }
+    const ouvert = l.length > 0 && e.ouverts.has(r.cle);
+    return `<button type="button" class="rang ${cls}" ${l.length ? `data-rang="${r.cle}" aria-expanded="${ouvert}"` : "disabled"}>
+      <span class="coche">${cls === "stop" ? icone("alerte") : icone("coche")}</span><span>${nom}</span><span class="res">${esc(res)}</span><span class="chevron">${l.length ? icone("chevron") : ""}</span></button>
+      ${ouvert ? `<div class="detail">${detail(r.cle, l)}</div>` : ""}`;
+  }).join("");
+  const prop = de(["proposition"])[0], q = de(["question"])[0], dec = de(["decision"]).pop(), bil = de(["bilan"])[0];
+  let badge;
+  if (!e.fini) badge = `<span class="badge warn">Les agents travaillent</span><span class="petit" data-chrono>${chrono(e)}</span>`;
+  else if (e.erreur) badge = `<span class="badge ko">Échec</span>`;
+  else if (q) badge = `<span class="badge ko">Arrêt</span>`;
+  else if (prop) badge = `<span class="badge ok">Proposition prête</span>`;
+  else badge = `<span class="badge">Inachevée</span>`;
+  const meta = e.fini ? [e.duree ? fr(e.duree) + " s" : "", bil && bil.content.cout_usd != null ? fr(bil.content.cout_usd, 3) + " $" : ""].filter(Boolean).join(" · ") : "";
+  const trace = bil && bil.content.trace_url ? `<a class="btn" href="${esc(bil.content.trace_url)}" target="_blank" rel="noopener">${icone("lien")}Trace Langfuse</a>` : "";
+  let verdict = "";
+  if (e.erreur) verdict = `<div class="alerte ko">L'exécution a échoué : ${esc(e.erreur)}</div>`;
+  else if (e.fini && q) verdict = `<div class="verdict stop"><p class="grand">${texte(q.content.question_au_veterinaire)}</p>
+    ${dec ? `<p class="texte">${texte(dec.content)}</p>` : ""}
+    <div class="ligne"><a class="btn noir" href="#decider" data-prop="${esc(q.content.proposition_id)}">Voir la question</a>${trace}</div></div>`;
+  else if (e.fini && prop) {
+    const p = prop.content.plan;
+    verdict = `<div class="verdict"><div class="nombres">
+        <div><strong>${fr(p.recall_safe)}</strong><span>propriétaires à rappeler</span><small>tient 9 fois sur 10</small></div>
+        <div><strong>${fr(p.recall_at_median)}</strong><span>au maximum</span><small>tient 1 fois sur 2</small></div>
+        <div><strong>${fr(p.demand_q50)}</strong><span>bilans prévus</span><small>pour ${fr(p.slots_total)} créneaux</small></div></div>
+      <p class="texte">${texte(dec ? dec.content : prop.content.recommandation)}</p>
+      <div class="ligne"><a class="btn noir" href="#decider" data-prop="${esc(prop.content.proposition_id)}">Voir la proposition</a>${trace}</div></div>`;
+  } else if (e.fini && dec) verdict = `<div class="verdict"><p class="texte">${texte(dec.content)}</p><div class="ligne">${trace}</div></div>`;
+  const relance = de(["relance"]).length ? `<p class="petit">Mistral Large 4 n'avait lancé aucun agent : le code l'a relancé.</p>` : "";
+  e.el.querySelector(".reponse").innerHTML = `<div class="qui-parle">Flair${badge}${meta ? `<span class="petit">${meta}</span>` : ""}</div><div class="suite">${rangs}</div>${relance}${verdict}`;
 }
 
-/* 01 · Demander */
-let clinique = "E", espece = "chat", etat = null, absence = 9, jeton = null;
+const fil = $("#fil");
+const enBas = () => { fil.scrollTop = fil.scrollHeight; };
+function vider() { fil.innerHTML = ""; }
+function accroche() {
+  fil.innerHTML = `<div class="accroche">${icone("accueil-chat")}<h3>Que voulez-vous savoir ?</h3><p>Les agents prévoient les bilans de la clinique et proposent combien de propriétaires rappeler. Rien ne part sans vous.</p></div>`;
+  $("#nouvelle").hidden = true;
+}
+function ajouter(question, contexte, vivant) {
+  const el = document.createElement("div"); el.className = "echange";
+  el.innerHTML = `<div class="bulle">${question ? texte(question) : `<span class="gris">Question non enregistrée</span>`}</div>${contexte ? `<div class="contexte">${esc(contexte)}</div>` : ""}<div class="reponse"></div>`;
+  const e = {el, sorties: [], fini: false, arret: false, erreur: null, ouverts: new Set(), debut: vivant ? Date.now() : null, duree: null, inconnue: false};
+  parEl.set(el, e);
+  const vide = fil.querySelector(".accroche"); if (vide) vide.remove();
+  fil.append(el); $("#nouvelle").hidden = false;
+  rendre(e); enBas();
+  return e;
+}
+fil.addEventListener("click", (ev) => {
+  const lien = ev.target.closest("[data-prop]"); if (lien) { ouverte = lien.dataset.prop; return; }
+  const b = ev.target.closest("[data-rang]"); if (!b) return;
+  const e = parEl.get(b.closest(".echange")); if (!e) return;
+  e.ouverts.has(b.dataset.rang) ? e.ouverts.delete(b.dataset.rang) : e.ouverts.add(b.dataset.rang);
+  rendre(e);
+});
+$("#nouvelle").onclick = accroche;
+
+/* Le contexte de la question : espèce, clinique, créneaux. */
 async function chargerEtat() {
   etat = await api("/api/etat?clinic=" + clinique + "&espece=" + espece);
-  $("#cliniques").innerHTML = etat.cliniques.map((c) => `<button type="button" aria-pressed="${c === clinique}" data-c="${c}">${c}</button>`).join("");
-  const bas = etat.creneaux < etat.creneaux_normaux;
-  $("#creneaux").textContent = fr(etat.creneaux);
-  $("#creneaux-note").textContent = bas ? fr(etat.creneaux - etat.creneaux_normaux) + " par rapport à la normale" : "Capacité normale";
-  $("#creneaux-barre").className = "barre" + (bas ? " bas" : "");
-  $("#creneaux-barre i").style.width = Math.round(100 * etat.creneaux / etat.creneaux_normaux) + "%";
-  absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65));
+  $("#cliniques").innerHTML = etat.cliniques.map((c) => `<button type="button" aria-pressed="${c === clinique}" data-c="${c}" aria-label="Clinique ${c}">${c}</button>`).join("");
+  $("#puce-clinique span").textContent = "Clinique " + clinique;
   $("#n-attente").textContent = fr(etat.en_attente);
   $("#n-executions").textContent = fr(etat.executions);
 }
-$("#cliniques").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; clinique = b.dataset.c; absence = 99; chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); }); });
-$("#appliquer").onclick = async () => { await api("/api/incident", {clinique, espece, creneaux: absence}); chargerEtat(); };
-$("#retablir").onclick = async () => { await api("/api/incident", {clinique, espece, retablir: true}); chargerEtat(); };
-$("#especes").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  espece = b.dataset.e;
-  for (const x of document.querySelectorAll("#especes button")) x.setAttribute("aria-pressed", x === b);
-  absence = 99;
-  chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#question").value = etat.question; });
+const contexte = () => `Clinique ${clinique} · ${maj(espece)} · ${fr(etat.creneaux)} créneaux par semaine` + (etat.creneaux < etat.creneaux_normaux ? ` au lieu de ${fr(etat.creneaux_normaux)}` : "");
+async function creneaux(bas) {
+  await api("/api/incident", bas ? {clinique, espece, creneaux: Math.max(1, Math.round(etat.creneaux_normaux * 0.65))} : {clinique, espece, retablir: true});
+  await chargerEtat();
+}
+$("#puce-clinique").onclick = () => { const m = $("#cliniques"); m.hidden = !m.hidden; $("#puce-clinique").setAttribute("aria-expanded", !m.hidden); };
+$("#cliniques").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; clinique = b.dataset.c; $("#cliniques").hidden = true; chargerEtat(); });
+document.addEventListener("click", (ev) => { if (!ev.target.closest(".ancre")) { $("#cliniques").hidden = true; $("#puce-clinique").setAttribute("aria-expanded", "false"); } });
+
+/* Envoyer, puis suivre les agents en direct. */
+const champ = $("#question");
+const taille = () => { champ.style.height = "auto"; champ.style.height = Math.min(120, champ.scrollHeight) + "px"; $("#envoyer").disabled = occupee || !champ.value.trim(); };
+function occuper(oui) {
+  occupee = oui;
+  for (const b of document.querySelectorAll("#pistes button, #puce-clinique")) b.disabled = oui;
+  champ.placeholder = oui ? "Les agents travaillent, environ une minute" : "Posez votre question aux agents";
+  taille();
+}
+async function suivre(e) {
+  let n = 0;
+  const tic = setInterval(() => { const c = e.el.querySelector("[data-chrono]"); if (c) c.textContent = chrono(e); }, 1000);
+  try {
+    for (;;) {
+      const d = await api(`/api/direct/${jeton}?depuis=${n}`);
+      if (d.etapes.length || d.fini) {
+        const colle = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 120;
+        e.sorties.push(...d.etapes); n = d.total;
+        const dem = e.sorties.find((s) => s.kind === "demande");
+        if (dem && e.inconnue) { e.el.querySelector(".bulle").innerHTML = texte(dem.content); e.inconnue = false; }
+        if (d.fini) { e.fini = true; e.arret = d.arret; e.erreur = d.erreur; e.duree = e.debut ? Math.round((Date.now() - e.debut) / 1000) : null; }
+        rendre(e); if (colle) enBas();
+      }
+      if (d.fini) break;
+      await new Promise((r) => setTimeout(r, 900));
+    }
+  } catch (err) { e.fini = true; e.erreur = err.message; rendre(e); }
+  clearInterval(tic); jeton = null;
+  if (e.incident) await creneaux(false).catch(() => {});       // la perte de créneaux ne vaut que pour cette question
+  occuper(false); chargerEtat();
+}
+async function envoyer(question, incident) {
+  question = String(question || "").trim();
+  if (occupee || !question) return;
+  occuper(true);
+  let e = null;
+  try {
+    espece = /chien/i.test(question) ? "chien" : "chat";         // l'espèce se lit dans la question
+    await chargerEtat();
+    if (incident) await creneaux(true);
+    e = ajouter(question, contexte(), true); e.incident = !!incident;
+    jeton = (await api("/api/lancer", {clinique, espece, question})).jeton; champ.value = ""; taille(); suivre(e);
+  } catch (err) {
+    if (!e) e = ajouter(question, "", false);
+    e.fini = true; e.erreur = err.message; rendre(e);
+    if (incident) await creneaux(false).catch(() => {});
+    occuper(false);
+  }
+}
+$("#saisie").addEventListener("submit", (ev) => { ev.preventDefault(); envoyer(champ.value); });
+champ.addEventListener("input", taille);
+champ.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); envoyer(champ.value); } });
+$("#pistes").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button"); if (!b || occupee) return;
+  if (b.dataset.piste !== "incident") { espece = b.dataset.piste; await chargerEtat(); }
+  envoyer(etat.question, b.dataset.piste === "incident");
 });
 
-function marquer(sorties, fini, arret) {
-  const vus = new Set(sorties.map((s) => s.kind));
-  const ordre = ["plan", "prevision", "lecture", "critique", "issue"];
-  const fait = {plan: vus.has("plan"), prevision: vus.has("prevision"), lecture: vus.has("lecture"), critique: vus.has("critique"), issue: vus.has("proposition") || vus.has("question")};
-  let encours = !fini;
-  for (const cle of ordre) {
-    const li = $(`#etats [data-etape="${cle}"]`);
-    li.className = "";
-    if (fait[cle]) li.className = cle === "issue" && arret ? "stop" : "fait";
-    else if (encours) { li.className = "encours"; encours = false; }
-  }
-}
-async function suivre() {
-  let n = 0, tout = [];
-  const zone = $("#direct");
-  for (;;) {
-    const d = await api(`/api/direct/${jeton}?depuis=${n}`);
-    for (const s of d.etapes) { tout.push(s); zone.insertAdjacentHTML("beforeend", etape(s)); }
-    n = d.total;
-    marquer(tout, d.fini, d.arret);
-    if (d.fini) {
-      if (d.erreur) zone.insertAdjacentHTML("beforeend", `<div class="alerte ko">L'exécution a échoué : ${esc(d.erreur)}</div>`);
-      else zone.insertAdjacentHTML("beforeend", d.arret
-        ? `<div class="alerte ko">Les agents se sont arrêtés. <a href="#decider" style="color:inherit">Voir la question</a></div>`
-        : `<div class="alerte ok">Proposition prête. <a href="#decider" style="color:inherit">Voir la proposition</a></div>`);
-      break;
-    }
-    await new Promise((r) => setTimeout(r, 900));
-  }
-  $("#lancer").disabled = false; $("#lancer span").textContent = "Lancer les agents"; $("#lancer-note").textContent = "";
-  jeton = null; chargerEtat();
-}
-$("#lancer").onclick = async () => {
-  $("#direct").innerHTML = ""; marquer([], false, false);
-  $("#lancer").disabled = true; $("#lancer span").textContent = "Les agents travaillent"; $("#lancer-note").textContent = "Une minute";
-  try { jeton = (await api("/api/lancer", {clinique, espece, question: $("#question").value})).jeton; suivre(); }
-  catch (e) { $("#direct").innerHTML = `<div class="alerte ko">${esc(e.message)}</div>`; $("#lancer").disabled = false; $("#lancer span").textContent = "Lancer les agents"; $("#lancer-note").textContent = ""; }
-};
-
-/* 02 · Agents */
-let choisie = null;
+/* L'historique : chaque exécution se relit comme une conversation. */
+let historique = [];
 async function chargerExecutions() {
-  const liste = await api("/api/executions");
-  if (!liste.length) { $("#executions").innerHTML = ""; $("#etapes").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune exécution enregistrée.</p></div>`; return; }
-  if (!choisie || !liste.some((r) => r.run_id === choisie)) choisie = liste[0].run_id;
-  $("#executions").innerHTML = liste.map((r) => `<button type="button" data-id="${r.run_id}" aria-pressed="${r.run_id === choisie}">
-    <span>${heure(r.debut)}</span><span>Clinique ${esc(r.clinique || "?")}${r.espece ? ", " + esc(r.espece) : ""}</span>
-    <span class="badge ${r.issue === "question" ? "ko" : r.issue ? "ok" : ""}">${r.issue === "question" ? "Arrêt" : r.issue ? "Campagne" : "Inachevée"}</span></button>`).join("");
-  const sorties = await api("/api/executions/" + choisie);
-  $("#etapes").innerHTML = sorties.map(etape).join("");
+  historique = (await api("/api/executions")).filter((r) => r.demande);     // les exécutions d'avant le chat n'ont pas de question
+  $("#executions").innerHTML = historique.length ? historique.map((r) => `<button type="button" data-id="${esc(r.run_id)}">
+    <b>${esc(net(r.demande))}</b><small>${heure(r.debut)} · Clinique ${esc(r.clinique || "?")}${r.espece ? ", " + esc(r.espece) : ""}</small>
+    <span class="badge ${r.issue === "question" ? "ko" : r.issue ? "ok" : ""}">${r.issue === "question" ? "Arrêt" : r.issue ? "Campagne" : "Inachevée"}</span></button>`).join("")
+    : `<div class="vide">${icone("vide")}<p>Aucune conversation enregistrée.</p></div>`;
 }
-$("#executions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisie = b.dataset.id; chargerExecutions(); } });
+function tiroir(ouvert) { $("#tiroir").classList.toggle("ouvert", ouvert); $("#voile").hidden = !ouvert; if (ouvert) chargerExecutions(); }
+async function relire(id) {
+  const sorties = await api("/api/executions/" + id);
+  const dem = sorties.find((s) => s.kind === "demande"), bil = sorties.find((s) => s.kind === "bilan"), r = historique.find((x) => x.run_id === id);
+  const ctx = [bil && bil.content.clinique ? "Clinique " + bil.content.clinique : "", bil && bil.content.espece ? maj(bil.content.espece) : "", r ? heure(r.debut) : ""].filter(Boolean).join(" · ");
+  vider();
+  const e = ajouter(dem ? dem.content : null, ctx, false);
+  e.sorties = sorties; e.fini = true; e.arret = sorties.some((s) => s.kind === "question");
+  rendre(e); fil.scrollTop = 0;
+}
+$("#ouvrir-historique").onclick = () => tiroir(true);
+$("#fermer-historique").onclick = () => tiroir(false);
+$("#voile").onclick = () => tiroir(false);
+$("#executions").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { tiroir(false); relire(b.dataset.id); } });
 
-/* 03 · Décider */
+/* Décider */
 let ouverte = null, attente = [];
 function graphe(p) {
   const h = p.historique.map((r) => +r[1]), f = p.prevision || [];
@@ -507,7 +650,7 @@ function proposition(p) {
   if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
     <p class="petit" style="margin-top:12px">Ils ne proposent aucun rappel et vous posent une question.</p>
     <p class="texte" style="margin:8px 0 14px;font-size:16px">${texte(c.question)}</p>
-    <div class="ligne"><button type="button" class="btn noir" data-action="ecarter">Marquer comme traitée</button><span class="petit" id="retour"></span></div></div>`;
+    <div class="ligne"><button type="button" class="btn noir" data-action="ecarter">Marquer comme traitée</button><a class="btn" href="#chat" data-run="${esc(p.run_id)}">Voir le travail des agents</a><span class="petit" id="retour"></span></div></div>`;
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
   return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
       <div class="kpis" style="margin-top:14px">
@@ -517,7 +660,7 @@ function proposition(p) {
       </div>
       <div style="margin:16px 0 4px">${graphe(p)}</div>
       <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p>
-      <div class="ligne" style="margin-top:16px"><button type="button" class="btn noir" data-action="valider">Valider</button><button type="button" class="btn" data-action="ecarter">Écarter</button><span class="petit" id="retour"></span></div>
+      <div class="ligne" style="margin-top:16px"><button type="button" class="btn noir" data-action="valider">Valider</button><button type="button" class="btn" data-action="ecarter">Écarter</button><a class="btn" href="#chat" data-run="${esc(p.run_id)}">Voir le travail des agents</a><span class="petit" id="retour"></span></div>
     </div>
     <div class="ecran"><table><thead><tr><th>À rappeler d'abord</th><th>Pourquoi</th></tr></thead><tbody>
       ${d.slice(0, 5).map((k) => `<tr><td><code>${esc(k.cat_key)}</code></td><td>${esc(net((k.facts || []).join(", ")))}</td></tr>`).join("")}
@@ -534,6 +677,7 @@ async function chargerAttente(garder) {
 }
 $("#attente").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { ouverte = b.dataset.id; chargerAttente(); } });
 $("#proposition").addEventListener("click", async (e) => {
+  const lien = e.target.closest("[data-run]"); if (lien) { relire(lien.dataset.run); return; }
   const b = e.target.closest("[data-action]"); if (!b) return;
   const retour = $("#retour");
   try {
@@ -544,7 +688,7 @@ $("#proposition").addEventListener("click", async (e) => {
   } catch (err) { retour.textContent = err.message; retour.style.color = "var(--ko)"; }
 });
 
-/* 04 · Preuves */
+/* Preuves */
 async function chargerPreuves() {
   const p = await api("/api/preuves");
   if (!p.simule || !p.reel || !p.avant || !p.aveugle || !p.bilans) { $("#preuves").innerHTML = `<div class="vide">${icone("vide")}<p>Les fichiers de résultats sont absents.</p></div>`; return; }
@@ -569,12 +713,12 @@ async function chargerPreuves() {
 }
 
 /* Les vues : l'adresse porte la vue. */
-const VUES = ["accueil", "demander", "agents", "decider", "preuves"];
+const VUES = ["accueil", "chat", "decider", "preuves"], ANCIENNES = {demander: "chat", agents: "chat"};
 function ouvrir() {
-  const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
+  const h = ANCIENNES[location.hash.slice(1)] || location.hash.slice(1), v = VUES.includes(h) ? h : "accueil";
   for (const n of VUES) $("#vue-" + n).classList.toggle("active", n === v);
   for (const a of document.querySelectorAll(".dock a")) a.dataset.vue === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  if (v === "agents") chargerExecutions();
+  tiroir(false);
   if (v === "decider") chargerAttente();
   if (v === "preuves") chargerPreuves();
   window.scrollTo(0, 0);
@@ -612,13 +756,13 @@ $("#theme").onclick = () => {
 })();
 
 chargerEtat().then(() => {
-  ouvrir();
+  accroche(); ouvrir();
   // Une exécution tournait déjà (page rechargée) : on se raccroche à elle.
-  if (etat.execution_en_cours && !jeton) {
+  if (etat.execution_en_cours) {
     jeton = etat.execution_en_cours;
-    $("#lancer").disabled = true; $("#lancer span").textContent = "Les agents travaillent"; $("#lancer-note").textContent = "Environ une minute";
-    suivre();
-  }
+    const e = ajouter(null, "", false); e.inconnue = true; e.el.querySelector(".bulle").textContent = "…";
+    occuper(true); suivre(e);
+  } else if (etat.creneaux < etat.creneaux_normaux) creneaux(false);     // une perte de créneaux restée d'un essai
 });
 </script>
 </body>

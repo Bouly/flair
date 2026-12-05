@@ -61,8 +61,9 @@ Règles :
    agent_donnees sert à vérifier UN point de l'historique : une seule demande, courte et précise, pas plus.
 4. Si agent_critique répond « demander_humain », n'insiste pas : transmets sa question au vétérinaire.
 5. Ta réponse finale, en français, en 3 phrases courtes, sans gras ni liste ni identifiant technique :
-   la décision avec ses deux nombres (le nombre prudent qui couvre le q90, et le nombre à la médiane),
-   puis la raison, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
+   la décision avec ses deux nombres (le nombre prudent, qui tient 9 fois sur 10, et le nombre maximal, qui
+   tient 1 fois sur 2), puis la raison, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
+   Tu écris pour un vétérinaire : jamais « q10 », « q50 », « q90 », « médiane » ni « quantile ».
 
 Clinique concernée : {clinic}. Date du jour : {today}.
 {schema}"""
@@ -82,8 +83,9 @@ variable, pas de code, pas d'anglais. N'invente aucun chiffre : cite ceux qu'on 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
 (voir « sujet »). Rédige, en français simple, pour un vétérinaire pressé.
 Réponds uniquement par un JSON :
-{"recommandation": "2 phrases : combien de propriétaires rappeler pour rester sûr même si la demande atteint le q90,
-et jusqu'à combien si elle suit la médiane. Reprends exactement les nombres du plan.",
+{"recommandation": "2 phrases : combien de propriétaires rappeler pour que les créneaux suffisent 9 fois sur 10,
+et jusqu'à combien si on accepte que cela ne tienne qu'1 fois sur 2. Reprends exactement les nombres du plan.
+Jamais « q10 », « q50 », « q90 », « médiane » ni « quantile ».",
  "compromis": "1 phrase : ce qu'on risque dans chaque cas.",
  "message_proprietaire": "le SMS au propriétaire, 300 caractères au plus, sans diagnostic ni alarme, avec [NOM_ANIMAL] et [CLINIQUE]."}
 N'ajoute aucun nombre qui n'est pas dans le plan."""
@@ -341,8 +343,8 @@ def _record_stop(run: Run, name: str, raw: dict, critique: dict) -> None:
 
 
 def _fallback_text(numbers: plan.CapacityPlan) -> str:
-    return (f"Rappeler {numbers.recall_safe} propriétaires dès maintenant : les créneaux restent suffisants même si la "
-            f"demande atteint le q90. Monter jusqu'à {numbers.recall_at_median} si la demande suit la médiane.")
+    return (f"Rappeler {numbers.recall_safe} propriétaires dès maintenant : les créneaux suffisent 9 fois sur 10. "
+            f"Monter jusqu'à {numbers.recall_at_median} si on accepte que cela ne tienne qu'1 fois sur 2.")
 
 
 @observe(name="agent_redacteur", as_type="agent", capture_input=False)
@@ -450,6 +452,7 @@ def orchestrate(run: Run) -> dict:
                                         series=program["series"], species=run.species,
                                         schema=SCHEMA.format(db=run.db.database))
     messages = [{"role": "system", "content": system}, {"role": "user", "content": run.question}]
+    run.log("utilisateur", "demande", run.question)          # la question posée, pour relire la conversation
     decision, planned, nudges = "", False, 0
     for _ in range(MAX_TURNS):
         reply = run.chat(messages, model=run.llm.orchestrator, tools=TOOLS)

@@ -233,7 +233,7 @@ def full_run():
 def test_orchestrator_hands_off_in_order_and_everything_is_recorded():
     run, summary = full_run()
     assert [step for step in run.db.outputs] == [
-        ("orchestrateur", "plan"), ("agent_prevision", "prevision"), ("agent_critique", "critique"),
+        ("utilisateur", "demande"), ("orchestrateur", "plan"), ("agent_prevision", "prevision"), ("agent_critique", "critique"),
         ("agent_redacteur", "proposition"), ("orchestrateur", "decision"), ("orchestrateur", "bilan")]
     assert "82" in summary["decision"] and summary["proposition_id"]
     assert summary["cout_usd"] == pytest.approx(0.006) and summary["jetons_entree"] == 600

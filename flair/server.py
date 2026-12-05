@@ -1,4 +1,4 @@
-"""Le front de Flair, à la direction artistique de Treats : une page, cinq vues, le dock en menu.
+"""Le front de Flair, à la direction artistique de Treats : une page, quatre vues, le dock en menu.
 
     uv run python -m flair.server        puis ouvrir http://localhost:8600
 
@@ -206,7 +206,7 @@ def runs(request: Request) -> Response:
         summary = _parse(row["bilan"]) if row["bilan"] else {}
         summary = summary if isinstance(summary, dict) else {}
         out.append({"run_id": row["run_id"], "debut": row["debut"], "clinique": summary.get("clinique"),
-                    "espece": summary.get("espece"),
+                    "espece": summary.get("espece"), "demande": row["demande"] or None,
                     "issue": "question" if row["question"] else "campagne" if row["campagne"] else None,
                     "proposition_id": summary.get("proposition_id"), "cout_usd": summary.get("cout_usd"),
                     "termine": bool(row["bilan"])})

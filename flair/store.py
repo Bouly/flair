@@ -273,6 +273,7 @@ class Db:
         """Les exécutions enregistrées, de la plus récente à la plus ancienne."""
         result = self.client.query(
             f"SELECT run_id, min(at) AS debut, count() AS sorties, anyIf(content, kind = 'bilan') AS bilan, "
-            f"countIf(kind = 'proposition') > 0 AS campagne, countIf(kind = 'question') > 0 AS question "
+            f"countIf(kind = 'proposition') > 0 AS campagne, countIf(kind = 'question') > 0 AS question, "
+            f"anyIf(content, kind = 'demande') AS demande "
             f"FROM {self.database}.agent_outputs GROUP BY run_id ORDER BY debut DESC LIMIT %(n)s", parameters={"n": int(limit)})
         return [dict(zip(result.column_names, row)) for row in result.result_rows]

@@ -193,9 +193,9 @@ uv run python -m flair.server        # le front, sur http://localhost:8600 : tou
 ```
 
 Le front (`web/index.html`, servi par `flair/server.py`) suit la direction artistique de Treats, avec
-le dock du kit en menu. Cinq vues : accueil, demander (lancer les agents, réduire les créneaux),
-agents (chaque étape relue dans ClickHouse), décider (valider ou écarter), preuves (backtests et
-vérifications). La police Satoshi n'est pas commitée : sans elle, la page prend la police du système.
+le dock du kit en menu. Quatre vues : accueil, chat (on pose la question, les agents répondent, leurs
+étapes se déplient, l'historique relit chaque exécution depuis ClickHouse), décider (valider ou
+écarter), preuves (backtests et vérifications). La police Satoshi n'est pas commitée : sans elle, la page prend la police du système.
 Une version Streamlit plus simple reste disponible (`uv run streamlit run app.py`).
 
 Aucune donnée ni aucune clé n'est commitée.

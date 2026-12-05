@@ -87,5 +87,5 @@ def flags(*, q10, q50, q90, recent_mean: float, days_since_last_week: int, backt
                     "fait": f"au backtest, Timestral fait moins bien que « l'an dernier » sur cette série ({backtest['vs_saisonniere']:.2f})"})
     if slots_per_week is not None and total > slots_per_week * len(q50):
         out.append({"code": "capacite_depassee", "gravite": "demander_humain",
-                    "fait": f"la demande médiane ({total:.0f}) dépasse déjà les créneaux ({slots_per_week * len(q50):.0f})"})
+                    "fait": f"la demande prévue ({total:.0f}) dépasse déjà les créneaux ({slots_per_week * len(q50):.0f})"})
     return out
