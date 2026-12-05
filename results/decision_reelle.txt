@@ -1,3 +1,4 @@
+modèle : mistralai/Timestral-28M — erreur absolue totale de la médiane : 843.7 bilans
 36 décisions sur des bilans réels (dépendance entre semaines : 0.1, non réglée sur ces séries)
 total réel resté sous le q90 prévu : 83 % (attendu 90 %)
 total réel resté sous la médiane   : 39 % (attendu 50 %)

@@ -148,6 +148,9 @@ def main() -> None:
     print(report(out["result"]))
     Path("results").mkdir(exist_ok=True)
     stem = "results/backtest" if source == "simulation" else f"results/backtest_{source}"
+    size = out["result"]["modele"].rsplit("-", 1)[-1]
+    if size != "28M":                                    # les résultats d'un autre modèle n'écrasent pas ceux du 28M
+        stem += f"_{size}"
     Path(f"{stem}.json").write_text(json.dumps(out["result"], ensure_ascii=False, indent=2) + "\n")
     Path(f"{stem}.txt").write_text(report(out["result"]) + "\n")
     if has_clickhouse():

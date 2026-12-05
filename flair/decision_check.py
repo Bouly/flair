@@ -32,7 +32,9 @@ SELECT
     sum(pow((b.q90 - b.q10) / (2 * {z}), 2)) AS somme_des_variances,
     sum((b.q90 - b.q10) / (2 * {z})) AS somme_des_ecarts,
     any(c.creneaux_par_semaine) AS creneaux_par_semaine,
-    count() AS semaines
+    count() AS semaines,
+    any(b.model) AS modele,
+    sum(abs(b.q50 - b.actual)) AS erreur_absolue
 FROM {db}.backtests AS b
 INNER JOIN (
     -- Capacité supposée : 90e centile des 52 semaines qui précèdent chaque origine.
@@ -58,13 +60,16 @@ def verdict(share: float) -> str:
 
 def main() -> None:
     rho = float(sys.argv[sys.argv.index("--rho") + 1]) if "--rho" in sys.argv else TOTAL_RHO
+    tag = "_" + sys.argv[sys.argv.index("--tag") + 1] if "--tag" in sys.argv else ""
     client = store.connect()
     sql = DECISIONS_SQL.format(db=store.database(), source=SOURCE, z=Z90).strip()
     rows = client.query(sql).result_rows
     if not rows:
         raise SystemExit("Aucun backtest sur les séries reel_bilans : lancer d'abord flair.backtest --source reel_bilans")
     decisions, by_series = [], {}
-    for clinic, series, origin, actual, median, variances, spreads, slots_per_week, weeks in rows:
+    model = rows[0][9]
+    absolute_error = sum(row[10] for row in rows)
+    for clinic, series, origin, actual, median, variances, spreads, slots_per_week, weeks, _, _ in rows:
         spread = Z90 * math.sqrt((1 - rho) * variances + rho * spreads ** 2)
         q90 = median + spread
         slots = slots_per_week * weeks
@@ -81,6 +86,8 @@ def main() -> None:
 
     under_q90 = share(decisions, "sous_q90")
     result = {
+        "modele": model,
+        "erreur_absolue_totale": round(absolute_error, 1),
         "decisions": len(decisions),
         "dependance_entre_semaines": rho,
         "part_sous_q90": round(under_q90, 3),
@@ -97,9 +104,10 @@ def main() -> None:
         "sql": sql,
     }
     Path("results").mkdir(exist_ok=True)
-    Path("results/decision_reelle.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str) + "\n")
+    Path(f"results/decision_reelle{tag}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str) + "\n")
 
-    lines = [f"{result['decisions']} décisions sur des bilans réels (dépendance entre semaines : {rho}, non réglée sur ces séries)",
+    lines = [f"modèle : {model} — erreur absolue totale de la médiane : {result['erreur_absolue_totale']} bilans",
+             f"{result['decisions']} décisions sur des bilans réels (dépendance entre semaines : {rho}, non réglée sur ces séries)",
              f"total réel resté sous le q90 prévu : {100 * result['part_sous_q90']:.0f} % (attendu 90 %)",
              f"total réel resté sous la médiane   : {100 * result['part_sous_mediane']:.0f} % (attendu 50 %)",
              f"écart moyen sur les créneaux libres à la médiane : {result['ecart_moyen_creneaux_libres_mediane']} créneaux sur 8 semaines",
@@ -113,7 +121,7 @@ def main() -> None:
         lines.append(f"{d['clinique'] + ' ' + d['serie']:28}{d['origine']:12}{d['total_reel']:>6.0f}{d['mediane']:>9}{d['q90']:>7}"
                      f"{d['creneaux']:>10.0f}  {'oui' if d['sous_q90'] else 'NON'}")
     text = "\n".join(lines)
-    Path("results/decision_reelle.txt").write_text(text + "\n")
+    Path(f"results/decision_reelle{tag}.txt").write_text(text + "\n")
     print(text)
 
 
