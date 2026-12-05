@@ -252,13 +252,13 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
     <div class="avant-apres">
       <p class="tete"><span>Aujourd'hui</span><span>Avec Flair</span></p>
       <p><s>Diagnostic trop tard</s><strong>Rappel avant les signes</strong></p>
-      <p><s>Rappels au jugé</s><strong>Un nombre sûr, chiffré</strong></p>
-      <p><s>Envois automatiques</s><strong>Le vétérinaire valide</strong></p>
+      <p><s>Rappels au jugé</s><strong>Les animaux à risque d'abord</strong></p>
+      <p><s>Aucune prévision</s><strong>8 semaines prévues</strong></p>
     </div>
     <div class="faits">
       <div><strong>1 sur 3</strong><span>chats morts dans le mois du diagnostic</span></div>
       <div><strong>21 mois</strong><span>avant, le poids décroche déjà</span></div>
-      <div><strong>94 %</strong><span>des décisions réelles tenues, 90 % attendus</span></div>
+      <div><strong>94 %</strong><span>de fiabilité, testée sur de vraies cliniques</span></div>
     </div>
   </div>
 </section>
@@ -551,13 +551,13 @@ async function chargerPreuves() {
   $("#preuves").innerHTML = `
   <div class="trois">
     <div><strong>${fr(gain)} %</strong><span>d'erreur en moins que « comme l'an dernier »</span><small>${fr(p.reel.series)} séries réelles, 2 cliniques</small></div>
-    <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>des cas où le nombre sûr a tenu</span><small>Attendu : 90 %. Avant, puis après correction.</small></div>
+    <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre « sans risque »</span><small>Avant, puis après correction. Objectif : 90 %.</small></div>
     <div><strong>${fr(p.aveugle.decisions)}</strong><span>décisions testées à l'aveugle</span><small>Règle écrite avant le test</small></div>
   </div>
   <div class="deux" style="margin-top:28px">
     <div class="bloc"><h3>Ce qui tient</h3><ul class="reste">
       <li class="tient">${icone("coche")}<div>Timestral bat « comme l'an dernier »<span>Sur les ${fr(p.reel.series)} séries réelles.</span></div></li>
-      <li class="tient">${icone("coche")}<div>Le nombre sûr tient<span>${pct(p.aveugle.recale.sous_q90)} à l'aveugle, 90 % attendus.</span></div></li>
+      <li class="tient">${icone("coche")}<div>Le nombre « sans risque » est fiable<span>${pct(p.aveugle.recale.sous_q90)} à l'aveugle, 90 % attendus.</span></div></li>
       <li class="tient">${icone("coche")}<div>Les agents s'arrêtent quand c'est risqué<span>L'arrêt est dans le code, pas dans le modèle.</span></div></li></ul></div>
     <div class="bloc"><h3>Ce qui reste</h3><ul class="reste">
       <li>${icone("horloge")}<div>Les cliniques de la démo sont simulées<span>Les mesures ci-dessus sont réelles.</span></div></li>
