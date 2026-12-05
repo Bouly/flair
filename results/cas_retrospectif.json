@@ -1,0 +1,102 @@
+{
+ "donnees": "chats simulés (flair/synth.py, graine 20261205) : aucun dossier réel",
+ "mois_caches": 2,
+ "regle": "chat d'au moins 10 ans dont le dernier poids de l'année est inférieur d'au moins 10 % au poids maximal de l'année précédente",
+ "choix_du_chat": "le chat malade dont l'avance est la médiane des chats repérés",
+ "reel_treats": {
+  "part_reperes": 0.55,
+  "part_fausses_alertes": 0.27,
+  "source": "étude Treats sur de vrais chats, avant le hackathon"
+ },
+ "cohorte": {
+  "malades": 260,
+  "reperes": 242,
+  "part_reperes": 0.931,
+  "avance_mediane_mois": 14.0,
+  "temoins": 2600,
+  "temoins_signales": 555,
+  "part_fausses_alertes": 0.213
+ },
+ "chat": {
+  "nom": "Kitty",
+  "cle": "sim-0235",
+  "age_au_diagnostic_ans": 11.8,
+  "alerte_mois_avant_diagnostic": 14,
+  "poids_reference_kg": 6.6,
+  "poids_a_l_alerte_kg": 5.76,
+  "perte_pct": 12.7,
+  "pesees_cachees": 0,
+  "pesees": [
+   {
+    "mois_avant_diagnostic": 63,
+    "poids_kg": 6.57,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 60,
+    "poids_kg": 6.53,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 58,
+    "poids_kg": 6.61,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 57,
+    "poids_kg": 6.36,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 42,
+    "poids_kg": 6.56,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 37,
+    "poids_kg": 6.25,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 32,
+    "poids_kg": 6.6,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 26,
+    "poids_kg": 6.07,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 24,
+    "poids_kg": 6.52,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 20,
+    "poids_kg": 5.96,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 14,
+    "poids_kg": 5.76,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 8,
+    "poids_kg": 5.2,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 7,
+    "poids_kg": 5.46,
+    "cachee": false
+   },
+   {
+    "mois_avant_diagnostic": 2,
+    "poids_kg": 5.15,
+    "cachee": false
+   }
+  ]
+ }
+}

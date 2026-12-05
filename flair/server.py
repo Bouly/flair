@@ -289,7 +289,7 @@ async def decide(request: Request) -> Response:
 def proofs(request: Request) -> Response:
     out = {}
     for key, file in (("simule", "backtest.json"), ("reel", "backtest_reel.json"), ("avant", "decision_reelle_premier_essai.json"),
-                      ("aveugle", "decision_calibree_reel_aveugle.json"), ("bilans", "decision_calibree_reel_bilans.json")):
+                      ("aveugle", "decision_calibree_reel_aveugle.json"), ("bilans", "decision_calibree_reel_bilans.json"), ("cas", "cas_retrospectif.json")):
         path = WEB.parent / "results" / file
         if path.exists():
             data = json.loads(path.read_text())

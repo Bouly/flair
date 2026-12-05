@@ -356,6 +356,23 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .reste li span{display:block;font-size:13px;color:var(--muted-foreground)}
 .bloc{border:1px solid var(--border);border-radius:14px;padding:18px 20px}
 .bloc h3{font-size:18px;margin-bottom:12px}
+.cas-titre{font-size:19px;font-weight:500;line-height:1.3;min-height:50px;margin:10px 0 6px}
+.cas-graphe{max-height:calc(100vh - 605px);min-height:100px}
+@media (max-height:860px){
+  #vue-preuves .tete-vue{margin-bottom:12px}#vue-preuves .tete-vue .dessin{width:58px}
+  #vue-preuves .trois div{padding:12px 20px;gap:2px}#vue-preuves .trois strong{font-size:30px}#vue-preuves .trois span{font-size:14px}
+  #vue-preuves .deux{gap:16px;margin-top:12px !important}#preuves-limites .deux{margin-top:0 !important}
+  #vue-preuves .bloc{padding:12px 16px}#vue-preuves .bloc h3{font-size:16px;margin-bottom:4px}
+  #vue-preuves .pbar-bloc{gap:8px;margin-top:10px !important}#vue-preuves .pbar-track{height:10px}#vue-preuves .pbar-head{font-size:13px}
+  #vue-preuves .reste{gap:8px}
+  .cas-graphe{max-height:calc(100vh - 545px)}.cas-titre{font-size:17px;min-height:44px;margin:6px 0 4px}
+}
+.cas-titre .cas-ko{color:var(--ko)}.cas-titre .cas-info{color:var(--info)}
+.cas-barre{display:flex;gap:14px;align-items:center;margin-top:12px}.cas-barre>*{white-space:nowrap;flex:none}
+.cas-barre input[type=range]{flex:1;min-width:60px;accent-color:var(--info)}
+.cas-pouls{transform-box:fill-box;transform-origin:center;animation:cas-pouls 1.3s ease-out infinite}
+@keyframes cas-pouls{from{transform:scale(.6);opacity:1}to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cas-pouls{animation:none}}
 @media (max-width:900px){
   .app{padding:8px 8px 96px}.panneau{padding:22px 16px 28px;border-radius:14px}
   .accueil,.etape,.deux,.trois{grid-template-columns:1fr}#vue-chat.active{height:calc(100dvh - 156px)}.rang{grid-template-columns:20px minmax(0,1fr) 16px}.rang .res{grid-column:2;text-align:left}.rang .chevron{grid-column:3;grid-row:1}.detail{padding-left:14px}.bulle{max-width:94%}.trois div{border-right:0;border-bottom:1px solid var(--border)}.trois div:last-child{border-bottom:0}.colonne{position:static}.cadre{padding:12px}
@@ -985,7 +1002,9 @@ async function chargerPreuves() {
   const gain = Math.round(100 * (1 - p.reel.erreur_relative_vs_saisonniere));
   const errTim = Math.round(100 * p.reel.erreur_relative_vs_saisonniere);
   const errRec = Math.round(100 * p.reel.erreur_relative_vs_saisonniere / p.reel.erreur_relative_vs_recente);
-  $("#preuves").innerHTML = `
+  const avecCas = !!(p.cas && p.cas.chat);
+  $("#preuves").innerHTML = `<div class="seg" id="preuves-onglets" style="margin-bottom:16px"><button type="button" data-o="chiffres">Les chiffres</button><button type="button" data-o="limites">Ce qui tient, ce qui reste</button>${avecCas ? `<button type="button" data-o="histoire">L'histoire de ${esc(p.cas.chat.nom)}</button>` : ""}</div>
+  <div id="preuves-chiffres">
   <div class="trois">
     <div><strong>${fr(gain)} %</strong><span>d'erreur en moins que « faire comme l'an dernier »</span><small>Mesuré sur 2 vraies cliniques</small></div>
     <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre à rappeler</span><small>Avant, puis après notre correction. Objectif : 90 %.</small></div>
@@ -1011,7 +1030,9 @@ async function chargerPreuves() {
       </div>
     </div>
   </div>
-  <div class="deux" style="margin-top:24px">
+  </div>
+  <div id="preuves-limites" hidden>
+  <div class="deux">
     <div class="bloc"><h3>Ce qui tient</h3><ul class="reste">
       <li class="tient">${icone("coche")}<div>Timestral prévoit mieux que « comme l'an dernier »<span>Sur toutes les séries réelles testées.</span></div></li>
       <li class="tient">${icone("coche")}<div>Le nombre à rappeler est fiable<span>${pct(p.aveugle.recale.sous_q90)} sur des données jamais vues. Objectif : 90 %.</span></div></li>
@@ -1020,10 +1041,109 @@ async function chargerPreuves() {
       <li>${icone("horloge")}<div>Les cliniques de la démo sont simulées<span>Les trois chiffres ci-dessus, eux, sont réels.</span></div></li>
       <li>${icone("horloge")}<div>Prévoir animal par animal ne marchait pas<span>Flair prévoit donc par clinique.</span></div></li>
       <li>${icone("horloge")}<div>Le test reste petit<span>Deux cliniques, une année.</span></div></li></ul></div>
+  </div>
+  </div>${avecCas ? `<div id="preuves-histoire" hidden>${casRejoue(p.cas)}</div>` : ""}`;
+  const jouer = avecCas ? lancerCas(p.cas) : () => {};
+  const ouvrir = (o) => {
+    if (!$("#preuves-" + o)) o = "chiffres";
+    ongletPreuves = o;
+    ["chiffres", "limites", "histoire"].forEach((n) => { const e = $("#preuves-" + n); if (e) e.hidden = n !== o; });
+    document.querySelectorAll("#preuves-onglets button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.o === o));
+    if (o === "histoire") jouer(); else casAnim++;
+  };
+  $("#preuves-onglets").onclick = (e) => { const b = e.target.closest("button"); if (b) ouvrir(b.dataset.o); };
+  ouvrir(ongletPreuves);
+}
+let ongletPreuves = "chiffres";
+function casGeo(d) {
+  const c = d.chat, pes = c.pesees.filter((q) => q.mois_avant_diagnostic <= 36);
+  const W = 640, H = 230, gl = 44, gr = 16, gt = 30, gb = 28, debut = Math.max(...pes.map((q) => q.mois_avant_diagnostic), 12);
+  const kg = pes.map((q) => q.poids_kg), bas = Math.floor(Math.min(...kg) - .3), haut = Math.ceil(Math.max(...kg) + .3);
+  const x = (m) => gl + (debut - m) * (W - gl - gr) / debut, y = (v) => H - gb - (v - bas) * (H - gt - gb) / (haut - bas);
+  return {c, pes, W, H, gl, gr, gt, gb, debut, bas, haut, x, y, a: c.alerte_mois_avant_diagnostic};
+}
+function casRejoue(d) {
+  // L'histoire d'un chat simulé, jouée deux fois : sans Flair, puis en remontant le temps, avec Flair.
+  const {c, pes, W, H, gl, gr, gt, gb, debut, bas, haut, x, y, a} = casGeo(d), k = d.cohorte, r = d.reel_treats;
+  const pct = (v) => fr(100 * v) + " %", n = (v) => v.toFixed(1);
+  const lignes = [bas, (bas + haut) / 2, haut].map((v) => `<line x1="${gl}" y1="${n(y(v))}" x2="${W - gr}" y2="${n(y(v))}" stroke="var(--border)"/><text x="${gl - 6}" y="${n(y(v) + 4)}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">${fr(v, 1)} kg</text>`).join("");
+  return `<div class="bloc cas" id="cas">
+    <div class="ligne entre"><h3 style="margin:0">L'histoire de ${esc(c.nom)}, ${fr(c.age_au_diagnostic_ans, 1)} ans</h3><span class="badge info">Chat simulé</span></div>
+    <p class="cas-titre" id="cas-titre" aria-live="polite"></p>
+    <svg class="graphe cas-graphe" viewBox="0 0 ${W} ${H}" role="img" aria-label="Poids de ${esc(c.nom)} avant son diagnostic : signalée ${fr(a)} mois avant">
+    <defs><clipPath id="cas-clip"><rect id="cas-clip-r" x="0" y="0" width="0" height="${H}"/></clipPath></defs>
+    ${lignes}
+    <rect id="cas-gain" x="${n(x(a))}" y="${gt}" width="0" height="${H - gt - gb}" fill="var(--ok)" fill-opacity=".16"/>
+    <g clip-path="url(#cas-clip)"><polyline points="${pes.map((q) => `${n(x(q.mois_avant_diagnostic))},${n(y(q.poids_kg))}`).join(" ")}" fill="none" stroke="var(--foreground)" stroke-width="1.8" stroke-linejoin="round"/>
+    ${pes.map((q) => `<circle cx="${n(x(q.mois_avant_diagnostic))}" cy="${n(y(q.poids_kg))}" r="3.5" fill="var(--foreground)"/>`).join("")}</g>
+    <line id="cas-cur" x1="${gl}" y1="${gt}" x2="${gl}" y2="${H - gb}" stroke="var(--muted-foreground)" stroke-dasharray="3 3"/>
+    <g id="cas-alerte" opacity="0"><line x1="${n(x(a))}" y1="${gt}" x2="${n(x(a))}" y2="${H - gb}" stroke="var(--info)" stroke-width="1.5"/>
+      <circle class="cas-pouls" cx="${n(x(a))}" cy="${n(y(c.poids_a_l_alerte_kg))}" r="7" fill="none" stroke="var(--info)" stroke-width="2"/>
+      <text x="${n(x(a))}" y="${gt - 10}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--info)">Flair la signale</text></g>
+    <g id="cas-diag" opacity="0"><line x1="${n(x(0))}" y1="${gt}" x2="${n(x(0))}" y2="${H - gb}" stroke="var(--ko)" stroke-width="2"/>
+      <text x="${n(x(0))}" y="${gt - 10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ko)">Diagnostic</text></g>
+    <text id="cas-gain-t" opacity="0" x="${n((x(a) + x(0)) / 2)}" y="${H - gb - 12}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ok)">${fr(a)} mois gagnés</text>
+    <text x="${gl}" y="${H - 8}" font-size="11" fill="var(--muted-foreground)">${fr(debut)} mois avant</text>
+    <text x="${W - gr}" y="${H - 8}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">diagnostic</text></svg>
+    <div class="cas-barre"><button class="btn" id="cas-jouer" type="button">Rejouer l'histoire</button>
+      <input type="range" id="cas-temps" min="0" max="${debut}" step="1" value="0" aria-label="Avancer ou remonter le temps de ${esc(c.nom)}">
+      <span class="badge" id="cas-etat"></span><span class="petit" id="cas-date"></span></div>
+    <p class="petit" style="margin-top:12px">${esc(c.nom)} est un chat simulé, le cas médian et non le plus beau : en simulation ${pct(k.part_reperes)} des chats malades sont signalés avant et ${pct(k.part_fausses_alertes)} des chats sains le sont à tort. Sur de vrais chats, Treats mesure ${pct(r.part_reperes)} et ${pct(r.part_fausses_alertes)}, et un chat sur trois meurt dans le mois qui suit le diagnostic. Ce signal vient du poids, pas de Timestral, qui prévoit par clinique. Flair ne guérit pas : il fait gagner du temps.</p>
   </div>`;
 }
-
-/* Les vues : l'adresse porte la vue. */
+let casAnim = 0;
+function lancerCas(d) {
+  const {c, x, debut, a} = casGeo(d), el = (i) => document.getElementById(i);
+  if (!el("cas")) return () => {};
+  const nom = esc(c.nom), dire = (t) => { el("cas-titre").innerHTML = t; };
+  const poser = (m, avec) => {
+    const vu = avec && m <= a, e = el("cas-etat");
+    el("cas-clip-r").setAttribute("width", (x(m) + 5).toFixed(1));
+    ["x1", "x2"].forEach((k) => el("cas-cur").setAttribute(k, x(m).toFixed(1)));
+    el("cas-alerte").setAttribute("opacity", vu ? 1 : 0);
+    el("cas-gain").setAttribute("width", vu ? (x(m) - x(a)).toFixed(1) : 0);
+    el("cas-gain-t").setAttribute("opacity", vu && m <= a / 3 ? 1 : 0);
+    el("cas-diag").setAttribute("opacity", m <= 0 ? 1 : 0);
+    el("cas-temps").value = Math.round(debut - m);
+    e.className = "badge" + (!avec ? (m <= 0 ? " ko" : "") : vu ? " ok" : " info");
+    e.textContent = !avec ? (m <= 0 ? "Diagnostic : trop tard" : "Sans Flair : personne ne le remarque") : vu ? "Signalée : bilan des reins proposé" : "Flair surveille son poids";
+    el("cas-date").textContent = m <= 0 ? "Le jour du diagnostic" : `${fr(Math.round(m))} mois avant le diagnostic`;
+  };
+  const histoire = async () => {
+    const j = ++casAnim, vivant = () => j === casAnim && !!el("cas");
+    const aller = (de, vers, ms, avec) => new Promise((ok) => {
+      const t0 = performance.now();
+      const pas = (t) => { if (!vivant()) return ok(false); const p = Math.min(1, (t - t0) / ms); poser(de + (vers - de) * p, avec); p < 1 ? requestAnimationFrame(pas) : ok(true); };
+      requestAnimationFrame(pas);
+    });
+    const pause = (ms) => new Promise((ok) => setTimeout(() => ok(vivant()), ms));
+    const fin = `<b>${fr(a)} mois gagnés</b> pour contrôler ses reins et la soigner plus tôt.`;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { poser(0, true); dire(fin); return; }
+    dire(`Sans Flair : ${nom} maigrit, visite après visite. Personne ne le remarque.`);
+    if (!await aller(debut, 0, 3600, false)) return;
+    dire(`<b class="cas-ko">Diagnostic : insuffisance rénale. Trop tard.</b> Un chat sur trois meurt dans le mois qui suit.`);
+    if (!await pause(2600)) return;
+    dire("On remonte le temps…");
+    if (!await aller(0, debut, 1500, false)) return;
+    if (!await pause(500)) return;
+    dire("Cette fois, Flair regarde son poids à chaque visite.");
+    if (!await aller(debut, a, 2400, true)) return;
+    dire(`<b class="cas-info">${fr(a)} mois avant : Flair la signale.</b> Elle a perdu ${fr(c.perte_pct, 1)} % de son poids.`);
+    if (!await pause(2400)) return;
+    if (!await aller(a, 0, 2000, true)) return;
+    dire(fin);
+  };
+  el("cas-jouer").onclick = histoire;
+  el("cas-temps").oninput = (e) => {
+    casAnim++;
+    const m = debut - Number(e.target.value);
+    poser(m, true);
+    dire(m > a ? "Flair surveille son poids, mais rien ne l'alerte encore." : `<b class="cas-info">Flair l'a signalée ${fr(a)} mois avant le diagnostic.</b>${a - m >= 1 ? ` Déjà ${fr(a - m)} mois de gagnés.` : ""}`);
+  };
+  poser(debut, false);
+  dire(`${nom} a eu un diagnostic d'insuffisance rénale. Trop tard.`);
+  return histoire;
+}
 const VUES = ["accueil", "chat", "decider", "preuves"], ANCIENNES = {demander: "chat", agents: "chat"};
 function ouvrir() {
   const h = ANCIENNES[location.hash.slice(1)] || location.hash.slice(1), v = VUES.includes(h) ? h : "accueil";
