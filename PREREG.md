@@ -53,3 +53,18 @@ Le résultat est publié tel quel, y compris par famille de séries, y compris s
 Des séries simulées avec une saison régulière sont plus faciles que de vraies séries. Ce
 backtest prouve que la chaîne mesure correctement ; il ne prouve pas la justesse sur de vraies
 cliniques. Le même protocole sera rejoué tel quel sur des agrégats réels s'ils sont disponibles.
+
+## Ajout du 5 décembre, après le premier résultat (non prévu au protocole)
+
+Le protocole ci-dessus note chaque semaine. La décision, elle, porte sur un **total de 8 semaines**.
+Additionner les q90 de chaque semaine donne une fourchette trop large pour ce total : sur le
+backtest, elle contient 99 % des totaux réels au lieu de 80 %.
+
+`flair/calibrate.py` règle donc un seul paramètre, la dépendance entre semaines, sur les 6
+premières origines du backtest, et le vérifie sur les 6 dernières : la fourchette du total
+contient alors 78,7 % des totaux réels (78,2 % sur la partie de réglage). Résultat dans
+`results/calibration.json`.
+
+Ce réglage a été fait **après** avoir vu le résultat du backtest, sur les mêmes données. Il ne
+change aucune prévision de Timestral ni aucun chiffre du backtest : il ne touche qu'à la façon
+d'additionner les fourchettes.

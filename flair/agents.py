@@ -204,7 +204,7 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
         out[name] = {
             "semaines": [{"semaine": str(week), "q10": round(float(a), 1), "q50": round(float(b), 1),
                           "q90": round(float(c), 1)} for week, a, b, c in zip(future, q10, q50, q90)],
-            "total": {"q10": round(float(sum(q10)), 1), "q50": round(float(sum(q50)), 1), "q90": round(float(sum(q90)), 1)},
+            "total": dict(zip(("q10", "q50", "q90"), (round(value, 1) for value in plan.total_interval(q10, q50, q90)))),
             "moyenne_8_dernieres_semaines": round(raw[name]["recent_mean"], 1),
             "meme_periode_an_dernier": round(float(sum(last_year)), 1) if len(last_year) else None,
             "derniere_semaine_connue": str(last_week),
@@ -217,7 +217,7 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
         return result
     result = {"prevision_id": forecast_id, "clinique": run.clinic, "modele": model,
               "faite_le": made_at.isoformat(timespec="seconds"), "horizon_semaines": horizon, "series": out,
-              "note": "total = somme des bornes hebdomadaires : le q90 du total est donc prudent"}
+              "note": "fourchette du total : variances des semaines additionnées, dépendance réglée sur le backtest"}
     if errors:
         result["series_refusees"] = errors
     run.forecasts[forecast_id] = {"horizon": horizon, "raw": raw, "public": result}

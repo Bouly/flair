@@ -9,13 +9,28 @@ import math
 from dataclasses import asdict, dataclass
 
 ORDER = {"ok": 0, "prudence": 1, "demander_humain": 2}
+Z90 = 1.2815515655446004      # quantile 90 % de la loi normale
+TOTAL_RHO = 0.05              # dépendance entre semaines, réglée par flair.calibrate (results/calibration.json)
+
+
+def total_interval(q10, q50, q90, rho: float = TOTAL_RHO) -> tuple[float, float, float]:
+    """Fourchette q10-q90 du TOTAL sur l'horizon, à partir des fourchettes de chaque semaine.
+
+    Les semaines ne se trompent pas toutes dans le même sens : additionner les q90 exagère. On additionne
+    les variances, avec une dépendance `rho` entre semaines (0 = indépendantes, 1 = somme des bornes).
+    """
+    spreads = [(high - low) / (2 * Z90) for low, high in zip(q10, q90)]
+    variance = (1 - rho) * sum(s * s for s in spreads) + rho * sum(spreads) ** 2
+    total = float(sum(q50))
+    spread = Z90 * math.sqrt(variance)
+    return max(0.0, total - spread), total, total + spread
 
 
 @dataclass(frozen=True)
 class CapacityPlan:
     horizon_weeks: int
     slots_total: int            # créneaux de bilan sur l'horizon
-    demand_q10: float           # demande spontanée prévue (somme des bornes hebdomadaires)
+    demand_q10: float           # demande spontanée prévue sur l'horizon (voir total_interval)
     demand_q50: float
     demand_q90: float
     free_at_median: int         # créneaux libres si la demande suit la médiane
@@ -29,10 +44,10 @@ class CapacityPlan:
 
 
 def capacity_plan(q10, q50, q90, slots_per_week: float, response_rate: float = 0.4) -> CapacityPlan:
-    """La somme des q90 hebdomadaires surestime le q90 du total : le plan « sûr » est donc prudent."""
+    """Le plan « sûr » garde les créneaux libres même si la demande totale atteint son q90."""
     horizon = len(q50)
     slots = int(round(slots_per_week * horizon))
-    d10, d50, d90 = float(sum(q10)), float(sum(q50)), float(sum(q90))
+    d10, d50, d90 = total_interval(q10, q50, q90)
     free_median = max(0, math.floor(slots - d50))
     free_q90 = max(0, math.floor(slots - d90))
     return CapacityPlan(horizon, slots, round(d10, 1), round(d50, 1), round(d90, 1), free_median, free_q90,
@@ -47,13 +62,13 @@ def flags(*, q10, q50, q90, recent_mean: float, days_since_last_week: int, backt
           slots_per_week: float | None) -> list[dict]:
     """Contrôles chiffrés de la prévision, avant que quiconque agisse. Chaque drapeau porte sa gravité."""
     out = []
-    total = sum(q50)
+    low, total, high = total_interval(q10, q50, q90)
     if days_since_last_week > 21:
         out.append({"code": "donnees_perimees", "gravite": "demander_humain",
                     "fait": f"dernière semaine connue il y a {days_since_last_week} jours"})
-    if total > 0 and (sum(q90) - sum(q10)) / total > 0.8:
+    if total > 0 and (high - low) / total > 0.6:
         out.append({"code": "intervalle_large", "gravite": "prudence",
-                    "fait": f"l'écart q10-q90 vaut {100 * (sum(q90) - sum(q10)) / total:.0f} % de la médiane"})
+                    "fait": f"l'écart q10-q90 du total vaut {100 * (high - low) / total:.0f} % de la médiane"})
     if total / max(len(q50), 1) < 5:
         out.append({"code": "petits_nombres", "gravite": "prudence",
                     "fait": f"moins de 5 par semaine en moyenne ({total / max(len(q50), 1):.1f}) : le hasard pèse lourd"})

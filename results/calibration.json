@@ -1,0 +1,10 @@
+{
+  "rho": 0.05,
+  "regle_sur": "1152 totaux (origines 2025-12-01 à 2026-04-20)",
+  "verifie_sur": "1152 totaux (origines 2026-05-18 à 2026-10-05)",
+  "couverture_reglage": 0.782,
+  "couverture_verification": 0.787,
+  "couverture_si_semaines_independantes": 0.72,
+  "couverture_si_somme_des_bornes": 0.99,
+  "sql": "SELECT\n    origin,\n    sum(actual) AS total_reel,\n    sum(q50) AS total_median,\n    sum(pow((q90 - q10) / (2 * 1.2815515655446004), 2)) AS somme_des_variances,\n    sum((q90 - q10) / (2 * 1.2815515655446004)) AS somme_des_ecarts\nFROM flair.backtests\nWHERE backtest_id = (SELECT argMax(backtest_id, made_at) FROM flair.backtests)\nGROUP BY clinic, series, origin\nORDER BY origin"
+}

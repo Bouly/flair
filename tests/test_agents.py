@@ -114,8 +114,18 @@ def test_sql_guard_lets_reads_through_and_blocks_everything_else():
 
 def test_capacity_plan_puts_the_range_next_to_the_decision():
     numbers = plan.capacity_plan([8] * 8, [10] * 8, [12] * 8, slots_per_week=15, response_rate=0.4)
-    assert (numbers.slots_total, numbers.free_at_median, numbers.free_at_q90) == (120, 40, 24)
-    assert (numbers.recall_safe, numbers.recall_at_median) == (60, 100)
+    assert (numbers.slots_total, numbers.demand_q50, numbers.free_at_median) == (120, 80.0, 40)
+    assert 80 + 5.6 < numbers.demand_q90 < 96            # plus large que des semaines indépendantes, moins que la somme des bornes
+    assert numbers.free_at_q90 == 33 and (numbers.recall_safe, numbers.recall_at_median) == (82, 100)
+
+
+def test_total_interval_sits_between_independent_weeks_and_the_sum_of_bounds():
+    q10, q50, q90 = [8.0] * 8, [10.0] * 8, [12.0] * 8
+    independent = plan.total_interval(q10, q50, q90, rho=0.0)
+    summed = plan.total_interval(q10, q50, q90, rho=1.0)
+    assert summed == pytest.approx((64.0, 80.0, 96.0))
+    assert independent[2] == pytest.approx(80 + 2 * 8 ** 0.5)
+    assert independent[2] < plan.total_interval(q10, q50, q90)[2] < summed[2]
 
 
 def test_data_agent_refuses_a_write_and_never_runs_it():
@@ -127,7 +137,8 @@ def test_data_agent_refuses_a_write_and_never_runs_it():
 def test_forecast_agent_stores_every_forecast_with_model_and_date():
     run = make_run()
     result = forecast_agent(run, ["bilans_seniors_chat", "inconnue"], 8)
-    assert result["series"]["bilans_seniors_chat"]["total"] == {"q10": 64.0, "q50": 80.0, "q90": 96.0}
+    total = result["series"]["bilans_seniors_chat"]["total"]
+    assert total["q50"] == 80.0 and 64.0 < total["q10"] < 80.0 < total["q90"] < 96.0
     assert "inconnue" in result["series_refusees"]
     assert len(run.db.forecasts) == 8
     row = run.db.forecasts[0]
@@ -163,8 +174,8 @@ def test_drafter_keeps_the_numbers_of_the_plan_when_the_model_gets_them_wrong():
     result = drafter_agent(run, forecast_id)
     payload = json.loads(run.db.log[0]["payload"])
     assert payload["texte_corrige_par_le_garde_fou"] is True
-    assert "60" in result["recommandation"] and "100" in result["recommandation"] and "500" not in result["recommandation"]
-    assert len(payload["chats_a_rappeler_d_abord"]) == 60
+    assert "82" in result["recommandation"] and "100" in result["recommandation"] and "500" not in result["recommandation"]
+    assert len(payload["chats_a_rappeler_d_abord"]) == 82
 
 
 def full_run():
@@ -180,9 +191,9 @@ def full_run():
         ask_critic,
         reply(json.dumps({"verdict": "ok", "raisons": ["intervalle étroit"]})),
         lambda messages: reply("", ("agent_redacteur", {"prevision_id": forecast_id["id"]})),
-        reply(json.dumps({"recommandation": "Rappeler 60 propriétaires maintenant, jusqu'à 100 à la médiane.",
+        reply(json.dumps({"recommandation": "Rappeler 82 propriétaires maintenant, jusqu'à 100 à la médiane.",
                           "compromis": "Plus on rappelle, plus on risque de saturer.", "message_proprietaire": "Bonjour"})),
-        reply("Rappeler 60 propriétaires pour couvrir le q90, ou 100 à la médiane. Rien n'est envoyé sans validation."),
+        reply("Rappeler 82 propriétaires pour couvrir le q90, ou 100 à la médiane. Rien n'est envoyé sans validation."),
     ]
     run = make_run(replies=replies)
     return run, orchestrate(run)
@@ -193,7 +204,7 @@ def test_orchestrator_hands_off_in_order_and_everything_is_recorded():
     assert [step for step in run.db.outputs] == [
         ("orchestrateur", "plan"), ("agent_prevision", "prevision"), ("agent_critique", "critique"),
         ("agent_redacteur", "proposition"), ("orchestrateur", "decision"), ("orchestrateur", "bilan")]
-    assert "60" in summary["decision"] and summary["proposition_id"]
+    assert "82" in summary["decision"] and summary["proposition_id"]
     assert summary["cout_usd"] == pytest.approx(0.006) and summary["jetons_entree"] == 600
     assert [event["event"] for event in run.db.log] == ["proposed"]
 
@@ -213,7 +224,7 @@ def test_nothing_leaves_without_a_human_approval():
         approval.reject(run.db, proposal, "Dr Martin", "")                       # écarter demande un motif
     approval.approve(run.db, proposal, "Dr Martin")
     messages = approval.send_to_sandbox(run.db, proposal)
-    assert len(messages) == 60 and all(message["etat"] == "bac à sable" for message in messages)
+    assert len(messages) == 82 and all(message["etat"] == "bac à sable" for message in messages)
     assert json.loads(run.db.log[-1]["payload"])["envoi_reel"] is False
     with pytest.raises(approval.Refused):
         approval.approve(run.db, proposal, "Dr Martin")                          # déjà traitée
