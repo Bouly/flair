@@ -141,3 +141,18 @@ Correction testée, annoncée ici avant de la calculer :
 
 Ce n'est plus un test à l'aveugle : c'est une deuxième tentative, sur la même période, après avoir
 vu la première échouer.
+
+## Timestral-209M contre Timestral-28M — fixé le 5 décembre à 13h10, avant de lancer le 209M
+
+Question : le plus grand modèle corrige-t-il les deux défauts vus sur le réel, une médiane trop
+basse et une borne « sûre » trop optimiste ?
+
+- **Mêmes séries, même protocole**, seul le modèle change : les 8 séries de consultations réelles,
+  les 3 séries de bilans réels, puis les 36 décisions.
+- **Fourchette du total** : la dépendance entre semaines reste à 0,10, la valeur réglée avec le 28M
+  sur les consultations réelles. Elle n'est pas réglée de nouveau pour le 209M.
+- **On adopte le 209M pour Flair** seulement si, sur les 36 décisions, le total réel reste sous le
+  q90 prévu dans 85 % des cas ou plus **et** si son erreur sur les bilans réels est inférieure à
+  celle du 28M. Sinon on garde le 28M, plus léger.
+- Les résultats du 209M vont dans des fichiers à part (`results/*_209M.*`) ; ceux du 28M ne sont
+  pas écrasés.
