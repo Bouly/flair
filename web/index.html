@@ -557,7 +557,7 @@ const sansPlan = (t) => { const p = String(t ?? "").trim().split(/\n\s*\n/).filt
 // De la réponse des agents, on garde la raison : les deux nombres sont déjà affichés au-dessus.
 const pourquoi = (t) => { const ph = String(t ?? "").split(/(?<=[.!?])\s+/).filter((x) => x.trim()); const garde = ph.filter((x) => !/^\d|rappelez|rien n'est envoy|sont détectés/i.test(x.trim())); return (garde.length ? garde : ph).join(" "); };
 // Un fait, en étiquette courte : sans la mesure entre parenthèses ni la date.
-const court = (f) => String(f).replace(/\s*\([^)]*\)/g, "").replace(/,? ?(noté )?il y a \d+ mois/g, "").replace(/, premier signe de reins fatigués|, noté en consultation|, aucune prise de sang depuis/g, "").replace(/^Prise de sang : /, "").replace(/^./, (c) => c.toUpperCase()).trim();
+const court = (f) => String(f).replace(/\s*\([^)]*\)/g, "").replace(/,? ?(noté )?il y a \d+ mois/g, "").replace(/, premier signe de reins fatigués|, noté en consultation|, aucune prise de sang depuis/g, "").replace(/^Prise de sang : reins fatigués, jamais refaite$/, "Prise de sang : reins fatigués. Jamais recontrôlés depuis").replace(/^./, (c) => c.toUpperCase()).trim();
 const animaux = (liste, titre = "À rappeler d'abord") => { const poids = liste.some((k) => (k.poids_kg || []).length > 1), pris = new Set();
   // Deux animaux d'une même liste ne portent jamais le même prénom.
   const nom = (cle) => { let n = parseInt(String(cle).replace(/\D/g, ""), 10) || 0; while (pris.has(PRENOMS[n % PRENOMS.length]) && pris.size < PRENOMS.length) n++; pris.add(PRENOMS[n % PRENOMS.length]); return PRENOMS[n % PRENOMS.length]; };
