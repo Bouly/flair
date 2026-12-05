@@ -172,3 +172,46 @@ basse et une borne « sûre » trop optimiste ?
 Selon la règle fixée avant : **on garde le 28M**. Le 209M n'atteint pas 85 % et son erreur n'est pas
 plus faible. Il ne corrige ni la médiane trop basse ni la borne « sûre » trop optimiste : le défaut
 ne vient pas de la taille du modèle.
+
+## Correction de la médiane trop basse — méthode et test fixés le 5 décembre à 13h20, avant de coder
+
+Constat sur le réel : la médiane de Timestral est trop basse (le total réel n'est dessous que 39 %
+du temps) et la borne « sûre » tient 78 à 83 % au lieu de 90 %. Un plus grand modèle n'y change rien.
+
+### La méthode : recaler Timestral sur ses propres erreurs passées
+
+Tous les nombres viennent de Timestral. On ne fait que le corriger avec ce qu'il a lui-même raté
+sur la même série, en n'utilisant que le passé connu au moment de la décision.
+
+Au moment de décider pour une série, sur 8 semaines :
+
+1. On rejoue Timestral sur les **19 fenêtres de 8 semaines déjà écoulées** juste avant (sans
+   chevauchement), chaque fois en ne lui montrant que ce qui précédait la fenêtre.
+2. Pour chaque fenêtre : rapport = total réel ÷ total médian prévu.
+3. **Biais** = médiane des rapports des **6 fenêtres les plus récentes**, borné entre 0,7 et 1,4.
+   Médiane corrigée = médiane de Timestral × biais.
+4. **Fourchette** : on divise les 19 rapports par le biais ; la borne haute est le 18e plus petit
+   de ces 19 rapports corrigés, la borne basse le 2e plus petit (règle conforme pour 90 % et 10 %).
+   q90 corrigé = médiane corrigée × borne haute ; q10 corrigé = médiane corrigée × borne basse.
+
+Ces cinq nombres (19, 6, 0,7, 1,4, et les rangs 18 et 2) sont fixés ici et ne seront pas retouchés.
+
+### Le test
+
+- **Jeu de mise au point** : les 36 décisions de bilans réels, déjà vues et déjà ratées deux fois.
+  Un bon résultat ici ne prouve rien à lui seul.
+- **Contrôle** : les 192 séries simulées, pour vérifier que la correction ne casse pas ce qui marchait.
+- **Test à l'aveugle** : des séries réelles **jamais extraites ni regardées jusqu'ici**, tirées des
+  deux mêmes cliniques et extraites seulement une fois le code écrit : bilans sanguins des chats et
+  chiens non seniors, consultations des chatons et chiots de moins d'un an. Une série à moins de
+  2 par semaine en moyenne est écartée, sur cette seule règle. Même période, mêmes 12 origines.
+
+### Règle d'adoption, jugée sur le test à l'aveugle seulement
+
+On branche la correction dans Flair si, sur les décisions à l'aveugle :
+
+- le total réel reste sous le q90 corrigé dans **85 à 97 %** des cas (attendu 90 %) ;
+- et sous la médiane corrigée dans **35 à 65 %** des cas (attendu 50 %) ;
+- et si, sur les séries simulées, la fourchette corrigée contient au moins 75 % des totaux.
+
+Sinon on ne la branche pas, et on publie quand même les trois résultats.
