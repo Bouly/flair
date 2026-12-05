@@ -287,8 +287,11 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
                         days_since_last_week=(run.today - raw["last_week"]).days, backtest=raw["backtest"],
                         slots_per_week=slots, total=raw["total"])
     measured = plan.worst("ok", *[check["gravite"] for check in checks])
+    weeks = len(raw["q50"])
     facts = {"serie": name, "total": run.forecasts[prevision_id]["public"]["series"][name]["total"],
-             "moyenne_8_dernieres_semaines": round(raw["recent_mean"], 1), "creneaux_par_semaine": slots,
+             "total_des_8_dernieres_semaines": round(raw["recent_mean"] * weeks, 1),
+             "creneaux_sur_la_periode": None if slots is None else round(slots * weeks),
+             "unite": f"tous ces nombres sont des totaux sur {weeks} semaines, comparables entre eux",
              "backtest": raw["backtest"], "controles": checks, "verdict_des_controles": measured}
     reply = run.chat([{"role": "system", "content": CRITIC_PROMPT},
                       {"role": "user", "content": json.dumps(facts, ensure_ascii=False, default=str)}],

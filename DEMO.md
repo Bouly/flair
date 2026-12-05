@@ -42,7 +42,7 @@ Dans **Demander** : espèce **Chat**, clinique **E**, compteur à **14**. Sinon,
 
 | | Exécution | Proposition |
 |---|---|---|
-| Chat, normale, clinique E | `run-ec0ff62355` | `prop-768ffefd` |
+| Chat, normale, clinique E | `run-62136f4544` | `prop-7c841829` |
 | Chat, incident, clinique E | `run-397ed0a4b5` | `prop-2474ce55` |
 | Chien, clinique E | `run-25954d2a75` | `prop-46ead251` |
 
