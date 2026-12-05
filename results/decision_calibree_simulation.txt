@@ -1,0 +1,52 @@
+données : ClickHouse, séries simulées — modèle mistralai/Timestral-28M
+174 séries, 2088 décisions (100 % recalées) ; écartées : A diagnostics_renaux_chien (0.8/sem.), B diagnostics_renaux_chien (1.4/sem.), C diagnostics_endocriniens_chat (1.2/sem.), C diagnostics_renaux_chien (0.6/sem.), C epillets_chien (1.1/sem.), C euthanasies (1.6/sem.), D diagnostics_renaux_chien (1.4/sem.), E diagnostics_endocriniens_chat (1.6/sem.), E diagnostics_renaux_chien (0.6/sem.), E epillets_chien (1.9/sem.), F diagnostics_renaux_chien (1.6/sem.), G diagnostics_endocriniens_chat (1.0/sem.), G diagnostics_renaux_chat (1.3/sem.), G diagnostics_renaux_chien (0.4/sem.), G diagnostics_urinaires_chat (2.0/sem.), G epillets_chien (0.8/sem.), G euthanasies (1.2/sem.), H diagnostics_renaux_chien (1.3/sem.)
+
+                                              Timestral brut    recalé   attendu
+total réel sous le q90 prévu                             86%       92%      90 %
+total réel sous la médiane prévue                        38%       54%      50 %
+total réel dans la fourchette q10-q90                    83%       84%      80 %
+erreur de la médiane, en part du total                  9.2%     10.0%
+largeur moyenne de la fourchette recalée : 325 % de la médiane
+
+série                                    moy./sem.  biais  sous q90 brut  recalé  sous médiane brut  recalé
+A analyses_sanguines                          44.7   1.06            75%     92%                42%     50%
+A bilans_seniors_chat                          9.9   1.11            75%     83%                 8%     50%
+A bilans_seniors_chien                         4.4   0.91            92%     92%                58%     33%
+A chirurgies                                  17.2   1.02            75%    100%                17%     25%
+A consultations_chat_adulte                   45.0   1.02           100%     92%                33%     33%
+A consultations_chat_junior                   25.3   1.05            67%     92%                33%     33%
+A consultations_chat_senior                   43.0   1.07           100%    100%                42%     58%
+A consultations_chien_adulte                  50.8   1.01            75%    100%                50%     50%
+A consultations_chien_junior                  21.0   0.96            92%    100%                50%     42%
+A consultations_chien_senior                  34.7   1.08            75%     75%                25%     58%
+A diagnostics_dermatologiques                 14.9   1.06            83%     83%                17%     33%
+A diagnostics_digestifs                       17.4   1.07            83%     75%                17%     25%
+A diagnostics_endocriniens_chat                2.0   1.33            67%     83%                25%     58%
+A diagnostics_parasitaires                     6.9   0.95           100%    100%                58%     58%
+A diagnostics_renaux_chat                      2.5   1.15            92%     92%                33%     58%
+A diagnostics_urinaires_chat                   3.3   1.08            83%     83%                25%     50%
+A epillets_chien                               2.2    1.4            75%     83%                17%     50%
+A euthanasies                                  3.6   1.11            58%     83%                33%     42%
+A hospitalisations                            10.6   1.07            50%     58%                33%     42%
+A traumatologie                                8.3   1.03            92%     83%                42%     42%
+A urgences                                    17.1   1.09            83%     92%                25%     50%
+A vaccinations_chat                           30.8   1.11            92%     92%                58%     75%
+A vaccinations_chien                          35.8   1.09            83%     83%                17%     50%
+B analyses_sanguines                          60.1   1.01            75%    100%                50%     50%
+B bilans_seniors_chat                         13.2   1.04            67%     92%                25%     25%
+B bilans_seniors_chien                        11.0   1.09           100%    100%                58%     92%
+B chirurgies                                  28.9   1.01            83%     83%                67%     67%
+B consultations_chat_adulte                   69.9   1.05            67%     92%                33%     50%
+B consultations_chat_junior                   30.7   1.07            92%     92%                58%     75%
+B consultations_chat_senior                   54.2   1.03            83%     83%                42%     67%
+B consultations_chien_adulte                  91.8   1.04            83%     83%                33%     67%
+B consultations_chien_junior                  20.9   1.02           100%    100%                25%     33%
+B consultations_chien_senior                  56.4   1.05            75%     83%                25%     50%
+B diagnostics_dermatologiques                 18.4   1.06            83%     83%                25%     50%
+B diagnostics_digestifs                       26.1   1.02           100%    100%                50%     58%
+B diagnostics_endocriniens_chat                3.2   1.23            75%     75%                25%     58%
+B diagnostics_parasitaires                    12.5    1.1           100%    100%                25%     67%
+B diagnostics_renaux_chat                      4.6   1.09            92%     92%                25%     42%
+B diagnostics_urinaires_chat                   4.0   1.12            83%     92%                33%     67%
+B epillets_chien                               3.0    1.4            58%     92%                42%     50%
+… et 134 autres séries (voir le fichier JSON)

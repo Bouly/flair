@@ -1,0 +1,18 @@
+données : ClickHouse, séries RÉELLES (cliniques anonymes, source reel_aveugle) — modèle mistralai/Timestral-28M
+7 séries, 84 décisions (100 % recalées) ; écartées : R2 bilans_adultes_chien (1.5/sem.)
+
+                                              Timestral brut    recalé   attendu
+total réel sous le q90 prévu                             89%       94%      90 %
+total réel sous la médiane prévue                        50%       50%      50 %
+total réel dans la fourchette q10-q90                    79%       84%      80 %
+erreur de la médiane, en part du total                 13.2%     14.0%
+largeur moyenne de la fourchette recalée : 62 % de la médiane
+
+série                                    moy./sem.  biais  sous q90 brut  recalé  sous médiane brut  recalé
+R1 bilans_adultes_chat                         8.9   0.99            83%    100%                33%     33%
+R1 bilans_adultes_chien                       11.1   0.98            92%    100%                50%     50%
+R1 consultations_chat_junior                   7.1   1.01           100%    100%                67%     75%
+R1 consultations_chien_junior                 14.3   0.98            92%    100%                50%     42%
+R2 bilans_adultes_chat                         5.1   1.05            83%     83%                33%     42%
+R2 consultations_chat_junior                  28.6   0.97            92%     92%                58%     58%
+R2 consultations_chien_junior                  9.8   0.98            83%     83%                58%     50%
