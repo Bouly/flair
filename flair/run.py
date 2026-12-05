@@ -16,13 +16,11 @@ from flair.forecast import Forecaster
 from flair.llm import MistralLLM
 from flair.store import Db
 
-QUESTION = ("Sur les 8 prochaines semaines, combien de créneaux de bilan senior chat restera-t-il, et combien de "
-            "propriétaires de chats à risque rénal faut-il rappeler ?")
+QUESTION = "Combien de propriétaires de chats à risque rénal faut-il rappeler sur les 8 prochaines semaines ?"
 
 QUESTIONS = {
     "chat": QUESTION,
-    "chien": ("Sur les 8 prochaines semaines, combien de créneaux de bilan senior chien restera-t-il, et combien de "
-              "propriétaires de chiens à risque de diabète ou de Cushing faut-il rappeler ?"),
+    "chien": "Combien de propriétaires de chiens à risque de diabète ou de Cushing faut-il rappeler sur les 8 prochaines semaines ?",
 }
 
 
