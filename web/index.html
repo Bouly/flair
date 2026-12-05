@@ -66,6 +66,12 @@ h1,h2,h3,p{margin:0}
 .marque strong{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--foreground);margin-right:5px}
 .logo{height:11px;width:auto;display:block}
 .marque span{font-size:11px}
+/* Le mot-symbole Flair : vert sapin, point orange sur le i. En sombre, le mot passe en clair. */
+.marque .mot-flair{font-size:27px;font-weight:900;letter-spacing:-.035em;line-height:1;color:#114d45}
+.marque .mot-flair .i{position:relative;font-size:inherit;color:inherit}
+.marque .mot-flair .i::before{content:"";position:absolute;left:50%;top:-.02em;width:.3em;height:.3em;margin-left:-.15em;border-radius:50%;background:#ffb547}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .marque .mot-flair{color:var(--foreground)}}
+:root[data-theme="dark"] .marque .mot-flair{color:var(--foreground)}
 .dock{display:flex;align-items:flex-end;gap:16px;height:64px;padding:0 16px 12px;background:var(--card);
   border:1px solid var(--border);border-radius:16px;box-shadow:var(--el-rest)}
 .dock a{--d:var(--dock-d,40px);position:relative;display:flex;align-items:center;justify-content:center;flex:none;
@@ -460,7 +466,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 
 </main>
 <footer class="pied">
-  <div class="marque"><strong>Flair</strong><span>powered by</span>{{LOGO}}</div>
+  <div class="marque"><strong class="mot-flair" aria-label="Flair">fla<span class="i">ı</span>r</strong><span>powered by</span>{{LOGO}}</div>
   <nav class="dock" aria-label="Navigation de Flair">
     <a href="#accueil" data-vue="accueil">{{IC:Home01Icon}}<b>Accueil</b></a>
     <a href="#chat" data-vue="chat">{{IC:Message01Icon}}<b>Chat</b></a>
