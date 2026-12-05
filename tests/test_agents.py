@@ -228,3 +228,87 @@ def test_nothing_leaves_without_a_human_approval():
     assert json.loads(run.db.log[-1]["payload"])["envoi_reel"] is False
     with pytest.raises(approval.Refused):
         approval.approve(run.db, proposal, "Dr Martin")                          # déjà traitée
+
+
+def test_when_agents_stop_the_final_text_cannot_invent_a_campaign():
+    forecast_id = {}
+
+    def ask_critic(messages):
+        forecast_id["id"] = json.loads(messages[-1]["content"])["prevision_id"]
+        return reply("", ("agent_critique", {"prevision_id": forecast_id["id"]}))
+
+    replies = [
+        reply("plan", ("agent_prevision", {"series": ["bilans_seniors_chat"], "horizon_semaines": 8})),
+        ask_critic,
+        reply(json.dumps({"verdict": "ok", "raisons": []})),
+        lambda messages: reply("", ("agent_redacteur", {"prevision_id": forecast_id["id"]})),
+        reply("Plafonner la campagne à 96 propriétaires rappelés."),             # le modèle invente une campagne
+    ]
+    run = make_run(db=FakeDb(weekly=20.0, slots=15.0), replies=replies)
+    summary = orchestrate(run)
+    assert "96" not in summary["decision"] and "aucune campagne" in summary["decision"]
+    assert "Question au vétérinaire" in summary["decision"]
+    assert [event["event"] for event in run.db.log] == ["question"]
+
+
+def test_final_text_always_carries_the_two_numbers_of_the_plan():
+    forecast_id = {}
+
+    def ask_critic(messages):
+        forecast_id["id"] = json.loads(messages[-1]["content"])["prevision_id"]
+        return reply("", ("agent_critique", {"prevision_id": forecast_id["id"]}))
+
+    replies = [
+        reply("plan", ("agent_prevision", {"series": ["bilans_seniors_chat"], "horizon_semaines": 8})),
+        ask_critic,
+        reply(json.dumps({"verdict": "ok", "raisons": []})),
+        lambda messages: reply("", ("agent_redacteur", {"prevision_id": forecast_id["id"]})),
+        reply(json.dumps({"recommandation": "Rappeler 82 propriétaires, jusqu'à 100.", "compromis": "x", "message_proprietaire": "y"})),
+        reply("Il faut rappeler quelques propriétaires."),                       # décision sans chiffres
+    ]
+    run = make_run(replies=replies)
+    summary = orchestrate(run)
+    assert "82" in summary["decision"] and "100" in summary["decision"]
+
+
+def test_orchestrator_is_pushed_back_when_it_describes_calls_instead_of_making_them():
+    forecast_id = {}
+
+    def ask_critic(messages):
+        forecast_id["id"] = json.loads(messages[-1]["content"])["prevision_id"]
+        return reply("", ("agent_critique", {"prevision_id": forecast_id["id"]}))
+
+    replies = [
+        reply('Plan… ```json {"tool_calls": [{"name": "agent_prevision"}]}```'),   # des appels écrits, pas faits
+        reply("", ("agent_prevision", {"series": ["bilans_seniors_chat"], "horizon_semaines": 8})),
+        ask_critic,
+        reply(json.dumps({"verdict": "ok", "raisons": []})),
+        lambda messages: reply("", ("agent_redacteur", {"prevision_id": forecast_id["id"]})),
+        reply(json.dumps({"recommandation": "Rappeler 82 propriétaires, jusqu'à 100.", "compromis": "x", "message_proprietaire": "y"})),
+        reply("Rappeler 82 propriétaires pour couvrir le q90, ou 100 à la médiane."),
+    ]
+    run = make_run(replies=replies)
+    summary = orchestrate(run)
+    assert ("orchestrateur", "relance") in run.db.outputs
+    assert summary["proposition_id"] and "82" in summary["decision"]
+
+
+def test_a_run_that_produces_nothing_says_so():
+    run = make_run(replies=[reply("Je ne sais pas."), reply("Toujours pas."), reply("Voici 42 rappels.")])
+    summary = orchestrate(run)
+    assert summary["decision"].startswith("Exécution incomplète") and summary["proposition_id"] is None
+
+
+def test_the_stop_does_not_depend_on_what_the_orchestrator_does_next():
+    replies = [
+        reply("plan", ("agent_prevision", {"series": ["bilans_seniors_chat"], "horizon_semaines": 8})),
+        lambda messages: reply("", ("agent_critique", {"prevision_id": json.loads(messages[-1]["content"])["prevision_id"]})),
+        reply(json.dumps({"verdict": "ok", "raisons": []})),
+        reply("Je continue quand même et je propose 96 rappels."),               # ne doit jamais être demandé au modèle
+    ]
+    run = make_run(db=FakeDb(weekly=20.0, slots=15.0), replies=replies)
+    summary = orchestrate(run)
+    assert len(run.llm.replies) == 1                                             # arrêt net : le modèle n'est plus consulté
+    assert [event["event"] for event in run.db.log] == ["question"]
+    assert "aucune campagne" in summary["decision"] and "96" not in summary["decision"]
+    assert ("orchestrateur", "relance") not in run.db.outputs

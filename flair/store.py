@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import os
 import secrets
+from datetime import datetime, timezone
 
 import clickhouse_connect
 from dotenv import load_dotenv
+
+from flair.llm import span
 
 TABLES = {
     "clinic_weekly": """
@@ -38,8 +41,9 @@ TABLES = {
             clinic LowCardinality(String),
             series LowCardinality(String),
             slots_per_week Float32,
-            source LowCardinality(String)
-        ) ENGINE = ReplacingMergeTree ORDER BY (clinic, series)""",
+            source LowCardinality(String),
+            updated_at DateTime64(3, 'UTC') DEFAULT now64(3)
+        ) ENGINE = ReplacingMergeTree(updated_at) ORDER BY (clinic, series)""",
     "forecasts": """
         CREATE TABLE IF NOT EXISTS {db}.forecasts (
             run_id String,
@@ -113,6 +117,9 @@ def connect():
         username=os.environ.get("CLICKHOUSE_USER") or "default",
         password=password,
         secure=secure,
+        # ClickHouse Cloud a plusieurs répliques : sans ce réglage, une lecture faite juste après une
+        # écriture peut tomber sur une réplique pas encore à jour (vu le 05/12 sur la capacité).
+        settings={"select_sequential_consistency": 1},
     )
 
 
@@ -174,27 +181,36 @@ class Db:
 
     def select(self, sql: str) -> list[dict]:
         """Lecture libre de l'agent de données : déjà passée par guard.check_select, et en lecture seule."""
-        result = self.client.query(sql, settings={"readonly": 1, "max_execution_time": 20, "max_result_rows": 1000})
-        return [dict(zip(result.column_names, row)) for row in result.result_rows]
+        with span("clickhouse.lecture_libre", sql=sql) as out:
+            result = self.client.query(sql, settings={"readonly": 1, "max_execution_time": 20, "max_result_rows": 1000})
+            out["lignes"] = len(result.result_rows)
+            return [dict(zip(result.column_names, row)) for row in result.result_rows]
 
     def history(self, clinic: str, series: str):
         sql = self._sql(HISTORY_SQL)
-        rows = self.client.query(sql, parameters={"clinic": clinic, "series": series}).result_rows
+        with span("clickhouse.historique", sql=sql, clinic=clinic, series=series) as out:
+            rows = self.client.query(sql, parameters={"clinic": clinic, "series": series}).result_rows
+            out["semaines"] = len(rows)
         return [row[0] for row in rows], [float(row[1]) for row in rows], sql
 
     def capacity(self, clinic: str, series: str) -> float | None:
-        rows = self.client.query(self._sql(CAPACITY_SQL), parameters={"clinic": clinic, "series": series}).result_rows
+        with span("clickhouse.capacite", sql=self._sql(CAPACITY_SQL), clinic=clinic, series=series) as out:
+            rows = self.client.query(self._sql(CAPACITY_SQL), parameters={"clinic": clinic, "series": series}).result_rows
+            out["creneaux_par_semaine"] = float(rows[0][0]) if rows else None
         return float(rows[0][0]) if rows else None
 
     def backtest_error(self, clinic: str, series: str) -> dict | None:
-        result = self.client.query(self._sql(BACKTEST_SQL), parameters={"clinic": clinic, "series": series})
+        with span("clickhouse.backtest", sql=self._sql(BACKTEST_SQL), clinic=clinic, series=series):
+            result = self.client.query(self._sql(BACKTEST_SQL), parameters={"clinic": clinic, "series": series})
         row = result.result_rows[0] if result.result_rows else None
         if not row or not row[3]:
             return None
         return dict(zip(result.column_names, row))
 
     def top_cats(self, clinic: str, n: int) -> list[dict]:
-        result = self.client.query(self._sql(TOP_CATS_SQL), parameters={"clinic": clinic, "n": int(n)})
+        with span("clickhouse.chats_a_risque", sql=self._sql(TOP_CATS_SQL), clinic=clinic, n=int(n)) as out:
+            result = self.client.query(self._sql(TOP_CATS_SQL), parameters={"clinic": clinic, "n": int(n)})
+            out["chats"] = len(result.result_rows)
         return [dict(zip(result.column_names, row)) for row in result.result_rows]
 
     def save_forecast(self, rows: list[tuple]) -> None:
@@ -223,3 +239,27 @@ class Db:
             f"argMin(payload, at) AS payload FROM {self.database}.proposal_events GROUP BY proposal_id "
             "HAVING last_event IN ('proposed', 'question') ORDER BY created_at DESC")
         return [dict(zip(result.column_names, row)) for row in result.result_rows]
+
+    def outputs(self, run_id: str) -> list[dict]:
+        result = self.client.query(
+            f"SELECT at, agent, kind, content, trace_id FROM {self.database}.agent_outputs WHERE run_id = %(r)s ORDER BY at",
+            parameters={"r": run_id})
+        return [dict(zip(result.column_names, row)) for row in result.result_rows]
+
+    def last_run(self) -> str | None:
+        rows = self.client.query(
+            f"SELECT argMax(run_id, at) FROM {self.database}.agent_outputs WHERE kind = 'bilan'").result_rows
+        return rows[0][0] if rows and rows[0][0] else None
+
+    def trace_of(self, run_id: str) -> str:
+        rows = self.client.query(
+            f"SELECT anyIf(trace_id, trace_id != '') FROM {self.database}.agent_outputs WHERE run_id = %(r)s",
+            parameters={"r": run_id}).result_rows
+        return rows[0][0] if rows else ""
+
+    def set_capacity(self, clinic: str, series: str, slots_per_week: float, source: str) -> None:
+        # La ligne la plus récente gagne (ReplacingMergeTree sur updated_at). Sans cette date, une valeur
+        # déjà insérée une fois à l'identique était ignorée et l'ancienne capacité restait en place.
+        self.client.insert(f"{self.database}.clinic_capacity",
+                           [(clinic, series, slots_per_week, source, datetime.now(timezone.utc))],
+                           column_names=["clinic", "series", "slots_per_week", "source", "updated_at"])

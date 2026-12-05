@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from dotenv import load_dotenv
@@ -58,6 +59,26 @@ def trace_safely(action, **kwargs) -> None:
         getattr(get_client(), action)(**kwargs)
     except Exception:  # noqa: BLE001
         pass
+
+
+@contextmanager
+def span(name: str, as_type: str = "tool", **input_fields):
+    """Ouvre une étape dans la trace Langfuse (requête SQL, appel Timestral). Rend un dict à remplir en sortie."""
+    output: dict = {}
+    try:
+        manager = get_client().start_as_current_observation(name=name, as_type=as_type, input=input_fields)
+        manager.__enter__()
+    except Exception:  # noqa: BLE001
+        manager = None
+    try:
+        yield output
+    finally:
+        if manager is not None:
+            trace_safely("update_current_span", output=output)
+            try:
+                manager.__exit__(None, None, None)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 class MistralLLM:

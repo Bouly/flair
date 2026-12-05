@@ -20,7 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from langfuse import get_client, observe
 
 from flair import guard, plan
-from flair.llm import Reply, trace_safely
+from flair.llm import Reply, span, trace_safely
 
 MAX_TURNS = 10
 MAX_SERIES = 6
@@ -44,7 +44,7 @@ Règles :
 1. Commence par écrire ton plan en 3 à 5 étapes numérotées, en nommant l'agent de chaque étape.
 2. Tu ne calcules et n'inventes aucun nombre : ils viennent des agents.
 3. Ordre obligatoire : agent_prevision, puis agent_critique sur cette prévision, puis agent_redacteur.
-   agent_donnees sert à vérifier un point de l'historique quand tu en as besoin.
+   agent_donnees sert à vérifier UN point de l'historique : une seule demande, courte et précise, pas plus.
 4. Si agent_critique répond « demander_humain », n'insiste pas : transmets sa question au vétérinaire.
 5. Ta réponse finale, en français, en 5 phrases au plus : la décision avec sa fourchette (le nombre prudent
    qui couvre le q90 et le nombre à la médiane), la raison, le compromis, et le rappel que rien n'est envoyé
@@ -113,6 +113,8 @@ class Run:
     cost_usd: float = 0.0
     cost_known: bool = True
     steps: list = field(default_factory=list)
+    stop: dict | None = None            # rempli quand les agents s'arrêtent pour poser une question
+    numbers: object | None = None       # le plan chiffré de la proposition, quand il y en a une
 
     def chat(self, messages, **kwargs) -> Reply:
         reply = self.llm.chat(messages, **kwargs)
@@ -187,7 +189,11 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
         if len(values) < 60:
             errors[name] = f"historique trop court ({len(values)} semaines) ou série inconnue"
             continue
-        forecast = run.forecaster.forecast([values], horizon)
+        with span("timestral.prevision", clinic=run.clinic, series=name, horizon_semaines=horizon,
+                  semaines_de_contexte=len(values)) as out:
+            forecast = run.forecaster.forecast([values], horizon)
+            out.update(modele=forecast.model, faite_le=forecast.made_at.isoformat(timespec="seconds"),
+                       mediane_totale=round(float(forecast.q(0.5)[0].sum()), 1))
         made_at, model = forecast.made_at, forecast.model
         last_week = date.fromisoformat(str(weeks[-1])[:10])
         future = [last_week + timedelta(days=7 * (step + 1)) for step in range(horizon)]
@@ -266,6 +272,11 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
     result = {"prevision_id": prevision_id, "serie": name, "verdict": verdict, "controles": checks,
               "raisons": reasons, "question": question if verdict == "demander_humain" else ""}
     run.critiques[prevision_id] = result
+    if verdict == "demander_humain" and run.stop is None:
+        _record_stop(run, name, raw, result)
+        result = {**result, "proposition_id": run.proposal_id,
+                  "consigne": "Arrêt enregistré. N'appelle plus aucun agent et ne propose aucun nombre de rappels : "
+                              "transmets la question au vétérinaire."}
     trace_safely("score_current_trace", name="verdict_critique",
                  value={"ok": 1.0, "prudence": 0.5, "demander_humain": 0.0}[verdict], comment="; ".join(reasons)[:500])
     if raw["backtest"]:
@@ -273,6 +284,21 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
                      comment="erreur de Timestral ÷ erreur de « même semaine l'an dernier » ; sous 1 = meilleur")
     run.log("agent_critique", "critique", result)
     return result
+
+
+def _record_stop(run: Run, name: str, raw: dict, critique: dict) -> None:
+    """Les agents s'arrêtent : la question part au vétérinaire, sans campagne ni nombre de rappels."""
+    proposal_id = "prop-" + uuid.uuid4().hex[:8]
+    payload = {"clinique": run.clinic, "serie": name, "question": critique["question"], "controles": critique["controles"]}
+    run.db.add_event(proposal_id, run.run_id, datetime.now(timezone.utc), "question", "agent_critique",
+                     json.dumps(payload, ensure_ascii=False, default=str))
+    run.proposal_id = proposal_id
+    low, median, high = plan.total_interval(raw["q10"], raw["q50"], raw["q90"])
+    slots = run.db.capacity(run.clinic, name)
+    run.stop = {"question": critique["question"], "serie": name, "demande": (round(low), round(median), round(high)),
+                "creneaux": None if slots is None else int(round(slots * len(raw["q50"]))),
+                "faits": [check["fait"] for check in critique["controles"] if check["gravite"] == "demander_humain"]}
+    run.log("agent_critique", "question", {"proposition_id": proposal_id, "question_au_veterinaire": critique["question"]})
 
 
 def _fallback_text(numbers: plan.CapacityPlan) -> str:
@@ -288,15 +314,11 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
     if target is None or critique is None:
         return {"erreur": "il faut une prévision passée par agent_critique avant de rédiger."}
     name, raw = target
-    proposal_id = "prop-" + uuid.uuid4().hex[:8]
-    now = datetime.now(timezone.utc)
-    if critique["verdict"] == "demander_humain":
-        payload = {"clinique": run.clinic, "serie": name, "question": critique["question"], "controles": critique["controles"]}
-        run.db.add_event(proposal_id, run.run_id, now, "question", "agent_redacteur", json.dumps(payload, ensure_ascii=False, default=str))
-        run.proposal_id = proposal_id
-        result = {"statut": "arret", "proposition_id": proposal_id, "question_au_veterinaire": critique["question"]}
-        run.log("agent_redacteur", "question", result)
-        return result
+    if run.stop is not None or critique["verdict"] == "demander_humain":
+        if run.stop is None:
+            _record_stop(run, name, raw, critique)
+        return {"statut": "arret", "proposition_id": run.proposal_id, "question_au_veterinaire": run.stop["question"],
+                "consigne": "Aucune campagne n'est proposée. Ne propose aucun nombre de rappels : transmets la question."}
     slots = run.db.capacity(run.clinic, name)
     if slots is None:
         return {"erreur": f"aucune capacité connue pour {name} à la clinique {run.clinic}"}
@@ -327,8 +349,11 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
         "hypothese": f"{round(100 * numbers.response_rate)} % des propriétaires rappelés prennent rendez-vous (à remplacer par le taux réel de la clinique)",
         "chats_a_rappeler_d_abord": cats[:numbers.recall_safe], "chats_ensuite": cats[numbers.recall_safe:],
     }
-    run.db.add_event(proposal_id, run.run_id, now, "proposed", "agent_redacteur", json.dumps(payload, ensure_ascii=False, default=str))
+    proposal_id = "prop-" + uuid.uuid4().hex[:8]
+    run.db.add_event(proposal_id, run.run_id, datetime.now(timezone.utc), "proposed", "agent_redacteur",
+                     json.dumps(payload, ensure_ascii=False, default=str))
     run.proposal_id = proposal_id
+    run.numbers = numbers
     result = {"statut": "en_attente_de_validation", "proposition_id": proposal_id, "plan": numbers.as_dict(),
               "recommandation": payload["recommandation"], "compromis": payload["compromis"],
               "hypothese": payload["hypothese"], "chats_signales_disponibles": len(cats),
@@ -353,17 +378,51 @@ def _dispatch(run: Run, name: str, arguments: dict) -> dict:
     return {"erreur": f"agent inconnu : {name}"}
 
 
+def _checked_decision(run: Run, text: str) -> str:
+    """Dernier garde-fou : la décision rendue ne peut pas contredire ce que les agents ont établi.
+
+    - Les agents se sont arrêtés : le texte du modèle est écarté (et gardé pour relecture), la décision
+      est la question posée au vétérinaire, sans aucun nombre de rappels.
+    - Une campagne est proposée : ses deux nombres doivent figurer dans le texte, sinon on les ajoute.
+    """
+    if run.stop is not None:
+        if text:
+            run.log("orchestrateur", "texte_ecarte", text)
+        low, median, high = run.stop["demande"]
+        slots = run.stop["creneaux"]
+        return (f"Les agents se sont arrêtés : aucune campagne de rappel n'est proposée pour la clinique {run.clinic}. "
+                f"Timestral prévoit {median} {run.stop['serie'].replace('_', ' ')} sur la période (entre {low} et {high})"
+                + (f" pour {slots} créneaux. " if slots is not None else ". ")
+                + " ".join(fact[0].upper() + fact[1:] + "." for fact in run.stop["faits"])
+                + f" Question au vétérinaire : {run.stop['question']} Rien n'est envoyé.")
+    if run.proposal_id is None:
+        return "Exécution incomplète : aucun agent n'a produit de proposition, rien n'est à valider.\n\n" + text
+    if run.numbers is not None and (str(run.numbers.recall_safe) not in text or str(run.numbers.recall_at_median) not in text):
+        text += ("\n\nRappel chiffré du plan : " + _fallback_text(run.numbers)
+                 + " Rien n'est envoyé tant que le vétérinaire n'a pas validé.")
+    return text
+
+
 @observe(name="flair.run", capture_input=False)
 def orchestrate(run: Run) -> dict:
     trace_safely("update_current_span", input={"clinique": run.clinic, "question": run.question, "run_id": run.run_id})
     system = ORCHESTRATOR_PROMPT.format(clinic=run.clinic, today=run.today.isoformat(), schema=SCHEMA.format(db=run.db.database))
     messages = [{"role": "system", "content": system}, {"role": "user", "content": run.question}]
-    decision, planned = "", False
+    decision, planned, nudges = "", False, 0
     for _ in range(MAX_TURNS):
         reply = run.chat(messages, model=run.llm.orchestrator, tools=TOOLS)
-        if reply.content and reply.calls and not planned:
+        unfinished = not reply.calls and run.proposal_id is None and run.stop is None and nudges < 2
+        if reply.content and not planned and (reply.calls or unfinished):
             run.log("orchestrateur", "plan", reply.content)
             planned = True
+        if unfinished:
+            # Il arrive que le modèle décrive ses appels en texte au lieu de les faire : on le lui dit.
+            nudges += 1
+            run.log("orchestrateur", "relance", "aucun agent appelé : relance")
+            messages.append({"role": "assistant", "content": reply.content or ""})
+            messages.append({"role": "user", "content": "Tu n'as appelé aucun agent. Utilise les outils (agent_prevision, "
+                             "agent_critique, agent_redacteur) pour exécuter ton plan, au lieu de les décrire en texte."})
+            continue
         if not reply.calls:
             decision = reply.content
             break
@@ -374,8 +433,12 @@ def orchestrate(run: Run) -> dict:
             result = _dispatch(run, call.name, call.arguments)
             messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name,
                              "content": json.dumps(result, ensure_ascii=False, default=str)})
+        if run.stop is not None:
+            decision = ""                                  # la décision d'un arrêt est écrite par _checked_decision
+            break
     else:
         decision = "Arrêt : trop d'étapes sans conclusion. Aucune proposition n'a été validée ni envoyée."
+    decision = _checked_decision(run, decision)
     run.log("orchestrateur", "decision", decision)
     try:
         client = get_client()

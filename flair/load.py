@@ -14,6 +14,8 @@ from pathlib import Path
 from flair import cats, clinics, store
 
 SOURCE = "simulation"
+# Recharger après une suppression réinsère des blocs identiques, que ClickHouse Cloud ignorerait sinon.
+NO_DEDUP = {"insert_deduplicate": 0}
 
 
 def main() -> None:
@@ -24,11 +26,11 @@ def main() -> None:
     client.command(f"ALTER TABLE {db}.clinic_weekly DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
     simulated = clinics.simulate()
     weekly = [(clinic, series, date.fromisoformat(week), value, SOURCE) for clinic, series, week, value in simulated]
-    client.insert(f"{db}.clinic_weekly", weekly, column_names=["clinic", "series", "week", "value", "source"])
+    client.insert(f"{db}.clinic_weekly", weekly, column_names=["clinic", "series", "week", "value", "source"], settings=NO_DEDUP)
 
     client.command(f"ALTER TABLE {db}.clinic_capacity DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
     client.insert(f"{db}.clinic_capacity", [(*row, SOURCE) for row in clinics.capacity(simulated)],
-                  column_names=["clinic", "series", "slots_per_week", "source"])
+                  column_names=["clinic", "series", "slots_per_week", "source"], settings=NO_DEDUP)
 
     client.command(f"ALTER TABLE {db}.cats_at_risk DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
     as_of = date.fromisoformat(cats.AS_OF)
@@ -36,7 +38,7 @@ def main() -> None:
                 c.weight_change_pct, SOURCE) for c in cats.at_risk()]
     client.insert(f"{db}.cats_at_risk", flagged, column_names=[
         "clinic", "cat_key", "as_of", "age_years", "score", "signals", "facts", "last_weight_kg",
-        "weight_change_pct", "source"])
+        "weight_change_pct", "source"], settings=NO_DEDUP)
 
     series = client.query(f"SELECT uniqExact(clinic, series), count(), min(week), max(week) FROM {db}.clinic_weekly").result_rows[0]
     print(f"clinic_weekly : {series[0]} séries, {series[1]} lignes, du {series[2]} au {series[3]}")
