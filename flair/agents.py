@@ -99,8 +99,10 @@ backtest et des contrôles chiffrés déjà faits. Dis si on peut agir dessus.
 Réponds uniquement par un JSON : {"verdict": "ok" | "prudence" | "demander_humain", "raisons": ["..."],
 "question": "la question à poser au vétérinaire si verdict = demander_humain, sinon chaîne vide"}.
 Une liste « controles » vide veut dire que tous les contrôles chiffrés sont passés : ce n'est pas un défaut.
-Deux raisons au plus, une phrase courte chacune, en français simple pour un vétérinaire : pas de nom de
-variable, pas de code, pas d'anglais. N'invente aucun chiffre : cite ceux qu'on te donne."""
+Deux raisons au plus, une phrase courte chacune, en français de tous les jours, compréhensible par quelqu'un qui
+n'est pas vétérinaire : pas de nom de variable, pas de code, pas d'anglais, jamais « q10 », « q90 », « médiane » ni
+« créneaux » (dis « les bilans de santé que la clinique peut faire »). La question, elle aussi, en mots simples et en
+une seule phrase. N'invente aucun chiffre : cite ceux qu'on te donne."""
 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
 (voir « sujet »). Rédige en français de tous les jours, compréhensible par quelqu'un qui n'est pas vétérinaire :
@@ -468,9 +470,8 @@ def _checked_decision(run: Run, text: str) -> str:
             run.log("orchestrateur", "texte_ecarte", text)
         low, median, high = run.stop["demande"]
         slots = run.stop["creneaux"]
-        return (f"Les agents se sont arrêtés : aucune campagne de rappel n'est proposée pour la clinique {run.clinic}. "
-                f"Timestral prévoit {median} {run.stop['serie'].replace('_', ' ')} sur la période (entre {low} et {high})"
-                + (f" pour {slots} créneaux. " if slots is not None else ". ")
+        return ("Les agents se sont arrêtés : aucune campagne de rappel n'est proposée, personne n'est rappelé. "
+                f"Timestral prévoit {median} bilans de santé sur 8 semaines (entre {low} et {high}). "
                 + " ".join(fact[0].upper() + fact[1:] + "." for fact in run.stop["faits"])
                 + f" Question au vétérinaire : {run.stop['question']} Rien n'est envoyé.")
     text = _without_plan(text)
