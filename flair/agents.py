@@ -61,6 +61,7 @@ CRITIC_PROMPT = """Tu es l'agent critique de Flair. On te donne une prévision d
 backtest et des contrôles chiffrés déjà faits. Dis si on peut agir dessus.
 Réponds uniquement par un JSON : {"verdict": "ok" | "prudence" | "demander_humain", "raisons": ["..."],
 "question": "la question à poser au vétérinaire si verdict = demander_humain, sinon chaîne vide"}.
+Une liste « controles » vide veut dire que tous les contrôles chiffrés sont passés : ce n'est pas un défaut.
 Sois bref et concret. N'invente aucun chiffre : cite ceux qu'on te donne."""
 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel de chats seniors à risque
