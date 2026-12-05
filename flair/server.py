@@ -206,6 +206,8 @@ def runs(request: Request) -> Response:
         summary = _parse(row["bilan"]) if row["bilan"] else {}
         summary = summary if isinstance(summary, dict) else {}
         out.append({"run_id": row["run_id"], "debut": row["debut"], "clinique": summary.get("clinique"),
+                    "espece": summary.get("espece"),
+                    "issue": "question" if row["question"] else "campagne" if row["campagne"] else None,
                     "proposition_id": summary.get("proposition_id"), "cout_usd": summary.get("cout_usd"),
                     "termine": bool(row["bilan"])})
     return reply(out)

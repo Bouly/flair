@@ -243,22 +243,22 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
     </div>
     {{IMG:chat-loupe}}
     <div class="rail">
-      <div><strong>{{IC:Database01Icon}}ClickHouse</strong><span>L'historique</span></div>
-      <div><strong>{{IC:ChartLineData01Icon}}Timestral</strong><span>Les 8 prochaines semaines</span></div>
-      <div><strong>{{IC:SecurityCheckIcon}}Critique</strong><span>Vérifie ou arrête</span></div>
-      <div><strong>{{IC:PencilEdit02Icon}}Rédacteur</strong><span>Prépare le rappel</span></div>
+      <div><strong>{{IC:Database01Icon}}ClickHouse</strong><span>Garde l'historique</span></div>
+      <div><strong>{{IC:ChartLineData01Icon}}Timestral</strong><span>Prévoit 8 semaines</span></div>
+      <div><strong>{{IC:AiBrain01Icon}}Mistral Large 4</strong><span>Dirige 4 agents</span></div>
+      <div><strong>{{IC:SecurityCheckIcon}}Agent critique</strong><span>Vérifie, ou arrête tout</span></div>
       <div><strong>{{IC:Stethoscope02Icon}}Vétérinaire</strong><span>Décide</span></div>
     </div>
     <div class="avant-apres">
       <p class="tete"><span>Aujourd'hui</span><span>Avec Flair</span></p>
       <p><s>Diagnostic trop tard</s><strong>Rappel avant les signes</strong></p>
-      <p><s>Rappels au jugé</s><strong>Les animaux à risque d'abord</strong></p>
+      <p><s>Animaux à risque non rappelés</s><strong>Les animaux à risque d'abord</strong></p>
       <p><s>Aucune prévision</s><strong>8 semaines prévues</strong></p>
     </div>
     <div class="faits">
-      <div><strong>1 sur 3</strong><span>chats morts dans le mois du diagnostic</span></div>
-      <div><strong>21 mois</strong><span>avant, le poids décroche déjà</span></div>
-      <div><strong>94 %</strong><span>de fiabilité, testée sur de vraies cliniques</span></div>
+      <div><strong>1 sur 3</strong><span>chats insuffisants rénaux meurent dans le mois du diagnostic</span></div>
+      <div><strong>21 mois</strong><span>avant le diagnostic, le poids baisse déjà</span></div>
+      <div><strong>94 %</strong><span>de fiabilité, mesurée sur de vraies cliniques</span></div>
     </div>
   </div>
 </section>
@@ -269,11 +269,11 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
     <div class="colonne">
       <h3>Les étapes</h3>
       <ul class="etats" id="etats">
-        <li data-etape="plan"><span class="coche">{{IC:Tick02Icon}}</span>Plan de l'orchestrateur</li>
-        <li data-etape="prevision"><span class="coche">{{IC:Tick02Icon}}</span>Prévision Timestral</li>
-        <li data-etape="lecture"><span class="coche">{{IC:Tick02Icon}}</span>Lecture ClickHouse</li>
-        <li data-etape="critique"><span class="coche">{{IC:Tick02Icon}}</span>Critique</li>
-        <li data-etape="issue"><span class="coche">{{IC:Tick02Icon}}</span>Proposition ou question</li>
+        <li data-etape="plan"><span class="coche">{{IC:Tick02Icon}}</span>Mistral Large 4 fait son plan</li>
+        <li data-etape="prevision"><span class="coche">{{IC:Tick02Icon}}</span>Timestral prévoit</li>
+        <li data-etape="lecture"><span class="coche">{{IC:Tick02Icon}}</span>Lecture dans ClickHouse</li>
+        <li data-etape="critique"><span class="coche">{{IC:Tick02Icon}}</span>L'agent critique vérifie</li>
+        <li data-etape="issue"><span class="coche">{{IC:Tick02Icon}}</span>Proposition, ou arrêt</li>
       </ul>
     </div>
     <div class="cadre">
@@ -289,7 +289,8 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
             <div class="barre" id="creneaux-barre"><i style="width:100%"></i></div>
           </div>
         </div>
-        <div class="ligne" style="margin-top:16px">
+        <span class="libelle" style="margin-top:16px">Et si la clinique perd des créneaux ?</span>
+        <div class="ligne">
           <button type="button" class="btn" id="appliquer">Réduire les créneaux</button>
           <button type="button" class="btn" id="retablir">Rétablir</button>
         </div>
@@ -376,31 +377,31 @@ const AGENTS = {orchestrateur: "Orchestrateur, Mistral Large 4", agent_donnees: 
 function etape(s) {
   const c = s.content, nom = AGENTS[s.agent] || s.agent;
   if (s.kind === "plan") return `<div class="ecran"><h4>${esc(nom)}<span class="badge">Plan</span></h4><p class="texte">${texte(c)}</p></div>`;
-  if (s.kind === "lecture") return `<div class="ecran"><h4>${esc(nom)}<span class="badge info">${fr(c.nombre_de_lignes)} lignes lues</span></h4><pre>${esc(c.sql)}</pre></div>`;
+  if (s.kind === "lecture") return `<div class="ecran"><h4>${esc(nom)}<span class="badge info">${c.nombre_de_lignes > 1 ? fr(c.nombre_de_lignes) + " lignes lues" : "1 ligne lue"}</span></h4><pre>${esc(c.sql)}</pre></div>`;
   if (s.kind === "prevision") {
-    const lignes = Object.entries(c.series).map(([nomSerie, v]) => `<tr><td>${esc(nomSerie)}</td><td class="n">${fr(v.total.q10)}</td><td class="n"><b>${fr(v.total.q50)}</b></td><td class="n">${fr(v.total.q90)}</td><td class="n">${v.meme_periode_an_dernier == null ? "" : fr(v.meme_periode_an_dernier)}</td><td>${v.recalage && v.recalage.fait ? `<span class="badge ok">Recalé × ${fr(v.recalage.biais, 2)}</span>` : `<span class="badge">Brut</span>`}</td></tr>`).join("");
+    const lignes = Object.entries(c.series).map(([nomSerie, v]) => `<tr><td>${esc(nomSerie.replace(/_/g, " "))}</td><td class="n">${fr(v.total.q10)}</td><td class="n"><b>${fr(v.total.q50)}</b></td><td class="n">${fr(v.total.q90)}</td><td class="n">${v.meme_periode_an_dernier == null ? "" : fr(v.meme_periode_an_dernier)}</td><td>${v.recalage && v.recalage.fait ? `<span class="badge ok">Corrigé × ${fr(v.recalage.biais, 2)}</span>` : `<span class="badge">Aucune</span>`}</td></tr>`).join("");
     const premier = Object.values(c.series)[0];
     return `<div class="ecran"><h4>${esc(nom)}<span class="badge">${esc(c.modele)}</span><span class="badge">${c.horizon_semaines} semaines</span></h4>
-      <table><thead><tr><th>Série</th><th class="n">q10</th><th class="n">Médiane</th><th class="n">q90</th><th class="n">An dernier</th><th>Total</th></tr></thead><tbody>${lignes}</tbody></table>
-      <details style="margin-top:10px"><summary class="petit" style="cursor:pointer">Le SQL de l'historique</summary><pre style="margin-top:8px">${esc(premier.sql)}</pre></details></div>`;
+      <table><thead><tr><th>Sur 8 semaines</th><th class="n">Bas</th><th class="n">Prévu</th><th class="n">Haut</th><th class="n">An dernier</th><th>Correction</th></tr></thead><tbody>${lignes}</tbody></table>
+      <details style="margin-top:10px"><summary class="petit" style="cursor:pointer">Voir le SQL</summary><pre style="margin-top:8px">${esc(premier.sql)}</pre></details></div>`;
   }
   if (s.kind === "critique") {
     const ton = c.verdict === "ok" ? "ok" : c.verdict === "prudence" ? "warn" : "ko";
-    const lib = c.verdict === "ok" ? "Peut agir" : c.verdict === "prudence" ? "Prudence" : "Demander au vétérinaire";
-    const raisons = [...(c.raisons || []), ...(c.controles || []).map((k) => "Contrôle chiffré : " + k.fait)];
+    const lib = c.verdict === "ok" ? "Feu vert" : c.verdict === "prudence" ? "Feu vert, avec prudence" : "Stop : demander au vétérinaire";
+    const raisons = [...(c.raisons || []), ...(c.controles || []).map((k) => k.fait.charAt(0).toUpperCase() + k.fait.slice(1))];
     return `<div class="ecran"><h4>${esc(nom)}<span class="badge ${ton}">${lib}</span></h4><ul style="margin:0;padding-left:18px">${raisons.map((r) => `<li>${texte(r)}</li>`).join("")}</ul></div>`;
   }
   if (s.kind === "proposition") {
     const p = c.plan;
-    return `<div class="ecran"><h4>${esc(nom)}<span class="badge warn">En attente de validation</span></h4>
-      <div class="kpis"><div class="kpi"><span>Créneaux</span><strong>${fr(p.slots_total)}</strong></div><div class="kpi"><span>À rappeler, sûr</span><strong>${fr(p.recall_safe)}</strong><small>couvre le q90</small></div><div class="kpi"><span>À rappeler, médiane</span><strong>${fr(p.recall_at_median)}</strong></div></div>
+    return `<div class="ecran"><h4>${esc(nom)}<span class="badge warn">À valider</span></h4>
+      <div class="kpis"><div class="kpi"><span>À rappeler</span><strong>${fr(p.recall_safe)}</strong><small>tient 9 fois sur 10</small></div><div class="kpi"><span>Au maximum</span><strong>${fr(p.recall_at_median)}</strong><small>tient 1 fois sur 2</small></div><div class="kpi"><span>Créneaux</span><strong>${fr(p.slots_total)}</strong></div></div>
       <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p></div>`;
   }
   if (s.kind === "question") return `<div class="ecran"><h4>${esc(nom)}<span class="badge ko">Arrêt</span></h4><p class="texte">${texte(c.question_au_veterinaire)}</p></div>`;
   if (s.kind === "decision") return `<div class="ecran"><h4>${esc(nom)}<span class="badge">Décision</span></h4><p class="texte">${texte(c)}</p></div>`;
-  if (s.kind === "bilan") return `<div class="ecran"><div class="kpis"><div class="kpi"><span>Jetons en entrée</span><strong>${fr(c.jetons_entree)}</strong></div><div class="kpi"><span>Jetons en sortie</span><strong>${fr(c.jetons_sortie)}</strong></div><div class="kpi"><span>Coût</span><strong>${c.cout_usd == null ? "inconnu" : fr(c.cout_usd, 3) + " $"}</strong></div></div>
+  if (s.kind === "bilan") return `<div class="ecran"><div class="kpis"><div class="kpi"><span>Jetons lus</span><strong>${fr(c.jetons_entree)}</strong></div><div class="kpi"><span>Jetons écrits</span><strong>${fr(c.jetons_sortie)}</strong></div><div class="kpi"><span>Coût</span><strong>${c.cout_usd == null ? "inconnu" : fr(c.cout_usd, 3) + " $"}</strong></div></div>
     ${c.trace_url ? `<p style="margin-top:12px"><a class="btn" href="${esc(c.trace_url)}" target="_blank" rel="noopener">${icone("lien")}Ouvrir la trace Langfuse</a></p>` : ""}</div>`;
-  if (s.kind === "relance") return `<p class="petit">L'orchestrateur n'avait appelé aucun agent : le code l'a relancé.</p>`;
+  if (s.kind === "relance") return `<p class="petit">Mistral Large 4 n'avait lancé aucun agent : le code l'a relancé.</p>`;
   if (s.kind === "texte_ecarte") return "";
   return `<div class="ecran"><h4>${esc(nom)}<span class="badge">${esc(s.kind)}</span></h4><pre>${esc(JSON.stringify(c, null, 2))}</pre></div>`;
 }
@@ -476,8 +477,8 @@ async function chargerExecutions() {
   if (!liste.length) { $("#executions").innerHTML = ""; $("#etapes").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune exécution enregistrée.</p></div>`; return; }
   if (!choisie || !liste.some((r) => r.run_id === choisie)) choisie = liste[0].run_id;
   $("#executions").innerHTML = liste.map((r) => `<button type="button" data-id="${r.run_id}" aria-pressed="${r.run_id === choisie}">
-    <span>${heure(r.debut)}</span><span>Clinique ${esc(r.clinique || "?")}</span>
-    <span class="badge ${r.proposition_id ? "" : "warn"}">${r.proposition_id ? esc(r.proposition_id) : "Sans issue"}</span></button>`).join("");
+    <span>${heure(r.debut)}</span><span>Clinique ${esc(r.clinique || "?")}${r.espece ? ", " + esc(r.espece) : ""}</span>
+    <span class="badge ${r.issue === "question" ? "ko" : r.issue ? "ok" : ""}">${r.issue === "question" ? "Arrêt" : r.issue ? "Campagne" : "Inachevée"}</span></button>`).join("");
   const sorties = await api("/api/executions/" + choisie);
   $("#etapes").innerHTML = sorties.map(etape).join("");
 }
@@ -498,20 +499,21 @@ function graphe(p) {
     ${f.length ? `<polygon points="${[...haut, ...bas].join(" ")}" fill="var(--info-bg)" stroke="var(--info-border)"/>` : ""}
     <polyline points="${reel}" fill="none" stroke="var(--foreground)" stroke-width="1.6" stroke-linejoin="round"/>
     ${f.length ? `<polyline points="${med}" fill="none" stroke="var(--info)" stroke-width="1.8"/>` : ""}</svg>
-    <div class="legende"><span><i></i>Un an de bilans</span><span><i class="prev"></i>Prévision</span><span><i class="bande"></i>Fourchette</span></div>`;
+    <div class="legende"><span><i></i>Bilans par semaine, un an</span><span><i class="prev"></i>Prévision</span><span><i class="bande"></i>Fourchette</span></div>`;
 }
 const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat"));
 function proposition(p) {
   const c = p.contenu;
   if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
-    <p class="texte" style="margin:14px 0;font-size:16px">${texte(c.question)}</p>
-    <div class="ligne"><button type="button" class="btn noir" data-action="ecarter">Classer</button><span class="petit" id="retour"></span></div></div>`;
+    <p class="petit" style="margin-top:12px">Ils ne proposent aucun rappel et vous posent une question.</p>
+    <p class="texte" style="margin:8px 0 14px;font-size:16px">${texte(c.question)}</p>
+    <div class="ligne"><button type="button" class="btn noir" data-action="ecarter">Marquer comme traitée</button><span class="petit" id="retour"></span></div></div>`;
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
   return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
       <div class="kpis" style="margin-top:14px">
-        <div class="kpi"><span>À rappeler, sans risque</span><strong>${fr(pl.recall_safe)}</strong><small>jusqu'à ${fr(pl.recall_at_median)} à la médiane</small></div>
-        <div class="kpi"><span>Bilans prévus, 8 semaines</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}</small></div>
-        <div class="kpi"><span>Créneaux</span><strong>${fr(pl.slots_total)}</strong></div>
+        <div class="kpi"><span>Propriétaires à rappeler</span><strong>${fr(pl.recall_safe)}</strong><small>tient 9 fois sur 10</small></div>
+        <div class="kpi"><span>Au maximum</span><strong>${fr(pl.recall_at_median)}</strong><small>tient 1 fois sur 2</small></div>
+        <div class="kpi"><span>Bilans prévus sur 8 semaines</span><strong>${fr(pl.demand_q50)}</strong><small>entre ${fr(pl.demand_q10)} et ${fr(pl.demand_q90)}, pour ${fr(pl.slots_total)} créneaux</small></div>
       </div>
       <div style="margin:16px 0 4px">${graphe(p)}</div>
       <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p>
@@ -527,7 +529,7 @@ async function chargerAttente(garder) {
   if (!attente.length) { $("#attente").innerHTML = ""; if (!garder) $("#proposition").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune proposition en attente.</p></div>`; return; }
   if (!ouverte || !attente.some((p) => p.proposition_id === ouverte)) ouverte = attente[0].proposition_id;
   $("#attente").innerHTML = attente.map((p) => `<button type="button" data-id="${p.proposition_id}" aria-pressed="${p.proposition_id === ouverte}">
-    <span>${heure(p.cree_le)}</span><span>Clinique ${esc(p.contenu.clinique || "?")}, ${nomEspece(p.contenu)}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Question" : "Campagne"}</span></button>`).join("");
+    <span>${heure(p.cree_le)}</span><span>Clinique ${esc(p.contenu.clinique || "?")}, ${nomEspece(p.contenu)}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Arrêt" : "Campagne"}</span></button>`).join("");
   if (!garder) $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte));
 }
 $("#attente").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { ouverte = b.dataset.id; chargerAttente(); } });
@@ -550,19 +552,19 @@ async function chargerPreuves() {
   const gain = Math.round(100 * (1 - p.reel.erreur_relative_vs_saisonniere));
   $("#preuves").innerHTML = `
   <div class="trois">
-    <div><strong>${fr(gain)} %</strong><span>d'erreur en moins que « comme l'an dernier »</span><small>${fr(p.reel.series)} séries réelles, 2 cliniques</small></div>
-    <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre « sans risque »</span><small>Avant, puis après correction. Objectif : 90 %.</small></div>
-    <div><strong>${fr(p.aveugle.decisions)}</strong><span>décisions testées à l'aveugle</span><small>Règle écrite avant le test</small></div>
+    <div><strong>${fr(gain)} %</strong><span>d'erreur en moins que « faire comme l'an dernier »</span><small>Mesuré sur 2 vraies cliniques</small></div>
+    <div><strong>${pct(p.avant.part_sous_q90)} <i>puis</i> ${pct(p.aveugle.recale.sous_q90)}</strong><span>de fiabilité du nombre à rappeler</span><small>Avant, puis après notre correction. Objectif : 90 %.</small></div>
+    <div><strong>${fr(p.aveugle.decisions)}</strong><span>décisions testées sur des données jamais vues</span><small>La règle de réussite était écrite avant</small></div>
   </div>
   <div class="deux" style="margin-top:28px">
     <div class="bloc"><h3>Ce qui tient</h3><ul class="reste">
-      <li class="tient">${icone("coche")}<div>Timestral bat « comme l'an dernier »<span>Sur les ${fr(p.reel.series)} séries réelles.</span></div></li>
-      <li class="tient">${icone("coche")}<div>Le nombre « sans risque » est fiable<span>${pct(p.aveugle.recale.sous_q90)} à l'aveugle, 90 % attendus.</span></div></li>
+      <li class="tient">${icone("coche")}<div>Timestral prévoit mieux que « comme l'an dernier »<span>Sur toutes les séries réelles testées.</span></div></li>
+      <li class="tient">${icone("coche")}<div>Le nombre à rappeler est fiable<span>${pct(p.aveugle.recale.sous_q90)} sur des données jamais vues. Objectif : 90 %.</span></div></li>
       <li class="tient">${icone("coche")}<div>Les agents s'arrêtent quand c'est risqué<span>L'arrêt est dans le code, pas dans le modèle.</span></div></li></ul></div>
     <div class="bloc"><h3>Ce qui reste</h3><ul class="reste">
-      <li>${icone("horloge")}<div>Les cliniques de la démo sont simulées<span>Les mesures ci-dessus sont réelles.</span></div></li>
-      <li>${icone("horloge")}<div>Prévoir chat par chat ne marchait pas<span>Flair prévoit par clinique.</span></div></li>
-      <li>${icone("horloge")}<div>Le test à l'aveugle est petit<span>Deux cliniques, une année.</span></div></li></ul></div>
+      <li>${icone("horloge")}<div>Les cliniques de la démo sont simulées<span>Les trois chiffres ci-dessus, eux, sont réels.</span></div></li>
+      <li>${icone("horloge")}<div>Prévoir animal par animal ne marchait pas<span>Flair prévoit donc par clinique.</span></div></li>
+      <li>${icone("horloge")}<div>Le test reste petit<span>Deux cliniques, une année.</span></div></li></ul></div>
   </div>`;
 }
 

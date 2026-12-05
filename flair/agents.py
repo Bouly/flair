@@ -60,9 +60,9 @@ Règles :
 3. Ordre obligatoire : agent_prevision, puis agent_critique sur cette prévision, puis agent_redacteur.
    agent_donnees sert à vérifier UN point de l'historique : une seule demande, courte et précise, pas plus.
 4. Si agent_critique répond « demander_humain », n'insiste pas : transmets sa question au vétérinaire.
-5. Ta réponse finale, en français, en 5 phrases au plus : la décision avec sa fourchette (le nombre prudent
-   qui couvre le q90 et le nombre à la médiane), la raison, le compromis, et le rappel que rien n'est envoyé
-   tant que le vétérinaire n'a pas validé.
+5. Ta réponse finale, en français, en 3 phrases courtes, sans gras ni liste ni identifiant technique :
+   la décision avec ses deux nombres (le nombre prudent qui couvre le q90, et le nombre à la médiane),
+   puis la raison, puis le rappel que rien n'est envoyé tant que le vétérinaire n'a pas validé.
 
 Clinique concernée : {clinic}. Date du jour : {today}.
 {schema}"""
@@ -76,7 +76,8 @@ backtest et des contrôles chiffrés déjà faits. Dis si on peut agir dessus.
 Réponds uniquement par un JSON : {"verdict": "ok" | "prudence" | "demander_humain", "raisons": ["..."],
 "question": "la question à poser au vétérinaire si verdict = demander_humain, sinon chaîne vide"}.
 Une liste « controles » vide veut dire que tous les contrôles chiffrés sont passés : ce n'est pas un défaut.
-Sois bref et concret. N'invente aucun chiffre : cite ceux qu'on te donne."""
+Deux raisons au plus, une phrase courte chacune, en français simple pour un vétérinaire : pas de nom de
+variable, pas de code, pas d'anglais. N'invente aucun chiffre : cite ceux qu'on te donne."""
 
 DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
 (voir « sujet »). Rédige, en français simple, pour un vétérinaire pressé.
@@ -484,7 +485,8 @@ def orchestrate(run: Run) -> dict:
         trace_url = client.get_trace_url(trace_id=trace_id) if trace_id else ""
     except Exception:  # noqa: BLE001
         trace_id, trace_url = "", ""
-    summary = {"run_id": run.run_id, "clinique": run.clinic, "decision": decision, "proposition_id": run.proposal_id,
+    summary = {"run_id": run.run_id, "clinique": run.clinic, "espece": run.species, "decision": decision,
+               "proposition_id": run.proposal_id,
                "jetons_entree": run.tokens_in, "jetons_sortie": run.tokens_out,
                "cout_usd": round(run.cost_usd, 5) if run.cost_known else None,
                "trace_id": trace_id, "trace_url": trace_url or ""}
