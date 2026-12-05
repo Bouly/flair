@@ -65,7 +65,7 @@ def main() -> None:
                   f" · à rappeler : {numbers['recall_safe']} (sûr) à {numbers['recall_at_median']} (médiane)\n"
                   f"hypothèse : {content['hypothese']}")
         elif kind == "question":
-            _show(f"agent_redacteur · ARRÊT ({content['proposition_id']})", f"Question au vétérinaire : {content['question_au_veterinaire']}")
+            _show(f"{agent} · ARRÊT ({content['proposition_id']})", f"Question au vétérinaire : {content['question_au_veterinaire']}")
         elif kind == "bilan":
             trace_id = content.get("trace_id") or step["trace_id"]
             url = content.get("trace_url") or (get_client().get_trace_url(trace_id=trace_id) if trace_id else "")

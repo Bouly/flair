@@ -111,7 +111,12 @@ class MistralLLM:
         for call in message.tool_calls or []:
             arguments = call.function.arguments
             if isinstance(arguments, str):
-                arguments = json.loads(arguments or "{}")
+                try:
+                    arguments = json.loads(arguments or "{}")
+                except ValueError:
+                    arguments = {}
+            if not isinstance(arguments, dict):
+                arguments = {}
             calls.append(Call(call.id, call.function.name, arguments))
         usage = response.usage
         tokens_in = getattr(usage, "prompt_tokens", 0) or 0

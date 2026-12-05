@@ -32,7 +32,9 @@ def main() -> None:
         db.set_capacity(args.clinic, SERIES, normal[(args.clinic, SERIES)], "simulation")
     else:
         db.set_capacity(args.clinic, SERIES, args.slots, "incident")
-    print(f"clinique {args.clinic}, {SERIES} : {before:g} → {db.capacity(args.clinic, SERIES):g} créneaux par semaine")
+    after = db.capacity(args.clinic, SERIES)
+    fmt = lambda v: "inconnue" if v is None else f"{v:g}"
+    print(f"clinique {args.clinic}, {SERIES} : {fmt(before)} → {fmt(after)} créneaux par semaine")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ Les nombres viennent de Timestral et de plan.py. Le modèle de langage choisit, 
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -155,6 +156,10 @@ def _json(text: str) -> dict:
     return json.loads(cleaned[start:end + 1])
 
 
+def _has_number(text: str, value: int) -> bool:
+    return re.search(rf"(?<!\d){value}(?!\d)", text) is not None
+
+
 def _round(values) -> list[float]:
     return [round(float(value), 1) for value in values]
 
@@ -281,7 +286,8 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
         said, reasons, question = "prudence", ["réponse du critique illisible : prudence par défaut"], ""
     verdict = plan.worst(measured, said)          # le critique peut durcir les contrôles, jamais les adoucir
     if verdict == "demander_humain" and not question:
-        question = "La prévision n'est pas assez sûre pour agir : " + "; ".join(c["fait"] for c in checks if c["gravite"] == "demander_humain")
+        details = "; ".join(c["fait"] for c in checks if c["gravite"] == "demander_humain") or "; ".join(reasons)
+        question = "La prévision n'est pas assez sûre pour agir : " + (details or "vérification demandée par le critique")
     result = {"prevision_id": prevision_id, "serie": name, "verdict": verdict, "controles": checks,
               "raisons": reasons, "question": question if verdict == "demander_humain" else ""}
     run.critiques[prevision_id] = result
@@ -348,7 +354,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
         parsed = _json(reply.content)
         draft = parsed if isinstance(parsed, dict) else {}
         text = str(draft["recommandation"])
-        if str(numbers.recall_safe) not in text or str(numbers.recall_at_median) not in text:
+        if not _has_number(text, numbers.recall_safe) or not _has_number(text, numbers.recall_at_median):
             raise ValueError("les nombres du plan ne sont pas dans la recommandation")
     except (ValueError, KeyError, TypeError):
         draft = {**draft, "recommandation": _fallback_text(numbers)}     # les nombres priment sur la prose
@@ -410,7 +416,7 @@ def _checked_decision(run: Run, text: str) -> str:
                 + f" Question au vétérinaire : {run.stop['question']} Rien n'est envoyé.")
     if run.proposal_id is None:
         return "Exécution incomplète : aucun agent n'a produit de proposition, rien n'est à valider.\n\n" + text
-    if run.numbers is not None and (str(run.numbers.recall_safe) not in text or str(run.numbers.recall_at_median) not in text):
+    if run.numbers is not None and (not _has_number(text, run.numbers.recall_safe) or not _has_number(text, run.numbers.recall_at_median)):
         text += ("\n\nRappel chiffré du plan : " + _fallback_text(run.numbers)
                  + " Rien n'est envoyé tant que le vétérinaire n'a pas validé.")
     return text

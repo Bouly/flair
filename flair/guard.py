@@ -17,7 +17,7 @@ TABLE_FUNCTIONS = re.compile(
     r"mongodb|redis|jdbc|odbc|cluster|clusterallreplicas|merge|input|executable|dictionary)\s*\(",
     re.IGNORECASE,
 )
-TABLE_REFERENCE = re.compile(r"\b(?:from|join)\s+([A-Za-z_]\w*)\s*\.\s*[A-Za-z_]\w*", re.IGNORECASE)
+TABLE_REFERENCE = re.compile(r"""\b(?:from|join)\s+[`"]?([A-Za-z_]\w*)[`"]?\s*\.\s*[`"]?[A-Za-z_]\w*[`"]?""", re.IGNORECASE)
 MAX_ROWS = 200
 
 
@@ -38,5 +38,6 @@ def check_select(sql: str, database: str) -> str:
         if schema != database:
             raise ValueError(f"lecture hors de la base {database} : {schema}")
     if not re.search(r"(?i)\blimit\s+\d+", bare):
-        query += f" LIMIT {MAX_ROWS}"
+        sep = "\n" if "--" in bare else " "
+        query += f"{sep}LIMIT {MAX_ROWS}"
     return query

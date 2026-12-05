@@ -106,10 +106,13 @@ def test_sql_guard_lets_reads_through_and_blocks_everything_else():
     assert guard.check_select("select * from flair.cats_at_risk limit 5;", "flair") == "select * from flair.cats_at_risk limit 5"
     assert guard.check_select("SELECT 'drop table' AS texte FROM flair.clinic_weekly", "flair")
     for bad in ("DROP TABLE flair.clinic_weekly", "SELECT 1; SELECT 2", "SELECT * FROM system.users",
-                "SELECT * FROM autre.table", "SELECT * FROM url('http://exemple.test/x', CSV)",
+                "SELECT * FROM autre.table", "SELECT * FROM `autre`.`table`", 'SELECT * FROM "autre"."table"',
+                "SELECT * FROM url('http://exemple.test/x', CSV)",
                 "INSERT INTO flair.clinic_weekly VALUES (1)", "WITH x AS (SELECT 1) ALTER TABLE flair.t DELETE WHERE 1"):
         with pytest.raises(ValueError):
             guard.check_select(bad, "flair")
+    commented = guard.check_select("SELECT count() FROM flair.clinic_weekly -- filtre", "flair")
+    assert commented.endswith("\nLIMIT 200")
 
 
 def test_capacity_plan_puts_the_range_next_to_the_decision():
@@ -161,6 +164,12 @@ def test_critic_can_harden_the_checks_but_never_soften_them():
     assert critic_agent(fine, forecast_id)["verdict"] == "prudence"
 
 
+    hardened = make_run(replies=[reply(json.dumps({"verdict": "demander_humain", "raisons": ["pic inhabituel"], "question": ""}))])
+    forecast_id = forecast_agent(hardened, ["bilans_seniors_chat"], 8)["prevision_id"]
+    res = critic_agent(hardened, forecast_id)
+    assert res["verdict"] == "demander_humain" and "pic inhabituel" in res["question"]
+
+
 def test_drafter_needs_a_critique_and_stops_to_ask_when_the_critic_says_so():
     run = make_run(db=FakeDb(weekly=20.0, slots=15.0), replies=[reply(json.dumps({"verdict": "ok", "raisons": []}))])
     forecast_id = forecast_agent(run, ["bilans_seniors_chat"], 8)["prevision_id"]
@@ -182,6 +191,21 @@ def test_drafter_keeps_the_numbers_of_the_plan_when_the_model_gets_them_wrong():
     assert payload["texte_corrige_par_le_garde_fou"] is True
     assert "82" in result["recommandation"] and "100" in result["recommandation"] and "500" not in result["recommandation"]
     assert len(payload["chats_a_rappeler_d_abord"]) == 82
+
+
+def test_drafter_does_not_match_safe_count_as_substring_of_another_number():
+    # recall_safe=2, recall_at_median=20 : "2" ne doit pas matcher dans "20"
+    run = make_run(db=FakeDb(weekly=10.0, slots=11.0), replies=[
+        reply(json.dumps({"verdict": "ok", "raisons": []})),
+        reply(json.dumps({"recommandation": "Rappeler 20 propriétaires à la médiane.", "compromis": "x", "message_proprietaire": "y"})),
+    ])
+    forecast_id = forecast_agent(run, ["bilans_seniors_chat"], 8)["prevision_id"]
+    critic_agent(run, forecast_id)
+    result = drafter_agent(run, forecast_id)
+    payload = json.loads(run.db.log[0]["payload"])
+    assert payload["plan"]["recall_safe"] == 2 and payload["plan"]["recall_at_median"] == 20
+    assert payload["texte_corrige_par_le_garde_fou"] is True
+    assert "2 propriétaires" in result["recommandation"] and "20" in result["recommandation"]
 
 
 def full_run():
