@@ -8,6 +8,8 @@ Projet de la piste libre du hackathon « Ahead of Time » (Mistral × ClickHouse
 - Scénario de démo, tout dans le navigateur : [DEMO.md](DEMO.md)
 - Protocole du backtest, fixé avant de le lancer : [PREREG.md](PREREG.md)
 - Projet Langfuse : https://cloud.langfuse.com/project/cmxabkrbd002xad0gxemkmm1n
+- Vidéo 1 : https://youtu.be/2bZ8MfgBD34
+- Vidéo 2 : https://youtu.be/XT-ODxZE__0
 
 ## Le problème
 
