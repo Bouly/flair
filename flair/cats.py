@@ -6,7 +6,7 @@ synth.py. Chaque signal donne un fait lisible, comme dans le moteur de Treats.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -32,6 +32,8 @@ class AtRisk:
     last_weight_kg: float
     weight_change_pct: float
     future_case: bool          # vérité de la simulation ; n'est jamais montrée aux agents
+    weight_months_ago: list = field(default_factory=list)   # les pesées : il y a combien de mois…
+    weights_kg: list = field(default_factory=list)          # … et le poids ce jour-là
 
 
 def fr(value: float, digits: int = 1) -> str:
@@ -91,7 +93,8 @@ def at_risk(n_cases: int = 260, n_controls: int = 2600, seed: int = 20261205) ->
         score = sum(POINTS[s] for s in signals) + (min(-change, 30.0) / 10.0 if fired else 0.0)
         facts.insert(0, f"{fr(age, 0)} ans")
         out.append(AtRisk(clinic, cat.key, round(age, 1), round(score, 2), signals, facts,
-                          float(cat.weights[-1]), round(change, 1), sick))
+                          float(cat.weights[-1]), round(change, 1), sick,
+                          [int(TODAY - m) for m in cat.months], [round(float(w), 2) for w in cat.weights]))
     return sorted(out, key=lambda c: (c.clinic, -c.score))
 
 

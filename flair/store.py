@@ -35,7 +35,9 @@ TABLES = {
             last_weight_kg Float32,
             weight_change_pct Float32,
             source LowCardinality(String),
-            species LowCardinality(String) DEFAULT 'chat'
+            species LowCardinality(String) DEFAULT 'chat',
+            weight_months_ago Array(Int32),
+            weights_kg Array(Float32)
         ) ENGINE = ReplacingMergeTree ORDER BY (clinic, cat_key)""",
     "clinic_capacity": """
         CREATE TABLE IF NOT EXISTS {db}.clinic_capacity (
@@ -131,6 +133,9 @@ def create_schema(client) -> None:
         client.command(ddl.format(db=db))
     # La table existait avant qu'on y mette des chiens : la colonne s'ajoute sans rien réécrire.
     client.command(f"ALTER TABLE {db}.cats_at_risk ADD COLUMN IF NOT EXISTS species LowCardinality(String) DEFAULT 'chat'")
+    # Les pesées de chaque animal, pour tracer sa courbe de poids.
+    client.command(f"ALTER TABLE {db}.cats_at_risk ADD COLUMN IF NOT EXISTS weight_months_ago Array(Int32)")
+    client.command(f"ALTER TABLE {db}.cats_at_risk ADD COLUMN IF NOT EXISTS weights_kg Array(Float32)")
 
 
 def create_team_user(client, user: str = "flair_team") -> str:
@@ -166,7 +171,7 @@ WHERE clinic = %(clinic)s AND series = %(series)s
                      WHERE clinic = %(clinic)s AND series = %(series)s)"""
 
 TOP_CATS_SQL = """
-SELECT cat_key, age_years, score, signals, facts, last_weight_kg, weight_change_pct
+SELECT cat_key, age_years, score, signals, facts, last_weight_kg, weight_change_pct, weight_months_ago, weights_kg
 FROM {db}.cats_at_risk FINAL
 WHERE clinic = %(clinic)s AND species = %(species)s
 ORDER BY score DESC, cat_key

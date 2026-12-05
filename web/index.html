@@ -412,7 +412,16 @@ const ville = (c) => VILLES[c] || c || "?";
 const PRENOMS = ["Moka", "Luna", "Simba", "Nala", "Oscar", "Cookie", "Tigrou", "Plume", "Roxy", "Max", "Mimi", "Rocky", "Caramel", "Nougat", "Pixel", "Ulysse", "Praline", "Biscotte", "Filou", "Maya", "Gribouille", "Olaf", "Vanille", "Sushi"];
 const prenom = (cle) => { const n = parseInt(String(cle).replace(/\D/g, ""), 10) || 0; return PRENOMS[n % PRENOMS.length]; };
 const risque = (score) => (score >= 6 ? ["ko", "Très élevé"] : score >= 4 ? ["warn", "Élevé"] : ["", "À surveiller"]);
-const animaux = (liste) => `<table><thead><tr><th>À rappeler d'abord</th><th>Risque</th><th>Sur quoi ça se base</th></tr></thead><tbody>${liste.map((k) => { const [ton, lib] = risque(+k.score); return `<tr><td><b>${prenom(k.cle)}</b></td><td><span class="badge ${ton}">${lib}</span></td><td>${esc(net((k.faits || []).join(", ")))}</td></tr>`; }).join("")}</tbody></table>`;
+// La courbe de poids d'un animal sur trois ans : ses pesées, de la plus ancienne à aujourd'hui.
+function courbe(k) {
+  const pts = (k.poids_kg || []).map((p, i) => [-(k.pesees_il_y_a_mois || [])[i], +p]).filter(([m]) => m >= -36).sort((a, b) => a[0] - b[0]);
+  if (pts.length < 2) return "";
+  const W = 120, H = 34, g = 4, ys = pts.map((p) => p[1]), min = Math.min(...ys), max = Math.max(...ys), x0 = pts[0][0];
+  const x = (m) => g + (m - x0) * (W - 2 * g) / Math.max(1, -x0), y = (v) => H - g - (v - min) * (H - 2 * g) / Math.max(0.05, max - min);
+  const fin = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Poids sur trois ans"><polyline points="${pts.map(([m, v]) => x(m).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}" fill="none" stroke="var(--ko)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(fin[0]).toFixed(1)}" cy="${y(fin[1]).toFixed(1)}" r="2.4" fill="var(--ko)"/></svg><div class="petit">${fr(max, 1)} kg au plus haut, ${fr(fin[1], 1)} kg aujourd'hui</div>`;
+}
+const animaux = (liste) => { const poids = liste.some((k) => (k.poids_kg || []).length > 1); return `<table><thead><tr><th>À rappeler d'abord</th><th>Risque</th>${poids ? "<th>Poids, 3 ans</th>" : ""}<th>Sur quoi ça se base</th></tr></thead><tbody>${liste.map((k) => { const [ton, lib] = risque(+k.score); return `<tr><td><b>${prenom(k.cle)}</b></td><td><span class="badge ${ton}">${lib}</span></td>${poids ? `<td>${courbe(k)}</td>` : ""}<td>${esc(net((k.faits || []).join(", ")))}</td></tr>`; }).join("")}</tbody></table>`; };
 const net = (s) => String(s ?? "").replace(TIRETS, ", ").replace(/\bclinique ([A-H])\b/g, (m, c) => "clinique de " + VILLES[c]);
 const texte = (s) => esc(net(s)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
 const fr = (n, d = 0) => Number(n).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -669,7 +678,7 @@ function proposition(p) {
       <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p>
       <div class="ligne" style="margin-top:16px"><button type="button" class="btn noir" data-action="valider">Valider</button><button type="button" class="btn" data-action="ecarter">Écarter</button><a class="btn" href="#chat" data-run="${esc(p.run_id)}">Voir le travail des agents</a><span class="petit" id="retour"></span></div>
     </div>
-    <div class="ecran">${animaux(d.slice(0, 12).map((k) => ({cle: k.cat_key, score: k.score, faits: k.facts})))}</div>`;
+    <div class="ecran">${animaux(d.slice(0, 12).map((k) => ({cle: k.cat_key, score: k.score, faits: k.facts, pesees_il_y_a_mois: k.weight_months_ago, poids_kg: k.weights_kg})))}</div>`;
 }
 async function chargerAttente(garder) {
   const d = await api("/api/en-attente"); attente = d.propositions;

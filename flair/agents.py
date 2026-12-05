@@ -422,7 +422,9 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
               "recommandation": payload["recommandation"], "compromis": payload["compromis"],
               "hypothese": payload["hypothese"], "chats_signales_disponibles": len(cats),
               "trois_premiers_chats": [{"score": cat["score"], "faits": cat["facts"]} for cat in cats[:3]],
-              "animaux_a_rappeler_d_abord": [{"cle": cat["cat_key"], "score": cat["score"], "faits": cat["facts"]} for cat in cats[:5]],
+              "animaux_a_rappeler_d_abord": [{"cle": cat["cat_key"], "score": cat["score"], "faits": cat["facts"],
+                                             "pesees_il_y_a_mois": list(cat.get("weight_months_ago") or []),
+                                             "poids_kg": [round(float(w), 2) for w in cat.get("weights_kg") or []]} for cat in cats[:5]],
               "rappel": "Rien n'est envoyé : la proposition attend la validation du vétérinaire."}
     run.log("agent_redacteur", "proposition", result)
     return result
