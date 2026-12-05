@@ -1,5 +1,5 @@
 modèle    : mistralai/Timestral-28M (CPU)
-données   : simulation en mémoire — 192 séries, 12 origines, 18432 semaines notées
+données   : ClickHouse — 192 séries, 12 origines, 18432 semaines notées
 test      : du 2025-12-01 au 2026-11-23, horizon 8 semaines
 
 erreur relative face à « même semaine l'an dernier » : 0.758 (meilleur sur 100 % des séries)

@@ -1,8 +1,8 @@
 {
-  "backtest_id": "6c5ec12a08a4",
-  "fait_le": "2026-12-05T10:15:27+00:00",
+  "backtest_id": "a211564d608d",
+  "fait_le": "2026-12-05T10:32:24+00:00",
   "modele": "mistralai/Timestral-28M",
-  "donnees": "simulation en mémoire",
+  "donnees": "ClickHouse",
   "series": 192,
   "origines": 12,
   "semaines_notees": 18432,
