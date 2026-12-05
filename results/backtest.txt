@@ -1,0 +1,36 @@
+modèle    : mistralai/Timestral-28M (CPU)
+données   : simulation en mémoire — 192 séries, 12 origines, 18432 semaines notées
+test      : du 2025-12-01 au 2026-11-23, horizon 8 semaines
+
+erreur relative face à « même semaine l'an dernier » : 0.758 (meilleur sur 100 % des séries)
+erreur relative face à « moyenne des 8 dernières semaines » : 0.876 (meilleur sur 93 % des séries)
+MASE      : timestral 0.776  saisonniere 1.038  recente 0.928
+WQL       : 0.1514
+q10-q90   : contient 79.8 % des semaines (attendu 80 %)
+verdict   : Timestral meilleur
+
+famille                          moy./sem.  vs saison  vs récent  q10-q90
+analyses_sanguines                    52.0      0.791      0.949      81%
+bilans_seniors_chat                   11.4      0.782      0.936      80%
+bilans_seniors_chien                   7.8      0.750      0.958      79%
+chirurgies                            21.2      0.728      0.882      77%
+consultations_chat_adulte             57.3      0.803      0.931      78%
+consultations_chat_junior             26.7      0.767      0.794      81%
+consultations_chat_senior             41.4      0.785      0.945      80%
+consultations_chien_adulte            63.1      0.753      0.923      81%
+consultations_chien_junior            21.7      0.775      0.898      80%
+consultations_chien_senior            43.2      0.750      1.002      78%
+diagnostics_dermatologiques           14.4      0.666      0.739      81%
+diagnostics_digestifs                 17.8      0.745      0.916      78%
+diagnostics_endocriniens_chat          2.2      0.727      0.931      80%
+diagnostics_parasitaires               8.4      0.725      0.715      78%
+diagnostics_renaux_chat                3.4      0.753      0.969      79%
+diagnostics_renaux_chien               1.0      0.748      0.938      87%
+diagnostics_urinaires_chat             3.7      0.684      0.931      83%
+epillets_chien                         2.2      0.752      0.326      82%
+euthanasies                            3.5      0.777      0.944      77%
+hospitalisations                      11.0      0.790      0.958      76%
+traumatologie                          8.9      0.734      0.858      78%
+urgences                              17.0      0.734      0.914      81%
+vaccinations_chat                     30.6      0.720      0.757      81%
+vaccinations_chien                    32.7      0.771      0.768      79%

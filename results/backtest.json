@@ -1,0 +1,169 @@
+{
+  "backtest_id": "6c5ec12a08a4",
+  "fait_le": "2026-12-05T10:15:27+00:00",
+  "modele": "mistralai/Timestral-28M",
+  "donnees": "simulation en mémoire",
+  "series": 192,
+  "origines": 12,
+  "semaines_notees": 18432,
+  "premiere_semaine_test": "2025-12-01",
+  "derniere_semaine_test": "2026-11-23",
+  "erreur_relative_vs_saisonniere": 0.758,
+  "erreur_relative_vs_recente": 0.876,
+  "part_series_meilleures_vs_saisonniere": 0.995,
+  "part_series_meilleures_vs_recente": 0.927,
+  "mase": {
+    "timestral": 0.776,
+    "saisonniere": 1.038,
+    "recente": 0.928
+  },
+  "wql_timestral": 0.1514,
+  "couverture_q10_q90": 0.798,
+  "verdict": "Timestral meilleur",
+  "familles": {
+    "analyses_sanguines": {
+      "moyenne_par_semaine": 52.0,
+      "vs_saisonniere": 0.791,
+      "vs_recente": 0.949,
+      "couverture_q10_q90": 0.806
+    },
+    "bilans_seniors_chat": {
+      "moyenne_par_semaine": 11.4,
+      "vs_saisonniere": 0.782,
+      "vs_recente": 0.936,
+      "couverture_q10_q90": 0.805
+    },
+    "bilans_seniors_chien": {
+      "moyenne_par_semaine": 7.8,
+      "vs_saisonniere": 0.75,
+      "vs_recente": 0.958,
+      "couverture_q10_q90": 0.793
+    },
+    "chirurgies": {
+      "moyenne_par_semaine": 21.2,
+      "vs_saisonniere": 0.728,
+      "vs_recente": 0.882,
+      "couverture_q10_q90": 0.773
+    },
+    "consultations_chat_adulte": {
+      "moyenne_par_semaine": 57.3,
+      "vs_saisonniere": 0.803,
+      "vs_recente": 0.931,
+      "couverture_q10_q90": 0.781
+    },
+    "consultations_chat_junior": {
+      "moyenne_par_semaine": 26.7,
+      "vs_saisonniere": 0.767,
+      "vs_recente": 0.794,
+      "couverture_q10_q90": 0.807
+    },
+    "consultations_chat_senior": {
+      "moyenne_par_semaine": 41.4,
+      "vs_saisonniere": 0.785,
+      "vs_recente": 0.945,
+      "couverture_q10_q90": 0.796
+    },
+    "consultations_chien_adulte": {
+      "moyenne_par_semaine": 63.1,
+      "vs_saisonniere": 0.753,
+      "vs_recente": 0.923,
+      "couverture_q10_q90": 0.81
+    },
+    "consultations_chien_junior": {
+      "moyenne_par_semaine": 21.7,
+      "vs_saisonniere": 0.775,
+      "vs_recente": 0.898,
+      "couverture_q10_q90": 0.797
+    },
+    "consultations_chien_senior": {
+      "moyenne_par_semaine": 43.2,
+      "vs_saisonniere": 0.75,
+      "vs_recente": 1.002,
+      "couverture_q10_q90": 0.784
+    },
+    "diagnostics_dermatologiques": {
+      "moyenne_par_semaine": 14.4,
+      "vs_saisonniere": 0.666,
+      "vs_recente": 0.739,
+      "couverture_q10_q90": 0.811
+    },
+    "diagnostics_digestifs": {
+      "moyenne_par_semaine": 17.8,
+      "vs_saisonniere": 0.745,
+      "vs_recente": 0.916,
+      "couverture_q10_q90": 0.78
+    },
+    "diagnostics_endocriniens_chat": {
+      "moyenne_par_semaine": 2.2,
+      "vs_saisonniere": 0.727,
+      "vs_recente": 0.931,
+      "couverture_q10_q90": 0.799
+    },
+    "diagnostics_parasitaires": {
+      "moyenne_par_semaine": 8.4,
+      "vs_saisonniere": 0.725,
+      "vs_recente": 0.715,
+      "couverture_q10_q90": 0.776
+    },
+    "diagnostics_renaux_chat": {
+      "moyenne_par_semaine": 3.4,
+      "vs_saisonniere": 0.753,
+      "vs_recente": 0.969,
+      "couverture_q10_q90": 0.792
+    },
+    "diagnostics_renaux_chien": {
+      "moyenne_par_semaine": 1.0,
+      "vs_saisonniere": 0.748,
+      "vs_recente": 0.938,
+      "couverture_q10_q90": 0.871
+    },
+    "diagnostics_urinaires_chat": {
+      "moyenne_par_semaine": 3.7,
+      "vs_saisonniere": 0.684,
+      "vs_recente": 0.931,
+      "couverture_q10_q90": 0.826
+    },
+    "epillets_chien": {
+      "moyenne_par_semaine": 2.2,
+      "vs_saisonniere": 0.752,
+      "vs_recente": 0.326,
+      "couverture_q10_q90": 0.823
+    },
+    "euthanasies": {
+      "moyenne_par_semaine": 3.5,
+      "vs_saisonniere": 0.777,
+      "vs_recente": 0.944,
+      "couverture_q10_q90": 0.773
+    },
+    "hospitalisations": {
+      "moyenne_par_semaine": 11.0,
+      "vs_saisonniere": 0.79,
+      "vs_recente": 0.958,
+      "couverture_q10_q90": 0.758
+    },
+    "traumatologie": {
+      "moyenne_par_semaine": 8.9,
+      "vs_saisonniere": 0.734,
+      "vs_recente": 0.858,
+      "couverture_q10_q90": 0.785
+    },
+    "urgences": {
+      "moyenne_par_semaine": 17.0,
+      "vs_saisonniere": 0.734,
+      "vs_recente": 0.914,
+      "couverture_q10_q90": 0.807
+    },
+    "vaccinations_chat": {
+      "moyenne_par_semaine": 30.6,
+      "vs_saisonniere": 0.72,
+      "vs_recente": 0.757,
+      "couverture_q10_q90": 0.81
+    },
+    "vaccinations_chien": {
+      "moyenne_par_semaine": 32.7,
+      "vs_saisonniere": 0.771,
+      "vs_recente": 0.768,
+      "couverture_q10_q90": 0.794
+    }
+  }
+}
