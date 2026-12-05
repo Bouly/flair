@@ -1,0 +1,49 @@
+{
+  "backtest_id": "3ee306076115",
+  "fait_le": "2026-12-05T11:53:36+00:00",
+  "modele": "mistralai/Timestral-28M",
+  "donnees": "ClickHouse, séries RÉELLES (cliniques anonymes)",
+  "series": 8,
+  "origines": 12,
+  "semaines_notees": 768,
+  "premiere_semaine_test": "2025-09-22",
+  "derniere_semaine_test": "2026-09-14",
+  "erreur_relative_vs_saisonniere": 0.689,
+  "erreur_relative_vs_recente": 0.926,
+  "part_series_meilleures_vs_saisonniere": 1.0,
+  "part_series_meilleures_vs_recente": 0.75,
+  "mase": {
+    "timestral": 0.622,
+    "saisonniere": 0.885,
+    "recente": 0.658
+  },
+  "wql_timestral": 0.0842,
+  "couverture_q10_q90": 0.845,
+  "verdict": "Timestral meilleur",
+  "familles": {
+    "consultations_chat": {
+      "moyenne_par_semaine": 123.6,
+      "vs_saisonniere": 0.656,
+      "vs_recente": 0.945,
+      "couverture_q10_q90": 0.802
+    },
+    "consultations_chat_senior": {
+      "moyenne_par_semaine": 39.1,
+      "vs_saisonniere": 0.575,
+      "vs_recente": 1.025,
+      "couverture_q10_q90": 0.859
+    },
+    "consultations_chien": {
+      "moyenne_par_semaine": 101.6,
+      "vs_saisonniere": 0.773,
+      "vs_recente": 0.845,
+      "couverture_q10_q90": 0.854
+    },
+    "consultations_chien_senior": {
+      "moyenne_par_semaine": 37.8,
+      "vs_saisonniere": 0.796,
+      "vs_recente": 0.951,
+      "couverture_q10_q90": 0.865
+    }
+  }
+}

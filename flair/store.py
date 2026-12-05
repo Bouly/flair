@@ -159,7 +159,8 @@ SELECT
     any(model) AS modele
 FROM {db}.backtests
 WHERE clinic = %(clinic)s AND series = %(series)s
-  AND backtest_id = (SELECT argMax(backtest_id, made_at) FROM {db}.backtests)"""
+  AND backtest_id = (SELECT argMax(backtest_id, made_at) FROM {db}.backtests
+                     WHERE clinic = %(clinic)s AND series = %(series)s)"""
 
 TOP_CATS_SQL = """
 SELECT cat_key, age_years, score, signals, facts, last_weight_kg, weight_change_pct

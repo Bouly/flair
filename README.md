@@ -71,16 +71,24 @@ Timestral est appelé depuis Python, sur des séries lues en SQL dans ClickHouse
 
 ## Résultats
 
-**Backtest** — 192 séries hebdomadaires, 12 origines, 18 432 semaines notées, horizon 8 semaines,
-sur les 52 dernières semaines :
+**Backtest** — même protocole sur deux jeux de séries : 12 origines, horizon 8 semaines, sur les 52
+dernières semaines. Sous 1, Timestral fait moins d'erreur que la référence.
 
-| | Erreur relative | Séries où Timestral est meilleur |
+| | Séries simulées | Séries réelles |
 |---|---|---|
-| Face à « même semaine l'an dernier » | 0,758 | 100 % |
-| Face à « moyenne des 8 dernières semaines » | 0,876 | 93 % |
+| Séries, semaines notées | 192 séries, 18 432 semaines | 8 séries, 768 semaines |
+| Face à « même semaine l'an dernier » | 0,758 (meilleur sur 100 % des séries) | 0,689 (meilleur sur 100 %) |
+| Face à « moyenne des 8 dernières semaines » | 0,876 (meilleur sur 93 %) | 0,926 (meilleur sur 75 %) |
+| Fourchette q10-q90 (attendu : 80 %) | 79,8 % | 84,5 % |
 
-La fourchette q10-q90 contient 79,8 % des semaines (attendu : 80 %). Détail par famille de séries
-dans `results/backtest.txt`.
+Les séries réelles sont des nombres de consultations par semaine de deux cliniques Treats, notées
+R1 et R2, de 2019 à septembre 2026 : chats, chiens, chats de 10 ans et plus, chiens de 8 ans et plus.
+
+**Là où Timestral n'apporte rien** : sur les consultations de chats seniors, la série la plus proche
+du sujet de Flair, il fait un peu moins bien que la simple moyenne des 8 dernières semaines (1,01
+chez R1, 1,03 chez R2). Son gain vient des séries plus grosses et de la comparaison à l'an dernier.
+
+Détail dans `results/backtest.txt` et `results/backtest_reel.txt`.
 
 **Fourchette d'un total de 8 semaines** — additionner les q90 de chaque semaine donnait une
 fourchette trop large (99 % des totaux réels). Un paramètre réglé sur la première moitié du backtest
@@ -91,9 +99,14 @@ c'est écrit dans `PREREG.md`.
 
 ## Ce qui n'a pas marché, et les limites
 
-- **Toutes les données sont simulées** (`flair/clinics.py`, `flair/cats.py`). Le backtest prouve que
-  la chaîne mesure correctement, pas la justesse sur de vraies cliniques. Des séries simulées avec
-  une saison régulière sont plus faciles que la réalité.
+- **La démo tourne sur des données simulées** (`flair/clinics.py`, `flair/cats.py`) : les cliniques A
+  à H, leurs créneaux et leurs chats à risque. Seul le backtest a été rejoué sur du réel, et sur 8
+  séries seulement : c'est peu.
+- **Les séries réelles ne mesurent pas la bonne chose.** Ce sont des consultations, pas des bilans
+  seniors, et la capacité réelle des cliniques n'a pas été extraite. La décision « combien rappeler »
+  n'a donc été vérifiée sur aucune vraie clinique.
+- **Une coupure faite à la main** : les séries réelles s'arrêtent au 14/09/2026, avant un changement
+  de logiciel qui double le comptage de R1. Décidé en regardant les séries brutes, avant le backtest.
 - **La prévision chat par chat a été essayée en premier et abandonnée.** Sur des courbes de poids à
   trous (16 pesées en 6 ans), Timestral faisait 13,9 % d'erreur sur les chats malades contre 8,5 %
   pour une droite de tendance (`uv run python -m flair.smoke`). D'où le choix de prévoir par
@@ -119,6 +132,7 @@ Avec un fichier `.env` rempli (modèle : `.env.example`) :
 ```bash
 uv run python -m flair.load          # tables et données simulées dans ClickHouse
 uv run python -m flair.backtest      # backtest, écrit dans results/ et dans ClickHouse
+uv run python -m flair.backtest --source reel   # le même, sur les séries réelles
 uv run python -m flair.run --clinic B
 uv run python -m flair.replay        # relit la dernière exécution depuis ClickHouse
 uv run streamlit run app.py          # la page du vétérinaire
@@ -139,7 +153,7 @@ Le port est 443 : le wifi du hackathon bloque le port 8443 habituel de ClickHous
 
 | Table | Contenu |
 |---|---|
-| `flair.clinic_weekly` | 192 séries hebdomadaires (8 cliniques × 24 séries), de janvier 2021 à novembre 2026 |
+| `flair.clinic_weekly` | 192 séries simulées (cliniques A à H, `source = 'simulation'`) et 8 séries réelles (R1 et R2, `source = 'reel'`) |
 | `flair.clinic_capacity` | créneaux de bilan senior par semaine et par clinique |
 | `flair.cats_at_risk` | 381 chats signalés, classés par score, avec leurs faits |
 | `flair.backtests` | chaque semaine notée du backtest : valeur réelle, q10, médiane, q90, références |
@@ -153,5 +167,7 @@ Le compte `flair_team` lit et écrit dans la base `flair`, et rien d'autre. Ajou
 ## Ce qui a été écrit pendant le hackathon
 
 Tout le code de ce dépôt. Les chiffres sur l'insuffisance rénale et les signaux de risque viennent
-d'études faites par Treats avant l'événement, sur ses propres données ; aucune de ces données n'est
-dans ce dépôt ni dans ClickHouse.
+d'études faites par Treats avant l'événement, sur ses propres données. Aucun dossier d'animal ou de
+client n'est dans ce dépôt ni dans ClickHouse. Seuls des nombres de consultations par semaine de
+deux cliniques, sous des noms anonymes, sont dans ClickHouse, avec l'accord de Treats ; ils ne sont
+pas dans le dépôt.

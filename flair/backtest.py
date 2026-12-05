@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -42,8 +43,8 @@ def verdict(vs_seasonal: float, vs_recent: float) -> str:
     return "Pas de différence"
 
 
-def run(forecaster: Forecaster | None = None) -> dict:
-    weeks, series, source = load_series()
+def run(forecaster: Forecaster | None = None, source: str = "simulation") -> dict:
+    weeks, series, source = load_series(source=source)
     keys = sorted(series)
     values = np.stack([series[key] for key in keys])                 # (séries, semaines)
     n = values.shape[1]
@@ -142,11 +143,13 @@ def report(result: dict) -> str:
 
 
 def main() -> None:
-    out = run()
+    source = "reel" if "--source" in sys.argv and sys.argv[sys.argv.index("--source") + 1] == "reel" else "simulation"
+    out = run(source=source)
     print(report(out["result"]))
     Path("results").mkdir(exist_ok=True)
-    Path("results/backtest.json").write_text(json.dumps(out["result"], ensure_ascii=False, indent=2) + "\n")
-    Path("results/backtest.txt").write_text(report(out["result"]) + "\n")
+    stem = "results/backtest" if source == "simulation" else "results/backtest_reel"
+    Path(f"{stem}.json").write_text(json.dumps(out["result"], ensure_ascii=False, indent=2) + "\n")
+    Path(f"{stem}.txt").write_text(report(out["result"]) + "\n")
     if has_clickhouse():
         client = store.connect()
         store.create_schema(client)

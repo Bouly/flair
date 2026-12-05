@@ -26,7 +26,7 @@ SELECT
     sum(pow((q90 - q10) / (2 * {z}), 2)) AS somme_des_variances,
     sum((q90 - q10) / (2 * {z})) AS somme_des_ecarts
 FROM {db}.backtests
-WHERE backtest_id = (SELECT argMax(backtest_id, made_at) FROM {db}.backtests)
+WHERE backtest_id = (SELECT argMax(backtest_id, made_at) FROM {db}.backtests WHERE clinic NOT IN ('R1', 'R2'))
 GROUP BY clinic, series, origin
 ORDER BY origin"""
 

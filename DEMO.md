@@ -100,16 +100,20 @@ uv run python -m flair.incident --clinic B --reset
 ## 4:15 — Le backtest et ce qui a raté (terminal A)
 
 ```bash
-cat results/backtest.txt
+cat results/backtest_reel.txt
 ```
 
-- 192 séries, 18 432 semaines notées, sur une année que le modèle n'a pas vue.
-- Timestral fait 24 % d'erreur en moins que « même semaine l'an dernier », 12 % de moins que
-  « moyenne des 8 dernières semaines ». Fourchette : 79,8 % pour 80 % attendus.
+- **Sur des séries réelles** de deux cliniques (8 séries, 768 semaines notées) : Timestral fait 31 %
+  d'erreur en moins que « même semaine l'an dernier » et 7 % de moins que « moyenne des 8 dernières
+  semaines ». Fourchette : 84,5 % pour 80 % attendus.
+- Sur les 192 séries simulées de la démo : 24 % et 12 %, fourchette 79,8 % (`results/backtest.txt`).
+- Protocole écrit et commité avant chaque exécution (`PREREG.md`).
 
 À dire sans détour :
 
-- **Les données sont simulées.** Le protocole est prêt à être rejoué sur des agrégats réels.
+- **La démo tourne sur des données simulées** ; seul le backtest a été rejoué sur du réel.
+- **Sur les chats seniors, Timestral ne bat pas la moyenne des 8 dernières semaines** (1,01 et 1,03).
+  Son gain vient des séries plus grosses.
 - **La prévision chat par chat ne marchait pas** : sur des courbes de poids à trous, Timestral ne
   battait pas une simple droite. C'est pour ça que Flair prévoit par clinique et cible par animal.
 - **Trois défauts trouvés en rejouant l'incident**, tous corrigés et testés : une réponse finale
