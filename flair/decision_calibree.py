@@ -36,7 +36,7 @@ def run(source: str) -> dict:
 
     rows = []
     for origin in backtest.origins(n):
-        found = calibrated.totals(forecaster, matrix, origin, backtest.HORIZON)
+        found = calibrated.totals(forecaster, matrix, origin, backtest.HORIZON, raw_rho=0.1)
         actual = matrix[:, origin:origin + backtest.HORIZON].sum(axis=1)
         for i, (clinic, name) in enumerate(keys):
             rows.append({

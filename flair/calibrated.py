@@ -49,12 +49,13 @@ def correction(ratios_recent_first: np.ndarray) -> tuple[float, float, float] | 
     return bias, float(low), float(high)
 
 
-def totals(forecaster, matrix: np.ndarray, origin: int, horizon: int = 8) -> Totals:
+def totals(forecaster, matrix: np.ndarray, origin: int, horizon: int = 8, raw_rho: float | None = None) -> Totals:
     """Totaux bruts et recalés pour toutes les séries de `matrix` (séries, semaines), vus à `origin`."""
     series = matrix.shape[0]
     forecast = forecaster.forecast([row[:origin] for row in matrix], horizon)
     q10w, q50w, q90w = forecast.q(0.1), forecast.q(0.5), forecast.q(0.9)
-    raw = np.array([plan.total_interval(q10w[i], q50w[i], q90w[i], rho=0.1) for i in range(series)])
+    rho = plan.TOTAL_RHO if raw_rho is None else raw_rho
+    raw = np.array([plan.total_interval(q10w[i], q50w[i], q90w[i], rho=rho) for i in range(series)])
     raw_q10, raw_median, raw_q90 = raw[:, 0], raw[:, 1], raw[:, 2]
 
     ratios = np.full((series, WINDOWS), np.nan)

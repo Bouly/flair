@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from langfuse import get_client, observe
 
-from flair import guard, plan
+from flair import calibrated, guard, plan
 from flair.llm import Reply, span, trace_safely
 
 MAX_TURNS = 10
@@ -195,6 +195,9 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
             traced.update(modele=forecast.model, faite_le=forecast.made_at.isoformat(timespec="seconds"),
                           mediane_totale=round(float(forecast.q(0.5)[0].sum()), 1))
         made_at, model = forecast.made_at, forecast.model
+        with span("timestral.recalage", clinic=run.clinic, series=name, fenetres_passees=calibrated.WINDOWS) as traced:
+            fitted = calibrated.total(run.forecaster, values, horizon)      # Timestral rejoué sur ses fenêtres passées
+            traced.update(biais=round(fitted["biais"], 3), recale=fitted["recale"])
         last_week = date.fromisoformat(str(weeks[-1])[:10])
         future = [last_week + timedelta(days=7 * (step + 1)) for step in range(horizon)]
         q10, q50, q90 = forecast.q(0.1)[0], forecast.q(0.5)[0], forecast.q(0.9)[0]
@@ -207,11 +210,15 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
         last_year = values[-52:-52 + horizon] if len(values) >= 52 + horizon else []
         raw[name] = {"q10": [float(v) for v in q10], "q50": [float(v) for v in q50], "q90": [float(v) for v in q90],
                      "recent_mean": sum(recent) / len(recent), "last_week": last_week,
+                     "total": (fitted["q10"], fitted["q50"], fitted["q90"]),
                      "backtest": run.db.backtest_error(run.clinic, name)}
         out[name] = {
             "semaines": [{"semaine": str(week), "q10": round(float(a), 1), "q50": round(float(b), 1),
                           "q90": round(float(c), 1)} for week, a, b, c in zip(future, q10, q50, q90)],
-            "total": dict(zip(("q10", "q50", "q90"), (round(value, 1) for value in plan.total_interval(q10, q50, q90)))),
+            "total": {"q10": round(fitted["q10"], 1), "q50": round(fitted["q50"], 1), "q90": round(fitted["q90"], 1)},
+            "total_brut_de_timestral": {key: round(value, 1) for key, value in fitted["brut"].items()},
+            "recalage": {"fait": fitted["recale"], "biais": round(fitted["biais"], 3),
+                         "methode": "Timestral rejoué sur ses 19 fenêtres passées ; biais et fourchette tirés de ses propres erreurs"},
             "moyenne_8_dernieres_semaines": round(raw[name]["recent_mean"], 1),
             "meme_periode_an_dernier": round(float(sum(last_year)), 1) if len(last_year) else None,
             "derniere_semaine_connue": str(last_week),
@@ -224,7 +231,7 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
         return result
     result = {"prevision_id": forecast_id, "clinique": run.clinic, "modele": model,
               "faite_le": made_at.isoformat(timespec="seconds"), "horizon_semaines": horizon, "series": out,
-              "note": "fourchette du total : variances des semaines additionnées, dépendance réglée sur le backtest"}
+              "note": "le total est recalé sur les erreurs passées de Timestral pour cette série, quand l'historique suffit"}
     if errors:
         result["series_refusees"] = errors
     run.forecasts[forecast_id] = {"horizon": horizon, "raw": raw, "public": result}
@@ -251,7 +258,7 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
     slots = run.db.capacity(run.clinic, name)
     checks = plan.flags(q10=raw["q10"], q50=raw["q50"], q90=raw["q90"], recent_mean=raw["recent_mean"],
                         days_since_last_week=(run.today - raw["last_week"]).days, backtest=raw["backtest"],
-                        slots_per_week=slots)
+                        slots_per_week=slots, total=raw["total"])
     measured = plan.worst("ok", *[check["gravite"] for check in checks])
     facts = {"serie": name, "total": run.forecasts[prevision_id]["public"]["series"][name]["total"],
              "moyenne_8_dernieres_semaines": round(raw["recent_mean"], 1), "creneaux_par_semaine": slots,
@@ -293,7 +300,7 @@ def _record_stop(run: Run, name: str, raw: dict, critique: dict) -> None:
     run.db.add_event(proposal_id, run.run_id, datetime.now(timezone.utc), "question", "agent_critique",
                      json.dumps(payload, ensure_ascii=False, default=str))
     run.proposal_id = proposal_id
-    low, median, high = plan.total_interval(raw["q10"], raw["q50"], raw["q90"])
+    low, median, high = raw["total"]
     slots = run.db.capacity(run.clinic, name)
     run.stop = {"question": critique["question"], "serie": name, "demande": (round(low), round(median), round(high)),
                 "creneaux": None if slots is None else int(round(slots * len(raw["q50"]))),
@@ -322,7 +329,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
     slots = run.db.capacity(run.clinic, name)
     if slots is None:
         return {"erreur": f"aucune capacité connue pour {name} à la clinique {run.clinic}"}
-    numbers = plan.capacity_plan(raw["q10"], raw["q50"], raw["q90"], slots)
+    numbers = plan.capacity_plan(raw["q10"], raw["q50"], raw["q90"], slots, total=raw["total"])
     cats = run.db.top_cats(run.clinic, max(numbers.recall_at_median, 1))
     brief = {"clinique": run.clinic, "serie": name, "plan": numbers.as_dict(), "verdict_du_critique": critique["verdict"],
              "raisons_du_critique": critique["raisons"], "chats_signales_disponibles": len(cats),

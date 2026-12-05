@@ -27,11 +27,11 @@ Pour une clinique et les 8 semaines à venir :
    celui qui reste sûr si la demande atteint le q90, et celui qui parie sur la médiane.
 4. **Attendre** le vétérinaire. Rien n'est envoyé ; une proposition validée va au bac à sable.
 
-Exemple réel (clinique B) : Timestral prévoit 114 bilans seniors chat (entre 91 et 136) pour 144
-créneaux. Proposition : **rappeler 17 propriétaires sans risque de saturer, jusqu'à 75 si la demande
-suit la médiane**.
+Exemple (clinique E, simulée) : Timestral, recalé sur ses erreurs passées, prévoit 84 bilans seniors
+chat (entre 60 et 97) pour 112 créneaux. Proposition : **rappeler 37 propriétaires sans risque de
+saturer, jusqu'à 67 si la demande suit la médiane**.
 
-Avec un vétérinaire absent (96 créneaux), la demande médiane dépasse la capacité : **les agents
+Avec un vétérinaire absent (72 créneaux), la demande médiane dépasse la capacité : **les agents
 s'arrêtent, ne proposent aucune campagne et posent la question au vétérinaire**.
 
 ## Les agents
@@ -107,6 +107,22 @@ hypothèse (90e centile des 52 semaines précédentes), Treats n'enregistrant pa
 Détail dans `results/decision_reelle_premier_essai.txt`, `results/decision_reelle.txt` et
 `results/backtest_reel_bilans.txt`. Les deux essais et leur ordre sont décrits dans `PREREG.md`.
 
+**La correction : recaler Timestral sur ses propres erreurs passées** (`flair/calibrated.py`). Au
+moment de décider, Timestral est rejoué sur les 19 fenêtres de 8 semaines déjà écoulées de la série ;
+le biais et la fourchette du total sont tirés de ce qu'il a lui-même raté. Tous les nombres restent
+ceux de Timestral. Méthode, constantes et règle d'adoption écrites avant de coder.
+
+| | Timestral brut | Recalé | Attendu |
+|---|---|---|---|
+| **Test à l'aveugle**, 84 décisions sur 7 séries réelles jamais regardées : sous le q90 | 89 % | **94 %** | 90 % |
+| Test à l'aveugle : sous la médiane | 50 % | **50 %** | 50 % |
+| Les 36 décisions de bilans seniors qui avaient raté : sous le q90 | 83 % | 94 % | 90 % |
+| Les mêmes : sous la médiane | 39 % | 67 % | 50 % |
+
+La règle d'adoption est remplie : le recalage est branché dans les agents. Il a un prix : la
+fourchette s'élargit, donc le nombre « sûr » baisse (zéro pour la clinique B simulée). Détail dans
+`results/decision_calibree_*.txt`.
+
 **Un plus grand modèle ne change rien.** Timestral-209M, testé sur les mêmes séries réelles avec la
 règle d'adoption fixée avant, donne les mêmes résultats que le 28M à la troisième décimale près
 (0,689 et 0,926 sur les consultations ; 83 % sur les décisions). Flair garde le 28M, sept fois plus
@@ -117,17 +133,19 @@ fourchette trop large (99 % des totaux réels). Un paramètre réglé sur la pre
 donne 78,7 % sur la seconde (`results/calibration.json`). Réglage fait après avoir vu le backtest ;
 c'est écrit dans `PREREG.md`.
 
-**Coût et durée** — environ 0,02 $ et une minute par exécution.
+**Coût et durée** — environ 0,03 $ et une minute par exécution.
 
 ## Ce qui n'a pas marché, et les limites
 
 - **La démo tourne sur des données simulées** (`flair/clinics.py`, `flair/cats.py`) : les cliniques A
   à H, leurs créneaux et leurs chats à risque. Seul le backtest a été rejoué sur du réel, et sur 8
   séries seulement : c'est peu.
-- **Sur de vrais bilans, le nombre « sûr » ne l'est pas assez** : il tient dans 78 à 83 % des cas au
-  lieu de 90 %. Avant un usage réel, la fourchette doit être réglée sur l'historique de chaque
-  clinique, et le biais de la médiane corrigé. Le « 17 sans risque » de la démo vaut pour la
-  clinique simulée, pas pour une vraie.
+- **Sans recalage, le nombre « sûr » ne l'était pas assez sur de vrais bilans** (78 à 83 % au lieu
+  de 90 %). Avec le recalage il tient à 94 %, mais le test à l'aveugle porte sur 84 décisions de deux
+  cliniques et d'une seule année : c'est encore peu. Sur les bilans seniors, le recalage sur-corrige
+  un peu la médiane (67 % au lieu de 50 %).
+- **Le recalage ne rend pas la prévision centrale plus précise** : l'erreur de la médiane augmente
+  légèrement (13,2 % à 14,0 %). Il rend la fourchette juste.
 - **La capacité réelle n'existe pas dans les données** : celle de la vérification est une hypothèse.
 - **Une coupure faite à la main** : les séries réelles s'arrêtent au 14/09/2026, avant un changement
   de logiciel qui double le comptage de R1. Décidé en regardant les séries brutes, avant le backtest.
@@ -160,6 +178,8 @@ uv run python -m flair.load          # tables et données simulées dans ClickHo
 uv run python -m flair.backtest      # backtest, écrit dans results/ et dans ClickHouse
 uv run python -m flair.backtest --source reel   # le même, sur les séries réelles
 uv run python -m flair.decision_check           # la décision vérifiée sur de vrais bilans
+uv run python -m flair.decision_calibree reel_aveugle   # la même, avec le recalage, à l'aveugle
+uv run python -m flair.run --clinic E
 uv run python -m flair.run --clinic B
 uv run python -m flair.replay        # relit la dernière exécution depuis ClickHouse
 uv run streamlit run app.py          # la page du vétérinaire
@@ -180,7 +200,7 @@ Le port est 443 : le wifi du hackathon bloque le port 8443 habituel de ClickHous
 
 | Table | Contenu |
 |---|---|
-| `flair.clinic_weekly` | 192 séries simulées (cliniques A à H, `source = 'simulation'`) et 11 séries réelles (R1 et R2, `source = 'reel'` et `'reel_bilans'`) |
+| `flair.clinic_weekly` | 192 séries simulées (cliniques A à H, `source = 'simulation'`) et 19 séries réelles (R1 et R2, `source = 'reel'`, `'reel_bilans'` et `'reel_aveugle'`) |
 | `flair.clinic_capacity` | créneaux de bilan senior par semaine et par clinique |
 | `flair.cats_at_risk` | 381 chats signalés, classés par score, avec leurs faits |
 | `flair.backtests` | chaque semaine notée du backtest : valeur réelle, q10, médiane, q90, références |

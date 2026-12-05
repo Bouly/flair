@@ -215,3 +215,26 @@ On branche la correction dans Flair si, sur les décisions à l'aveugle :
 - et si, sur les séries simulées, la fourchette corrigée contient au moins 75 % des totaux.
 
 Sinon on ne la branche pas, et on publie quand même les trois résultats.
+
+### Résultat de la correction
+
+| | Timestral brut | Recalé | Attendu |
+|---|---|---|---|
+| **Test à l'aveugle** (7 séries réelles, 84 décisions) : total réel sous le q90 | 89 % | **94 %** | 90 % |
+| Test à l'aveugle : total réel sous la médiane | 50 % | **50 %** | 50 % |
+| Jeu de mise au point (36 décisions de bilans seniors) : sous le q90 | 83 % | 94 % | 90 % |
+| Jeu de mise au point : sous la médiane | 39 % | 67 % | 50 % |
+| Contrôle simulé (174 séries, 2 088 décisions) : dans la fourchette q10-q90 | 83 % | 84 % | 80 % |
+
+Les trois conditions de la règle d'adoption sont remplies : **la correction est branchée dans Flair**.
+
+Ce que ce résultat ne dit pas :
+
+- Sur les séries du test à l'aveugle, Timestral brut était déjà presque juste (89 % et 50 %) et le
+  biais mesuré y est proche de 1. Le test montre que le recalage ne dégrade rien et resserre la borne
+  « sûre » vers le haut ; il ne redémontre pas à lui seul la correction de la médiane, visible
+  seulement sur le jeu de mise au point.
+- Sur le jeu de mise au point, le recalage sur-corrige un peu la médiane (67 % au lieu de 50 %).
+- L'erreur de la médiane augmente légèrement (13,2 % → 14,0 % à l'aveugle) : le recalage rend la
+  fourchette plus juste, pas la prévision centrale plus précise.
+- Une série a été écartée par la règle des 2 par semaine : les bilans de chiens adultes de R2 (1,5).

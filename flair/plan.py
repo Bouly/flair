@@ -43,11 +43,16 @@ class CapacityPlan:
         return asdict(self)
 
 
-def capacity_plan(q10, q50, q90, slots_per_week: float, response_rate: float = 0.4) -> CapacityPlan:
-    """Le plan « sûr » garde les créneaux libres même si la demande totale atteint son q90."""
+def capacity_plan(q10, q50, q90, slots_per_week: float, response_rate: float = 0.4,
+                  total: tuple[float, float, float] | None = None) -> CapacityPlan:
+    """Le plan « sûr » garde les créneaux libres même si la demande totale atteint son q90.
+
+    `total` = (q10, médiane, q90) du total déjà recalé sur les erreurs passées ; sinon la fourchette
+    est reconstruite à partir des semaines.
+    """
     horizon = len(q50)
     slots = int(round(slots_per_week * horizon))
-    d10, d50, d90 = total_interval(q10, q50, q90)
+    d10, d50, d90 = total if total is not None else total_interval(q10, q50, q90)
     free_median = max(0, math.floor(slots - d50))
     free_q90 = max(0, math.floor(slots - d90))
     return CapacityPlan(horizon, slots, round(d10, 1), round(d50, 1), round(d90, 1), free_median, free_q90,
@@ -59,10 +64,10 @@ def worst(*verdicts: str) -> str:
 
 
 def flags(*, q10, q50, q90, recent_mean: float, days_since_last_week: int, backtest: dict | None,
-          slots_per_week: float | None) -> list[dict]:
+          slots_per_week: float | None, total: tuple[float, float, float] | None = None) -> list[dict]:
     """Contrôles chiffrés de la prévision, avant que quiconque agisse. Chaque drapeau porte sa gravité."""
     out = []
-    low, total, high = total_interval(q10, q50, q90)
+    low, total, high = total if total is not None else total_interval(q10, q50, q90)
     if days_since_last_week > 21:
         out.append({"code": "donnees_perimees", "gravite": "demander_humain",
                     "fait": f"dernière semaine connue il y a {days_since_last_week} jours"})
