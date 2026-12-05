@@ -115,6 +115,7 @@ class Run:
     steps: list = field(default_factory=list)
     stop: dict | None = None            # rempli quand les agents s'arrêtent pour poser une question
     numbers: object | None = None       # le plan chiffré de la proposition, quand il y en a une
+    on_step: object | None = None       # appelé à chaque sortie d'agent : sert au front pour afficher en direct
 
     def chat(self, messages, **kwargs) -> Reply:
         reply = self.llm.chat(messages, **kwargs)
@@ -134,6 +135,11 @@ class Run:
         except Exception:  # noqa: BLE001
             trace_id = ""
         self.steps.append({"agent": agent, "kind": kind, "content": content})
+        if self.on_step is not None:
+            try:
+                self.on_step(agent, kind, content)
+            except Exception:  # noqa: BLE001 — l'affichage ne doit jamais faire tomber une exécution
+                pass
         self.db.save_output(self.run_id, datetime.now(timezone.utc), agent, kind, text, trace_id)
 
 

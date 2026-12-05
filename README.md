@@ -5,7 +5,7 @@ Voir venir l'insuffisance rénale du chat : **Timestral prévoit** l'activité d
 
 Projet de la piste libre du hackathon « Ahead of Time » (Mistral × ClickHouse, Paris, 5 décembre 2026).
 
-- Scénario de démo : [DEMO.md](DEMO.md)
+- Scénario de démo, tout dans le navigateur : [DEMO.md](DEMO.md)
 - Protocole du backtest, fixé avant de le lancer : [PREREG.md](PREREG.md)
 - Projet Langfuse : https://cloud.langfuse.com/project/cmxabkrbd002xad0gxemkmm1n
 
@@ -182,8 +182,12 @@ uv run python -m flair.decision_calibree reel_aveugle   # la même, avec le reca
 uv run python -m flair.run --clinic E
 uv run python -m flair.run --clinic B
 uv run python -m flair.replay        # relit la dernière exécution depuis ClickHouse
-uv run streamlit run app.py          # la page du vétérinaire
+uv run streamlit run app.py          # le front : toute la démo, sans autre commande
 ```
+
+Le front (`app.py`) a quatre onglets : demander (lancer les agents, injecter l'absence d'un
+vétérinaire), ce que les agents ont fait (relu dans ClickHouse), décider (valider ou écarter), et
+les preuves (backtests et vérifications).
 
 Aucune donnée ni aucune clé n'est commitée.
 
