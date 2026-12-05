@@ -1,6 +1,6 @@
 {
-  "backtest_id": "30f032d18a5d",
-  "fait_le": "2026-12-05T11:58:12+00:00",
+  "backtest_id": "b1f6e264ef8f",
+  "fait_le": "2026-12-05T12:09:09+00:00",
   "modele": "mistralai/Timestral-28M",
   "donnees": "ClickHouse, séries RÉELLES (cliniques anonymes, source reel_bilans)",
   "series": 3,

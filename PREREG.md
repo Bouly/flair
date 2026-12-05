@@ -156,3 +156,19 @@ basse et une borne « sûre » trop optimiste ?
   celle du 28M. Sinon on garde le 28M, plus léger.
 - Les résultats du 209M vont dans des fichiers à part (`results/*_209M.*`) ; ceux du 28M ne sont
   pas écrasés.
+
+### Résultat de la comparaison 28M / 209M
+
+| | Timestral-28M | Timestral-209M |
+|---|---|---|
+| Consultations réelles, face à « l'an dernier » | 0,689 | 0,689 |
+| Consultations réelles, face à « moyenne des 8 dernières semaines » | 0,926 | 0,926 |
+| Bilans réels, face à « l'an dernier » | 0,721 | 0,723 |
+| Bilans réels, face à « moyenne des 8 dernières semaines » | 0,950 | 0,953 |
+| Erreur absolue totale sur les bilans | 843,7 | 846,2 |
+| Décisions où le total réel reste sous le q90 (attendu 90 %) | 83 % | 83 % |
+| Décisions où le total réel reste sous la médiane (attendu 50 %) | 39 % | 39 % |
+
+Selon la règle fixée avant : **on garde le 28M**. Le 209M n'atteint pas 85 % et son erreur n'est pas
+plus faible. Il ne corrige ni la médiane trop basse ni la borne « sûre » trop optimiste : le défaut
+ne vient pas de la taille du modèle.

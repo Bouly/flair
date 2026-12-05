@@ -1,0 +1,37 @@
+{
+  "backtest_id": "1f0b5dadff70",
+  "fait_le": "2026-12-05T12:08:41+00:00",
+  "modele": "mistralai/Timestral-209M",
+  "donnees": "ClickHouse, séries RÉELLES (cliniques anonymes, source reel_bilans)",
+  "series": 3,
+  "origines": 12,
+  "semaines_notees": 288,
+  "premiere_semaine_test": "2025-09-22",
+  "derniere_semaine_test": "2026-09-14",
+  "erreur_relative_vs_saisonniere": 0.723,
+  "erreur_relative_vs_recente": 0.953,
+  "part_series_meilleures_vs_saisonniere": 1.0,
+  "part_series_meilleures_vs_recente": 0.667,
+  "mase": {
+    "timestral": 0.941,
+    "saisonniere": 1.302,
+    "recente": 0.981
+  },
+  "wql_timestral": 0.1922,
+  "couverture_q10_q90": 0.747,
+  "verdict": "Pas de différence",
+  "familles": {
+    "bilans_seniors_chat": {
+      "moyenne_par_semaine": 8.7,
+      "vs_saisonniere": 0.71,
+      "vs_recente": 0.985,
+      "couverture_q10_q90": 0.766
+    },
+    "bilans_seniors_chien": {
+      "moyenne_par_semaine": 13.8,
+      "vs_saisonniere": 0.749,
+      "vs_recente": 0.899,
+      "couverture_q10_q90": 0.708
+    }
+  }
+}

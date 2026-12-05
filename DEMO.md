@@ -118,6 +118,7 @@ cat results/backtest_reel.txt
   seniors : le total réel reste sous le q90 prévu dans 78 % des cas, 83 % après correction, au lieu
   de 90 % (`cat results/decision_reelle.txt`). On l'a mesuré, on ne l'a pas caché : avant un usage
   réel, la fourchette se règle sur l'historique de chaque clinique.
+- **Le plus grand modèle n'y change rien** : Timestral-209M donne les mêmes chiffres que le 28M.
 - **La prévision chat par chat ne marchait pas** : sur des courbes de poids à trous, Timestral ne
   battait pas une simple droite. C'est pour ça que Flair prévoit par clinique et cible par animal.
 - **Trois défauts trouvés en rejouant l'incident**, tous corrigés et testés : une réponse finale

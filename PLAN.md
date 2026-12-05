@@ -38,11 +38,10 @@ git, et aucune donnée de clinique n'y figure.
 
 1. **Corriger la fourchette sur le réel** : la vérification sur de vrais bilans donne 78 à 83 % au
    lieu de 90 %, et une médiane trop basse. Pistes : régler la dépendance par clinique, corriger le
-   biais de la médiane, essayer Timestral-209M.
+   biais de la médiane. Timestral-209M a été essayé : mêmes résultats que le 28M.
 2. **Appeler Timestral depuis le SQL** de ClickHouse, comme le prévoit le kit des organisateurs.
    À demander à un mentor ClickHouse : aujourd'hui Timestral tourne en Python sur des séries lues en SQL.
-3. **Timestral-209M** au lieu de 28M : le backtest dira si ça change quelque chose (837 Mo à télécharger).
-4. **Un modèle plus petit pour les agents** (les organisateurs le suggèrent) : moins cher, plus rapide.
+3. **Un modèle plus petit pour les agents** (les organisateurs le suggèrent) : moins cher, plus rapide.
 
 ## Le barème, et où on se situe
 

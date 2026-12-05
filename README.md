@@ -107,6 +107,11 @@ hypothèse (90e centile des 52 semaines précédentes), Treats n'enregistrant pa
 Détail dans `results/decision_reelle_premier_essai.txt`, `results/decision_reelle.txt` et
 `results/backtest_reel_bilans.txt`. Les deux essais et leur ordre sont décrits dans `PREREG.md`.
 
+**Un plus grand modèle ne change rien.** Timestral-209M, testé sur les mêmes séries réelles avec la
+règle d'adoption fixée avant, donne les mêmes résultats que le 28M à la troisième décimale près
+(0,689 et 0,926 sur les consultations ; 83 % sur les décisions). Flair garde le 28M, sept fois plus
+léger. Le défaut ne vient pas de la taille du modèle (`results/*_209M.txt`).
+
 **Fourchette d'un total de 8 semaines** — additionner les q90 de chaque semaine donnait une
 fourchette trop large (99 % des totaux réels). Un paramètre réglé sur la première moitié du backtest
 donne 78,7 % sur la seconde (`results/calibration.json`). Réglage fait après avoir vu le backtest ;

@@ -1,5 +1,5 @@
 modèle    : mistralai/Timestral-28M (CPU)
-données   : ClickHouse, séries RÉELLES (cliniques anonymes) — 8 séries, 12 origines, 768 semaines notées
+données   : ClickHouse, séries RÉELLES (cliniques anonymes, source reel) — 8 séries, 12 origines, 768 semaines notées
 test      : du 2025-09-22 au 2026-09-14, horizon 8 semaines
 
 erreur relative face à « même semaine l'an dernier » : 0.689 (meilleur sur 100 % des séries)
