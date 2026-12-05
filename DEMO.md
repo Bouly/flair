@@ -20,7 +20,7 @@ Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 | 1:45 | **Chat** | Déplier **Timestral prévoit**, puis **Trace Langfuse** | « Chaque étape se déplie : la prévision, le SQL, le coût. Deux centimes par question. » |
 | 2:30 | **Chat** | **Historique**, ouvrir la conversation marquée **Arrêt** | « La demande dépasse les créneaux. Les agents s'arrêtent et demandent. C'est dans le code. » |
 | 3:15 | **Décider** | Ouvrir « Paris, chat », **Valider** | « Rien ne part sans le vétérinaire. » |
-| 3:30 | **Décider** | Ouvrir « Paris, chien » | « Même chaîne pour le chien senior, diabète et Cushing : 22 propriétaires à rappeler. » |
+| 3:30 | **Décider** | Ouvrir « Paris, chien, diabète » | « Même chaîne pour le chien : diabète et Cushing ont chacun leur liste. » |
 | 3:45 | **Preuves** | Lire les trois chiffres | « Sur de vraies cliniques : 31 % d'erreur en moins. Le nombre sûr tenait 78 % du temps. On a corrigé : 94 %, testé à l'aveugle. » |
 | 4:30 | **Preuves** | Montrer « Ce qui reste » | « La démo tourne sur des cliniques simulées. Les mesures, elles, sont réelles. » |
 
@@ -39,8 +39,9 @@ Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 
 | | Exécution | Proposition |
 |---|---|---|
-| Chat, normale, clinique E | `run-62136f4544` | `prop-7c841829` |
-| Chat, incident, clinique E | `run-397ed0a4b5` | `prop-2474ce55` |
-| Chien, clinique E | `run-25954d2a75` | `prop-46ead251` |
+| Insuffisance rénale du chat, Paris | `run-cbd1e1f172` | `prop-beed6b31` |
+| Diabète du chien, Paris | `run-95e0e47dec` | `prop-98c73e2e` |
+| Cushing du chien, Paris | `run-20d36148a9` | `prop-a2b0b56b` |
+| Arrêt des agents (chat, Paris) | `run-397ed0a4b5` | `prop-2474ce55` |
 
 Langfuse : https://cloud.langfuse.com/project/cmxabkrbd002xad0gxemkmm1n

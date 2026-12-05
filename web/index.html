@@ -425,6 +425,8 @@ function courbe(k) {
 }
 // D'où vient le nombre à rappeler : la prévision de Timestral, ce que la clinique peut faire, le taux de réponse.
 const dou = (p) => `<details class="dou"><summary>D'où vient le ${fr(p.recall_safe)} ?</summary><p>Sans aucun rappel, Timestral prévoit entre ${fr(p.demand_q10)} et ${fr(p.demand_q90)} bilans seniors à la clinique sur 8 semaines. Elle peut en faire ${fr(p.slots_total)} : même dans le cas haut, il reste ${fr(p.free_at_q90)} bilans possibles. Comme ${fr(p.response_rate * 10)} propriétaires sur 10 répondent à un rappel, on peut en rappeler ${fr(p.recall_safe)}.</p></details>`;
+// La réponse finale sans la redite du plan (les exécutions déjà enregistrées peuvent l'avoir en tête).
+const sansPlan = (t) => { const p = String(t ?? "").trim().split(/\n\s*\n/).filter((x) => x.trim()); while (p.length > 1 && /^(plan\b|\d+[.)]\s)/i.test(p[0].trim())) p.shift(); return p.join("\n\n"); };
 const animaux = (liste) => { const poids = liste.some((k) => (k.poids_kg || []).length > 1), pris = new Set();
   // Deux animaux d'une même liste ne portent jamais le même prénom.
   const nom = (cle) => { let n = parseInt(String(cle).replace(/\D/g, ""), 10) || 0; while (pris.has(PRENOMS[n % PRENOMS.length]) && pris.size < PRENOMS.length) n++; pris.add(PRENOMS[n % PRENOMS.length]); return PRENOMS[n % PRENOMS.length]; };
@@ -519,7 +521,7 @@ function rendre(e) {
         <div><strong>${fr(prop.content.chats_signales_disponibles ?? p.recall_safe)}</strong><span>animaux à risque détectés</span><small>à ${ville(prop.content.clinique || clinique)}</small></div>
         <div><strong>${fr(p.recall_safe)}</strong><span>à rappeler en priorité</span><small>sur les 8 prochaines semaines</small></div></div>
       ${dou(p)}
-      <p class="texte">${texte(dec ? dec.content : prop.content.recommandation)}</p>
+      <p class="texte">${texte(dec ? sansPlan(dec.content) : prop.content.recommandation)}</p>
       ${(prop.content.animaux_a_rappeler_d_abord || []).length ? animaux(prop.content.animaux_a_rappeler_d_abord) : ""}
       <div class="ligne"><a class="btn noir" href="#decider" data-prop="${esc(prop.content.proposition_id)}">Voir toute la liste</a>${trace}</div></div>`;
   } else if (e.fini && dec) verdict = `<div class="verdict"><p class="texte">${texte(dec.content)}</p><div class="ligne">${trace}</div></div>`;

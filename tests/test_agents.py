@@ -370,3 +370,13 @@ def test_dog_disease_narrows_the_programme():
     assert disease_of("Et la maladie de Cushing ?", "chien") == "cushing"
     assert disease_of("Diabète ou Cushing ?", "chien") is None       # les deux : tout le programme chien
     assert disease_of("Diabète du chat ?", "chat") is None
+
+
+def test_final_answer_drops_the_plan_recap():
+    from flair.agents import _without_plan
+
+    text = "Plan suivi :\n1. agent_prevision : prévoir.\n2. agent_critique : vérifier.\n\n44 animaux à risque sont détectés. Rappelez-en 37."
+    assert _without_plan(text) == "44 animaux à risque sont détectés. Rappelez-en 37."
+    assert _without_plan("1. a\n2. b\n\nLa réponse.") == "La réponse."
+    assert _without_plan("La réponse, seule.") == "La réponse, seule."
+    assert _without_plan("1. une liste seule") == "1. une liste seule"        # jamais de réponse vide

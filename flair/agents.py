@@ -446,6 +446,14 @@ def _dispatch(run: Run, name: str, arguments: dict) -> dict:
     return {"erreur": f"agent inconnu : {name}"}
 
 
+def _without_plan(text: str) -> str:
+    """La réponse finale sans la redite du plan : les paragraphes de tête en liste numérotée sont retirés."""
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+    while len(paragraphs) > 1 and re.match(r"(?i)^(plan\b|\d+[.)]\s)", paragraphs[0]):
+        paragraphs.pop(0)
+    return "\n\n".join(paragraphs)
+
+
 def _checked_decision(run: Run, text: str) -> str:
     """Dernier garde-fou : la décision rendue ne peut pas contredire ce que les agents ont établi.
 
@@ -463,6 +471,7 @@ def _checked_decision(run: Run, text: str) -> str:
                 + (f" pour {slots} créneaux. " if slots is not None else ". ")
                 + " ".join(fact[0].upper() + fact[1:] + "." for fact in run.stop["faits"])
                 + f" Question au vétérinaire : {run.stop['question']} Rien n'est envoyé.")
+    text = _without_plan(text)
     if run.proposal_id is None:
         return "Exécution incomplète : aucun agent n'a produit de proposition, rien n'est à valider.\n\n" + text
     if run.numbers is not None and not _has_number(text, run.numbers.recall_safe):
