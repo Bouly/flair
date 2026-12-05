@@ -1,0 +1,219 @@
+"""Les agents, joués avec un faux modèle et une fausse base : on teste les passages de relais et les garde-fous."""
+
+import json
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+
+import numpy as np
+import pytest
+
+from flair import approval, guard, plan
+from flair.agents import Run, critic_agent, data_agent, drafter_agent, forecast_agent, orchestrate
+from flair.llm import Call, Reply
+
+TODAY = date(2026, 12, 5)
+
+
+class FakeDb:
+    database = "flair"
+
+    def __init__(self, weekly=10.0, slots=15.0, last_week=date(2026, 11, 23), backtest=None):
+        self.weeks = [last_week - timedelta(days=7 * k) for k in range(119, -1, -1)]
+        self.values = [weekly] * 120
+        self.slots = slots
+        self.backtest = backtest if backtest is not None else {"vs_saisonniere": 0.78, "vs_recente": 0.94,
+                                                                "couverture_q10_q90": 0.8, "semaines_notees": 96}
+        self.outputs, self.forecasts, self.log, self.selected = [], [], [], []
+
+    def select(self, sql):
+        self.selected.append(sql)
+        return [{"n": 1}]
+
+    def history(self, clinic, series):
+        if series == "inconnue":
+            return [], [], "SELECT 1"
+        return self.weeks, self.values, "SELECT week, value FROM flair.clinic_weekly"
+
+    def capacity(self, clinic, series):
+        return self.slots
+
+    def backtest_error(self, clinic, series):
+        return self.backtest or None
+
+    def top_cats(self, clinic, n):
+        return [{"cat_key": f"sim-{i:04d}", "age_years": 13.0, "score": 8.0 - i * 0.1, "signals": ["CHAT_SENIOR_AMAIGRI"],
+                 "facts": ["13 ans", "Poids -12 % en un an (4,5 kg → 4,0 kg)"], "last_weight_kg": 4.0,
+                 "weight_change_pct": -12.0} for i in range(min(n, 200))]
+
+    def save_forecast(self, rows):
+        self.forecasts.extend(rows)
+
+    def save_output(self, run_id, at, agent, kind, content, trace_id):
+        self.outputs.append((agent, kind))
+
+    def add_event(self, proposal_id, run_id, at, event, actor, payload):
+        self.log.append({"proposal_id": proposal_id, "run_id": run_id, "at": at, "event": event, "actor": actor, "payload": payload})
+
+    def events(self, proposal_id):
+        return [event for event in self.log if event["proposal_id"] == proposal_id]
+
+
+@dataclass
+class FakeForecast:
+    quantiles: np.ndarray
+    levels: tuple
+    model: str = "faux-timestral"
+    made_at: datetime = datetime(2026, 12, 5, 11, 0, tzinfo=timezone.utc)
+
+    def q(self, level):
+        return self.quantiles[:, :, self.levels.index(level)]
+
+
+class FakeForecaster:
+    """Prévoit « comme les 8 dernières semaines », à ±20 %."""
+
+    def forecast(self, series, horizon):
+        base = float(np.mean(series[0][-8:]))
+        steps = np.tile(np.array([0.8, 1.0, 1.2]) * base, (horizon, 1))
+        return FakeForecast(steps[None, :, :], (0.1, 0.5, 0.9))
+
+
+class FakeLLM:
+    orchestrator = "mistral-large-4-0"
+    worker = "petit-modele"
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.seen = []
+
+    def chat(self, messages, *, model=None, tools=None, json_mode=False):
+        self.seen.append({"model": model, "messages": messages})
+        reply = self.replies.pop(0)
+        return reply(messages) if callable(reply) else reply
+
+
+def reply(content="", *calls, cost=0.001):
+    return Reply(content, [Call(f"c{i}", name, args) for i, (name, args) in enumerate(calls)], 100, 50, "m", cost)
+
+
+def make_run(db=None, replies=()):
+    return Run(db=db or FakeDb(), llm=FakeLLM(replies), forecaster=FakeForecaster(), clinic="B",
+               question="Combien de propriétaires rappeler ?", today=TODAY)
+
+
+def test_sql_guard_lets_reads_through_and_blocks_everything_else():
+    assert guard.check_select("SELECT count() FROM flair.clinic_weekly FINAL", "flair").endswith("LIMIT 200")
+    assert guard.check_select("select * from flair.cats_at_risk limit 5;", "flair") == "select * from flair.cats_at_risk limit 5"
+    assert guard.check_select("SELECT 'drop table' AS texte FROM flair.clinic_weekly", "flair")
+    for bad in ("DROP TABLE flair.clinic_weekly", "SELECT 1; SELECT 2", "SELECT * FROM system.users",
+                "SELECT * FROM autre.table", "SELECT * FROM url('http://exemple.test/x', CSV)",
+                "INSERT INTO flair.clinic_weekly VALUES (1)", "WITH x AS (SELECT 1) ALTER TABLE flair.t DELETE WHERE 1"):
+        with pytest.raises(ValueError):
+            guard.check_select(bad, "flair")
+
+
+def test_capacity_plan_puts_the_range_next_to_the_decision():
+    numbers = plan.capacity_plan([8] * 8, [10] * 8, [12] * 8, slots_per_week=15, response_rate=0.4)
+    assert (numbers.slots_total, numbers.free_at_median, numbers.free_at_q90) == (120, 40, 24)
+    assert (numbers.recall_safe, numbers.recall_at_median) == (60, 100)
+
+
+def test_data_agent_refuses_a_write_and_never_runs_it():
+    run = make_run(replies=[reply(json.dumps({"sql": "DROP TABLE flair.clinic_weekly"}))])
+    result = data_agent(run, "supprime la table")
+    assert "refusée" in result["erreur"] and run.db.selected == []
+
+
+def test_forecast_agent_stores_every_forecast_with_model_and_date():
+    run = make_run()
+    result = forecast_agent(run, ["bilans_seniors_chat", "inconnue"], 8)
+    assert result["series"]["bilans_seniors_chat"]["total"] == {"q10": 64.0, "q50": 80.0, "q90": 96.0}
+    assert "inconnue" in result["series_refusees"]
+    assert len(run.db.forecasts) == 8
+    row = run.db.forecasts[0]
+    assert row[2] == "faux-timestral" and row[5] == date(2026, 11, 30) and row[7] == 1
+
+
+def test_critic_can_harden_the_checks_but_never_soften_them():
+    stale = make_run(db=FakeDb(last_week=date(2026, 9, 28)), replies=[reply(json.dumps({"verdict": "ok", "raisons": []}))])
+    forecast_id = forecast_agent(stale, ["bilans_seniors_chat"], 8)["prevision_id"]
+    assert critic_agent(stale, forecast_id)["verdict"] == "demander_humain"      # données périmées : le « ok » du modèle ne compte pas
+
+    fine = make_run(replies=[reply(json.dumps({"verdict": "prudence", "raisons": ["Noël approche"]}))])
+    forecast_id = forecast_agent(fine, ["bilans_seniors_chat"], 8)["prevision_id"]
+    assert critic_agent(fine, forecast_id)["verdict"] == "prudence"
+
+
+def test_drafter_needs_a_critique_and_stops_to_ask_when_the_critic_says_so():
+    run = make_run(db=FakeDb(weekly=20.0, slots=15.0), replies=[reply(json.dumps({"verdict": "ok", "raisons": []}))])
+    forecast_id = forecast_agent(run, ["bilans_seniors_chat"], 8)["prevision_id"]
+    assert "erreur" in drafter_agent(run, forecast_id)                           # pas encore critiquée
+    assert critic_agent(run, forecast_id)["verdict"] == "demander_humain"        # la demande dépasse les créneaux
+    result = drafter_agent(run, forecast_id)
+    assert result["statut"] == "arret" and result["question_au_veterinaire"]
+    assert [event["event"] for event in run.db.log] == ["question"]
+
+
+def test_drafter_keeps_the_numbers_of_the_plan_when_the_model_gets_them_wrong():
+    run = make_run(replies=[reply(json.dumps({"verdict": "ok", "raisons": []})),
+                            reply(json.dumps({"recommandation": "Rappeler 500 propriétaires.", "compromis": "x",
+                                              "message_proprietaire": "Bonjour"}))])
+    forecast_id = forecast_agent(run, ["bilans_seniors_chat"], 8)["prevision_id"]
+    critic_agent(run, forecast_id)
+    result = drafter_agent(run, forecast_id)
+    payload = json.loads(run.db.log[0]["payload"])
+    assert payload["texte_corrige_par_le_garde_fou"] is True
+    assert "60" in result["recommandation"] and "100" in result["recommandation"] and "500" not in result["recommandation"]
+    assert len(payload["chats_a_rappeler_d_abord"]) == 60
+
+
+def full_run():
+    forecast_id = {}
+
+    def ask_critic(messages):
+        forecast_id["id"] = json.loads(messages[-1]["content"])["prevision_id"]
+        return reply("", ("agent_critique", {"prevision_id": forecast_id["id"]}))
+
+    replies = [
+        reply("1. agent_prevision 2. agent_critique 3. agent_redacteur",
+              ("agent_prevision", {"series": ["bilans_seniors_chat"], "horizon_semaines": 8})),
+        ask_critic,
+        reply(json.dumps({"verdict": "ok", "raisons": ["intervalle étroit"]})),
+        lambda messages: reply("", ("agent_redacteur", {"prevision_id": forecast_id["id"]})),
+        reply(json.dumps({"recommandation": "Rappeler 60 propriétaires maintenant, jusqu'à 100 à la médiane.",
+                          "compromis": "Plus on rappelle, plus on risque de saturer.", "message_proprietaire": "Bonjour"})),
+        reply("Rappeler 60 propriétaires pour couvrir le q90, ou 100 à la médiane. Rien n'est envoyé sans validation."),
+    ]
+    run = make_run(replies=replies)
+    return run, orchestrate(run)
+
+
+def test_orchestrator_hands_off_in_order_and_everything_is_recorded():
+    run, summary = full_run()
+    assert [step for step in run.db.outputs] == [
+        ("orchestrateur", "plan"), ("agent_prevision", "prevision"), ("agent_critique", "critique"),
+        ("agent_redacteur", "proposition"), ("orchestrateur", "decision"), ("orchestrateur", "bilan")]
+    assert "60" in summary["decision"] and summary["proposition_id"]
+    assert summary["cout_usd"] == pytest.approx(0.006) and summary["jetons_entree"] == 600
+    assert [event["event"] for event in run.db.log] == ["proposed"]
+
+
+def test_nothing_leaves_without_a_human_approval():
+    run, summary = full_run()
+    proposal = summary["proposition_id"]
+    with pytest.raises(approval.Refused):
+        approval.send_to_sandbox(run.db, proposal)                               # en attente : rien ne part
+
+    run.db.add_event(proposal, run.run_id, datetime.now(timezone.utc), "approved", "agent_redacteur", "{}")
+    with pytest.raises(approval.Refused):
+        approval.send_to_sandbox(run.db, proposal)                               # une « validation » écrite par un agent ne compte pas
+    run.db.log.pop()
+
+    with pytest.raises(approval.Refused):
+        approval.reject(run.db, proposal, "Dr Martin", "")                       # écarter demande un motif
+    approval.approve(run.db, proposal, "Dr Martin")
+    messages = approval.send_to_sandbox(run.db, proposal)
+    assert len(messages) == 60 and all(message["etat"] == "bac à sable" for message in messages)
+    assert json.loads(run.db.log[-1]["payload"])["envoi_reel"] is False
+    with pytest.raises(approval.Refused):
+        approval.approve(run.db, proposal, "Dr Martin")                          # déjà traitée

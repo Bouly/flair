@@ -100,3 +100,15 @@ def simulate(seed: int = 20261205) -> list[tuple[str, str, str, float]]:
             counts = rng.poisson(rate)
             rows.extend((clinic, spec.name, label, float(count)) for label, count in zip(labels, counts))
     return rows
+
+
+CAPACITY_SERIES = ("bilans_seniors_chat", "bilans_seniors_chien")
+
+
+def capacity(rows: list[tuple[str, str, str, float]]) -> list[tuple[str, str, float]]:
+    """Créneaux de bilan par semaine : 30 % au-dessus de la moyenne des 26 dernières semaines (simulé)."""
+    recent: dict[tuple[str, str], list[float]] = {}
+    for clinic, series, _, value in rows:
+        if series in CAPACITY_SERIES:
+            recent.setdefault((clinic, series), []).append(value)
+    return [(clinic, series, float(np.ceil(1.3 * np.mean(values[-26:])))) for (clinic, series), values in recent.items()]

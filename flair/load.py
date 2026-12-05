@@ -22,8 +22,13 @@ def main() -> None:
     store.create_schema(client)
 
     client.command(f"ALTER TABLE {db}.clinic_weekly DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
-    weekly = [(clinic, series, date.fromisoformat(week), value, SOURCE) for clinic, series, week, value in clinics.simulate()]
+    simulated = clinics.simulate()
+    weekly = [(clinic, series, date.fromisoformat(week), value, SOURCE) for clinic, series, week, value in simulated]
     client.insert(f"{db}.clinic_weekly", weekly, column_names=["clinic", "series", "week", "value", "source"])
+
+    client.command(f"ALTER TABLE {db}.clinic_capacity DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
+    client.insert(f"{db}.clinic_capacity", [(*row, SOURCE) for row in clinics.capacity(simulated)],
+                  column_names=["clinic", "series", "slots_per_week", "source"])
 
     client.command(f"ALTER TABLE {db}.cats_at_risk DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
     as_of = date.fromisoformat(cats.AS_OF)
@@ -42,7 +47,7 @@ def main() -> None:
         host = os.environ.get("CLICKHOUSE_HOST", "")
         Path(".env.team").write_text(
             "# À partager avec l'équipe par message privé. Ne pas commiter.\n"
-            f"CLICKHOUSE_HOST={host}\nCLICKHOUSE_USER=flair_team\nCLICKHOUSE_PASSWORD={password}\n"
+            f"CLICKHOUSE_HOST={host}\nCLICKHOUSE_PORT={os.environ.get('CLICKHOUSE_PORT', '443')}\nCLICKHOUSE_USER=flair_team\nCLICKHOUSE_PASSWORD={password}\n"
             f"CLICKHOUSE_DATABASE={db}\n")
         print("Compte équipe créé : identifiants écrits dans .env.team (non commité).")
 

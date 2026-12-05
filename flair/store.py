@@ -33,6 +33,13 @@ TABLES = {
             weight_change_pct Float32,
             source LowCardinality(String)
         ) ENGINE = ReplacingMergeTree ORDER BY (clinic, cat_key)""",
+    "clinic_capacity": """
+        CREATE TABLE IF NOT EXISTS {db}.clinic_capacity (
+            clinic LowCardinality(String),
+            series LowCardinality(String),
+            slots_per_week Float32,
+            source LowCardinality(String)
+        ) ENGINE = ReplacingMergeTree ORDER BY (clinic, series)""",
     "forecasts": """
         CREATE TABLE IF NOT EXISTS {db}.forecasts (
             run_id String,
@@ -123,3 +130,96 @@ def create_team_user(client, user: str = "flair_team") -> str:
     client.command(f"CREATE USER OR REPLACE {user} IDENTIFIED WITH sha256_password BY %(p)s", parameters={"p": password})
     client.command(f"GRANT SELECT, INSERT, ALTER, CREATE TABLE, DROP TABLE, TRUNCATE ON {db}.* TO {user}")
     return password
+
+
+HISTORY_SQL = """
+SELECT week, value
+FROM {db}.clinic_weekly FINAL
+WHERE clinic = %(clinic)s AND series = %(series)s
+ORDER BY week"""
+
+CAPACITY_SQL = """
+SELECT slots_per_week
+FROM {db}.clinic_capacity FINAL
+WHERE clinic = %(clinic)s AND series = %(series)s"""
+
+BACKTEST_SQL = """
+SELECT
+    round(sum(abs(q50 - actual)) / sum(abs(seasonal_naive - actual)), 3) AS vs_saisonniere,
+    round(sum(abs(q50 - actual)) / sum(abs(last_value - actual)), 3) AS vs_recente,
+    round(avg(actual BETWEEN q10 AND q90), 3) AS couverture_q10_q90,
+    count() AS semaines_notees,
+    any(model) AS modele
+FROM {db}.backtests
+WHERE clinic = %(clinic)s AND series = %(series)s
+  AND backtest_id = (SELECT argMax(backtest_id, made_at) FROM {db}.backtests)"""
+
+TOP_CATS_SQL = """
+SELECT cat_key, age_years, score, signals, facts, last_weight_kg, weight_change_pct
+FROM {db}.cats_at_risk FINAL
+WHERE clinic = %(clinic)s
+ORDER BY score DESC, cat_key
+LIMIT %(n)s"""
+
+
+class Db:
+    """Tout ce que les agents lisent et écrivent. Chaque lecture rend aussi le SQL qui l'a produite."""
+
+    def __init__(self, client=None):
+        self.client = client or connect()
+        self.database = database()
+
+    def _sql(self, template: str) -> str:
+        return template.format(db=self.database).strip()
+
+    def select(self, sql: str) -> list[dict]:
+        """Lecture libre de l'agent de données : déjà passée par guard.check_select, et en lecture seule."""
+        result = self.client.query(sql, settings={"readonly": 1, "max_execution_time": 20, "max_result_rows": 1000})
+        return [dict(zip(result.column_names, row)) for row in result.result_rows]
+
+    def history(self, clinic: str, series: str):
+        sql = self._sql(HISTORY_SQL)
+        rows = self.client.query(sql, parameters={"clinic": clinic, "series": series}).result_rows
+        return [row[0] for row in rows], [float(row[1]) for row in rows], sql
+
+    def capacity(self, clinic: str, series: str) -> float | None:
+        rows = self.client.query(self._sql(CAPACITY_SQL), parameters={"clinic": clinic, "series": series}).result_rows
+        return float(rows[0][0]) if rows else None
+
+    def backtest_error(self, clinic: str, series: str) -> dict | None:
+        result = self.client.query(self._sql(BACKTEST_SQL), parameters={"clinic": clinic, "series": series})
+        row = result.result_rows[0] if result.result_rows else None
+        if not row or not row[3]:
+            return None
+        return dict(zip(result.column_names, row))
+
+    def top_cats(self, clinic: str, n: int) -> list[dict]:
+        result = self.client.query(self._sql(TOP_CATS_SQL), parameters={"clinic": clinic, "n": int(n)})
+        return [dict(zip(result.column_names, row)) for row in result.result_rows]
+
+    def save_forecast(self, rows: list[tuple]) -> None:
+        self.client.insert(f"{self.database}.forecasts", rows, column_names=[
+            "run_id", "made_at", "model", "clinic", "series", "origin", "week", "step", "q10", "q50", "q90",
+            "levels", "quantiles"])
+
+    def save_output(self, run_id: str, at, agent: str, kind: str, content: str, trace_id: str) -> None:
+        self.client.insert(f"{self.database}.agent_outputs", [(run_id, at, agent, kind, content, trace_id)],
+                           column_names=["run_id", "at", "agent", "kind", "content", "trace_id"])
+
+    def add_event(self, proposal_id: str, run_id: str, at, event: str, actor: str, payload: str) -> None:
+        self.client.insert(f"{self.database}.proposal_events", [(proposal_id, run_id, at, event, actor, payload)],
+                           column_names=["proposal_id", "run_id", "at", "event", "actor", "payload"])
+
+    def events(self, proposal_id: str) -> list[dict]:
+        result = self.client.query(
+            f"SELECT proposal_id, run_id, at, event, actor, payload FROM {self.database}.proposal_events "
+            "WHERE proposal_id = %(id)s ORDER BY at", parameters={"id": proposal_id})
+        return [dict(zip(result.column_names, row)) for row in result.result_rows]
+
+    def pending(self) -> list[dict]:
+        """Les propositions dont le dernier événement est « proposed » ou « question »."""
+        result = self.client.query(
+            f"SELECT proposal_id, argMax(event, at) AS last_event, argMax(run_id, at) AS run_id, min(at) AS created_at, "
+            f"argMin(payload, at) AS payload FROM {self.database}.proposal_events GROUP BY proposal_id "
+            "HAVING last_event IN ('proposed', 'question') ORDER BY created_at DESC")
+        return [dict(zip(result.column_names, row)) for row in result.result_rows]
