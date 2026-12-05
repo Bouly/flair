@@ -103,9 +103,29 @@ def at_risk(n_cases: int = 260, n_controls: int = 2600, seed: int = 20261205) ->
 DOG_POINTS = {"SOIF_SANS_BILAN": 3.0, "GLYCEMIE_SANS_CONTROLE": 3.0, "APPETIT_AUGMENTE": 2.0}
 
 
+def _dog_weights(rng: np.random.Generator, last: float, signals: list[str]) -> tuple[list[int], list[float]]:
+    """Les pesées SIMULÉES d'un chien sur trois ans, qui finissent à son poids d'aujourd'hui.
+
+    Un diabète non équilibré fait maigrir ; une maladie de Cushing fait prendre du poids. Sinon, le poids est stable.
+    """
+    drift = 0.0                                   # variation sur les 18 derniers mois, en part du poids
+    if "GLYCEMIE_SANS_CONTROLE" in signals:
+        drift -= float(rng.uniform(0.06, 0.14))
+    if "APPETIT_AUGMENTE" in signals:
+        drift += float(rng.uniform(0.05, 0.12))
+    months_ago = sorted({0, *(int(m) for m in rng.integers(2, 37, size=int(rng.integers(5, 9))))}, reverse=True)
+    weights = []
+    for m in months_ago:
+        before = min(m, 18) / 18.0                # la dérive se fait sur les 18 derniers mois
+        noise = 0.0 if m == 0 else float(rng.normal(0, 0.012))
+        weights.append(round(last / (1.0 + drift) * (1.0 + drift * (1.0 - before)) * (1.0 + noise), 2))
+    return months_ago, weights
+
+
 def dogs_at_risk(seed: int = 20261206) -> list[AtRisk]:
     """Les chiens seniors SIMULÉS qui portent au moins un signal aujourd'hui, toutes cliniques confondues."""
     rng = np.random.default_rng(seed)
+    weigh = np.random.default_rng(seed + 1)      # un tirage à part : les pesées ne changent ni la liste ni les scores
     out, index = [], 0
     for clinic, size in CLINICS.items():
         for _ in range(int(round(34 * size))):
@@ -123,6 +143,8 @@ def dogs_at_risk(seed: int = 20261206) -> list[AtRisk]:
             age = float(rng.uniform(8, 15))
             facts.insert(0, f"{fr(age, 0)} ans")
             score = sum(DOG_POINTS[s] for s in signals) + float(rng.uniform(0, 0.9))
+            last = round(float(rng.uniform(7, 38)), 1)
+            months_ago, weights = _dog_weights(weigh, last, signals)
             out.append(AtRisk(clinic, f"sim-chien-{index:04d}", round(age, 1), round(score, 2), signals, facts,
-                              round(float(rng.uniform(7, 38)), 1), 0.0, False))
+                              last, 0.0, False, months_ago, weights))
     return sorted(out, key=lambda d: (d.clinic, -d.score))

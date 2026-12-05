@@ -56,7 +56,7 @@ def load_animals(client) -> None:
     flagged = [(c.clinic, c.cat_key, as_of, c.age_years, c.score, c.signals, c.facts, c.last_weight_kg,
                 c.weight_change_pct, SOURCE, "chat", c.weight_months_ago, c.weights_kg) for c in cats.at_risk()]
     flagged += [(d.clinic, d.cat_key, as_of, d.age_years, d.score, d.signals, d.facts, d.last_weight_kg,
-                 d.weight_change_pct, SOURCE, "chien", [], []) for d in cats.dogs_at_risk()]
+                 d.weight_change_pct, SOURCE, "chien", d.weight_months_ago, d.weights_kg) for d in cats.dogs_at_risk()]
     client.insert(f"{db}.cats_at_risk", flagged, column_names=[
         "clinic", "cat_key", "as_of", "age_years", "score", "signals", "facts", "last_weight_kg",
         "weight_change_pct", "source", "species", "weight_months_ago", "weights_kg"], settings=NO_DEDUP)
