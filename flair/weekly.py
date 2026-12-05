@@ -49,5 +49,5 @@ def load_series(client=None, source: str = "simulation") -> tuple[np.ndarray, di
     rows = client.query(SERIES_SQL.format(db=store.database()), parameters={"source": source}).result_rows
     weeks = sorted({str(week)[:10] for _, _, row_weeks, _ in rows for week in row_weeks})
     grid = np.array(weeks, dtype="datetime64[D]")
-    label = "ClickHouse, séries simulées" if source == "simulation" else "ClickHouse, séries RÉELLES (cliniques anonymes)"
+    label = "ClickHouse, séries simulées" if source == "simulation" else f"ClickHouse, séries RÉELLES (cliniques anonymes, source {source})"
     return grid, {(clinic, name): _on_grid(grid, w, v) for clinic, name, w, v in rows}, label

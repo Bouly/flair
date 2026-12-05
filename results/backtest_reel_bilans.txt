@@ -1,0 +1,14 @@
+modèle    : mistralai/Timestral-28M (CPU)
+données   : ClickHouse, séries RÉELLES (cliniques anonymes, source reel_bilans) — 3 séries, 12 origines, 288 semaines notées
+test      : du 2025-09-22 au 2026-09-14, horizon 8 semaines
+
+erreur relative face à « même semaine l'an dernier » : 0.721 (meilleur sur 100 % des séries)
+erreur relative face à « moyenne des 8 dernières semaines » : 0.950 (meilleur sur 67 % des séries)
+MASE      : timestral 0.938  saisonniere 1.302  recente 0.981
+WQL       : 0.1922
+q10-q90   : contient 74.0 % des semaines (attendu 80 %)
+verdict   : Pas de différence
+
+famille                          moy./sem.  vs saison  vs récent  q10-q90
+bilans_seniors_chat                    8.7      0.709      0.983      75%
+bilans_seniors_chien                  13.8      0.745      0.894      72%

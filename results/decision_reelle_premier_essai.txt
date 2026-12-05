@@ -1,0 +1,49 @@
+36 décisions sur des bilans réels (dépendance entre semaines : 0.05, non réglée sur ces données)
+total réel resté sous le q90 prévu : 78 % (attendu 90 %)
+total réel resté sous la médiane   : 39 % (attendu 50 %)
+écart moyen sur les créneaux libres à la médiane : 9.2 créneaux sur 8 semaines
+décisions où le plan « sûr » aurait saturé : 8 sur 36
+verdict : trop optimiste
+
+série                          moy./sem.  sous q90  sous médiane
+R1 bilans_seniors_chat              10.3       75%           25%
+R1 bilans_seniors_chien             13.6       83%           58%
+R2 bilans_seniors_chat               7.1       75%           33%
+
+série                       origine       réel  médiane    q90  créneaux  tient
+R1 bilans_seniors_chat      2025-09-22      58     72.1   84.4        96  oui
+R1 bilans_seniors_chat      2025-10-20      90     66.2   78.6        96  NON
+R1 bilans_seniors_chat      2025-11-17      98     66.0   78.3        96  NON
+R1 bilans_seniors_chat      2025-12-15      84     80.0   94.3       104  oui
+R1 bilans_seniors_chat      2026-01-12      90     75.5   89.9       104  NON
+R1 bilans_seniors_chat      2026-02-09      81     80.0   93.6       104  oui
+R1 bilans_seniors_chat      2026-03-09      85     82.6   96.8       112  oui
+R1 bilans_seniors_chat      2026-04-06      83     80.2   94.0       112  oui
+R1 bilans_seniors_chat      2026-05-04      69     84.8   98.8       120  oui
+R1 bilans_seniors_chat      2026-06-01      81     81.3   95.5       120  oui
+R1 bilans_seniors_chat      2026-06-29      85     78.7   92.7       120  oui
+R1 bilans_seniors_chat      2026-07-27      86     82.4   96.7       120  oui
+R1 bilans_seniors_chien     2025-09-22     130    104.2  118.1       136  NON
+R1 bilans_seniors_chien     2025-10-20     110    110.6  126.4       136  oui
+R1 bilans_seniors_chien     2025-11-17      94    111.6  126.1       136  oui
+R1 bilans_seniors_chien     2025-12-15      84    110.5  125.0       136  oui
+R1 bilans_seniors_chien     2026-01-12     104    106.5  121.1       136  oui
+R1 bilans_seniors_chien     2026-02-09     118    102.5  117.0       136  NON
+R1 bilans_seniors_chien     2026-03-09     105    109.4  124.7       136  oui
+R1 bilans_seniors_chien     2026-04-06     110    109.3  124.1       136  oui
+R1 bilans_seniors_chien     2026-05-04     118    107.3  121.9       136  oui
+R1 bilans_seniors_chien     2026-06-01     108    109.1  124.6       152  oui
+R1 bilans_seniors_chien     2026-06-29     107    112.3  127.1       152  oui
+R1 bilans_seniors_chien     2026-07-27     113    112.2  127.8       152  oui
+R2 bilans_seniors_chat      2025-09-22      50     46.1   58.5        80  oui
+R2 bilans_seniors_chat      2025-10-20      51     46.8   58.8        80  oui
+R2 bilans_seniors_chat      2025-11-17      47     47.4   60.1        80  oui
+R2 bilans_seniors_chat      2025-12-15      54     47.3   60.0        88  oui
+R2 bilans_seniors_chat      2026-01-12      58     46.9   59.7        88  oui
+R2 bilans_seniors_chat      2026-02-09      55     49.6   62.8        88  oui
+R2 bilans_seniors_chat      2026-03-09      72     50.2   63.3        88  NON
+R2 bilans_seniors_chat      2026-04-06      67     51.4   64.3        88  NON
+R2 bilans_seniors_chat      2026-05-04      51     55.4   69.3        88  oui
+R2 bilans_seniors_chat      2026-06-01      51     54.6   68.4        88  oui
+R2 bilans_seniors_chat      2026-06-29      51     55.4   69.0        88  oui
+R2 bilans_seniors_chat      2026-07-27      72     53.9   67.3        80  NON

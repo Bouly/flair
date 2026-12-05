@@ -143,11 +143,11 @@ def report(result: dict) -> str:
 
 
 def main() -> None:
-    source = "reel" if "--source" in sys.argv and sys.argv[sys.argv.index("--source") + 1] == "reel" else "simulation"
+    source = sys.argv[sys.argv.index("--source") + 1] if "--source" in sys.argv else "simulation"
     out = run(source=source)
     print(report(out["result"]))
     Path("results").mkdir(exist_ok=True)
-    stem = "results/backtest" if source == "simulation" else "results/backtest_reel"
+    stem = "results/backtest" if source == "simulation" else f"results/backtest_{source}"
     Path(f"{stem}.json").write_text(json.dumps(out["result"], ensure_ascii=False, indent=2) + "\n")
     Path(f"{stem}.txt").write_text(report(out["result"]) + "\n")
     if has_clickhouse():

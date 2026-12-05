@@ -120,3 +120,24 @@ Règle de verdict, sur les 36 décisions : « la borne sûre tient » à 85 % ou
 sous 80 % ; « à la limite » entre les deux.
 
 Limite connue d'avance : 36 décisions dont les fenêtres se chevauchent, c'est un petit échantillon.
+
+### Résultat de cette vérification, et correction annoncée avant de la tester (13h05)
+
+Résultat, publié tel quel dans `results/decision_reelle_premier_essai.txt` : le total réel est resté
+sous le q90 prévu dans **78 %** des 36 décisions (attendu 90 %), sous la médiane dans 39 % (attendu
+50 %). Verdict selon la règle fixée : **« trop optimiste »**. Dans 8 décisions sur 36, le plan
+« sûr » aurait compté sur plus de créneaux libres qu'il n'en est resté.
+
+Explication probable : la dépendance entre semaines (0,05) a été réglée sur des séries simulées, où
+chaque semaine se trompe indépendamment. Sur de vraies séries, quand la clinique monte en charge,
+toutes les semaines se trompent dans le même sens.
+
+Correction testée, annoncée ici avant de la calculer :
+
+- régler cette dépendance sur les **96 totaux des séries de consultations réelles** (source `reel`) :
+  d'autres séries que les bilans, mêmes cliniques, même période ;
+- refaire la vérification sur les **36 décisions de bilans**, avec cette valeur, sans autre changement ;
+- même règle de verdict. Le résultat va dans `results/decision_reelle.txt`, à côté du premier.
+
+Ce n'est plus un test à l'aveugle : c'est une deuxième tentative, sur la même période, après avoir
+vu la première échouer.
