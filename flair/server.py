@@ -250,6 +250,22 @@ def pending(request: Request) -> Response:
     return reply({"propositions": out, "journal": journal})
 
 
+def forecast_of(request: Request) -> Response:
+    """La prévision de Timestral d'une exécution, avec un an d'historique de la même série : le graphique du chat."""
+    with _lock:
+        db = api_db()
+        rows = db.client.query(
+            f"SELECT clinic, series, week, q10, q50, q90, model, made_at FROM {db.database}.forecasts WHERE run_id = %(r)s "
+            "AND series LIKE 'bilans_seniors%%' ORDER BY series, week", parameters={"r": request.path_params["run_id"]}).result_rows
+        if not rows:
+            return reply({"historique": [], "prevision": []})
+        clinic, series = rows[0][0], rows[0][1]
+        history = db.client.query(
+            f"SELECT week, value FROM {db.database}.clinic_weekly FINAL WHERE clinic = %(c)s AND series = %(s)s "
+            "AND source = 'simulation' ORDER BY week DESC LIMIT 52", parameters={"c": clinic, "s": series}).result_rows[::-1]
+    return reply({"historique": history, "prevision": [row[2:] for row in rows if row[1] == series]})
+
+
 async def decide(request: Request) -> Response:
     body = await request.json()
     # La page n'a ni champ de nom ni champ de motif : le clic du vétérinaire vaut signature.
@@ -290,6 +306,7 @@ app = Starlette(routes=[
     Route("/api/executions", runs),
     Route("/api/executions/{run_id}", run_steps),
     Route("/api/en-attente", pending),
+    Route("/api/prevision/{run_id}", forecast_of),
     Route("/api/decider", decide, methods=["POST"]),
     Route("/api/preuves", proofs),
 ])
