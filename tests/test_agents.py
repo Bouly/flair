@@ -145,6 +145,12 @@ def test_forecast_agent_stores_every_forecast_with_model_and_date():
     assert row[2] == "faux-timestral" and row[5] == date(2026, 11, 30) and row[7] == 1
 
 
+def test_forecast_agent_keeps_every_series_it_was_asked_for():
+    result = forecast_agent(make_run(), ["consultations_chat_senior", "bilans_seniors_chat", "diagnostics_renaux_chat"], 8)
+    assert set(result["series"]) == {"consultations_chat_senior", "bilans_seniors_chat", "diagnostics_renaux_chat"}
+    assert all("total" in series for series in result["series"].values())
+
+
 def test_critic_can_harden_the_checks_but_never_soften_them():
     stale = make_run(db=FakeDb(last_week=date(2026, 9, 28)), replies=[reply(json.dumps({"verdict": "ok", "raisons": []}))])
     forecast_id = forecast_agent(stale, ["bilans_seniors_chat"], 8)["prevision_id"]

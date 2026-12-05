@@ -190,10 +190,10 @@ def forecast_agent(run: Run, series: list[str], horizon_semaines: int = 8) -> di
             errors[name] = f"historique trop court ({len(values)} semaines) ou série inconnue"
             continue
         with span("timestral.prevision", clinic=run.clinic, series=name, horizon_semaines=horizon,
-                  semaines_de_contexte=len(values)) as out:
+                  semaines_de_contexte=len(values)) as traced:
             forecast = run.forecaster.forecast([values], horizon)
-            out.update(modele=forecast.model, faite_le=forecast.made_at.isoformat(timespec="seconds"),
-                       mediane_totale=round(float(forecast.q(0.5)[0].sum()), 1))
+            traced.update(modele=forecast.model, faite_le=forecast.made_at.isoformat(timespec="seconds"),
+                          mediane_totale=round(float(forecast.q(0.5)[0].sum()), 1))
         made_at, model = forecast.made_at, forecast.model
         last_week = date.fromisoformat(str(weeks[-1])[:10])
         future = [last_week + timedelta(days=7 * (step + 1)) for step in range(horizon)]
