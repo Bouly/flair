@@ -658,12 +658,14 @@ function rendre(e) {
   e.el.querySelector(".reponse").innerHTML = `<div class="qui-parle">Flair${badge}${meta ? `<span class="petit">${meta}</span>` : ""}</div><div class="suite">${rangs}</div>${relance}${verdict}`;
   // Le graphique de Timestral : un an passé et les 8 semaines prévues, lus dans ClickHouse pour cette exécution.
   const zone = e.el.querySelector(".prev-chat[data-prev]");
+  if (zone && e.prevHtml) activerSurvolGraphe(zone, e.prevGeo);
   if (zone && zone.dataset.prev && prop && !e.prevHtml && !e.prevDemande) {
     e.prevDemande = true;
     api("/api/prevision/" + zone.dataset.prev).then((d) => {
       if (!d.prevision.length) return;
       e.prevHtml = graphe({historique: d.historique, prevision: d.prevision, contenu: {plan: prop.content.plan}});
-      const z = e.el.querySelector(".prev-chat[data-prev]"); if (z) z.innerHTML = e.prevHtml;
+      e.prevGeo = _grapheCourant;
+      const z = e.el.querySelector(".prev-chat[data-prev]"); if (z) { z.innerHTML = e.prevHtml; activerSurvolGraphe(z, e.prevGeo); }
     }).catch(() => {});
   }
 }
@@ -911,10 +913,12 @@ function graphe(p) {
     </div>
   </div>`;
 }
-function activerSurvolGraphe() {
-  const svg = $("#graphe-svg"), bulle = $("#graphe-bulle"), cur = $("#g-curseur");
-  if (!svg || !bulle || !cur || !_grapheCourant) return;
-  const g = _grapheCourant, l = $("#g-ligne"), et = $("#g-etendue"), halo = $("#g-halo"), pt = $("#g-point");
+function activerSurvolGraphe(racine = $("#proposition"), geo = _grapheCourant) {
+  if (!racine) return;
+  const q = (id) => racine.querySelector("#" + id);
+  const svg = q("graphe-svg"), bulle = q("graphe-bulle"), cur = q("g-curseur");
+  if (!svg || !bulle || !cur || !geo) return;
+  const g = geo, l = q("g-ligne"), et = q("g-etendue"), halo = q("g-halo"), pt = q("g-point");
   svg.onmousemove = (ev) => {
     const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * g.W / r.width;
     let best = g.pts[0], bd = Infinity;
