@@ -114,6 +114,10 @@ cat results/backtest_reel.txt
 - **La démo tourne sur des données simulées** ; seul le backtest a été rejoué sur du réel.
 - **Sur les chats seniors, Timestral ne bat pas la moyenne des 8 dernières semaines** (1,01 et 1,03).
   Son gain vient des séries plus grosses.
+- **Le nombre « sûr » ne l'est pas assez sur du réel.** Vérifié sur 36 décisions de vrais bilans
+  seniors : le total réel reste sous le q90 prévu dans 78 % des cas, 83 % après correction, au lieu
+  de 90 % (`cat results/decision_reelle.txt`). On l'a mesuré, on ne l'a pas caché : avant un usage
+  réel, la fourchette se règle sur l'historique de chaque clinique.
 - **La prévision chat par chat ne marchait pas** : sur des courbes de poids à trous, Timestral ne
   battait pas une simple droite. C'est pour ça que Flair prévoit par clinique et cible par animal.
 - **Trois défauts trouvés en rejouant l'incident**, tous corrigés et testés : une réponse finale

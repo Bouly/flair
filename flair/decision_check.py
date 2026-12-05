@@ -1,6 +1,7 @@
 """La phrase « rappeler N propriétaires reste sûr même au q90 » tient-elle sur de vrais bilans ?
 
-    uv run python -m flair.decision_check
+    uv run python -m flair.decision_check              # dépendance réglée sur les séries simulées
+    uv run python -m flair.decision_check --rho 0.3    # une autre valeur
 
 Protocole dans PREREG.md, écrit avant. Les totaux par décision et la capacité supposée sont calculés
 en SQL dans ClickHouse, à partir du dernier backtest des séries `reel_bilans`.
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 from flair import store
@@ -55,6 +57,7 @@ def verdict(share: float) -> str:
 
 
 def main() -> None:
+    rho = float(sys.argv[sys.argv.index("--rho") + 1]) if "--rho" in sys.argv else TOTAL_RHO
     client = store.connect()
     sql = DECISIONS_SQL.format(db=store.database(), source=SOURCE, z=Z90).strip()
     rows = client.query(sql).result_rows
@@ -62,7 +65,7 @@ def main() -> None:
         raise SystemExit("Aucun backtest sur les séries reel_bilans : lancer d'abord flair.backtest --source reel_bilans")
     decisions, by_series = [], {}
     for clinic, series, origin, actual, median, variances, spreads, slots_per_week, weeks in rows:
-        spread = Z90 * math.sqrt((1 - TOTAL_RHO) * variances + TOTAL_RHO * spreads ** 2)
+        spread = Z90 * math.sqrt((1 - rho) * variances + rho * spreads ** 2)
         q90 = median + spread
         slots = slots_per_week * weeks
         row = {"clinique": clinic, "serie": series, "origine": str(origin), "total_reel": actual,
@@ -79,7 +82,7 @@ def main() -> None:
     under_q90 = share(decisions, "sous_q90")
     result = {
         "decisions": len(decisions),
-        "dependance_entre_semaines": TOTAL_RHO,
+        "dependance_entre_semaines": rho,
         "part_sous_q90": round(under_q90, 3),
         "part_sous_mediane": round(share(decisions, "sous_mediane"), 3),
         "ecart_moyen_creneaux_libres_mediane": round(
@@ -96,7 +99,7 @@ def main() -> None:
     Path("results").mkdir(exist_ok=True)
     Path("results/decision_reelle.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str) + "\n")
 
-    lines = [f"{result['decisions']} décisions sur des bilans réels (dépendance entre semaines : {TOTAL_RHO}, non réglée sur ces données)",
+    lines = [f"{result['decisions']} décisions sur des bilans réels (dépendance entre semaines : {rho}, non réglée sur ces séries)",
              f"total réel resté sous le q90 prévu : {100 * result['part_sous_q90']:.0f} % (attendu 90 %)",
              f"total réel resté sous la médiane   : {100 * result['part_sous_mediane']:.0f} % (attendu 50 %)",
              f"écart moyen sur les créneaux libres à la médiane : {result['ecart_moyen_creneaux_libres_mediane']} créneaux sur 8 semaines",

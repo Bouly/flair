@@ -90,6 +90,23 @@ chez R1, 1,03 chez R2). Son gain vient des séries plus grosses et de la compara
 
 Détail dans `results/backtest.txt` et `results/backtest_reel.txt`.
 
+**La décision vérifiée sur de vrais bilans seniors : la borne « sûre » est trop optimiste.**
+Sur 36 décisions (bilans sanguins hebdomadaires des chats et chiens seniors de R1 et R2), le total
+réel devait rester sous le q90 prévu 9 fois sur 10.
+
+| | Total réel sous le q90 prévu (attendu 90 %) | Verdict fixé d'avance |
+|---|---|---|
+| Avec la fourchette réglée sur les séries simulées | 78 % | trop optimiste |
+| Après correction, réglée sur les consultations réelles | 83 % | à la limite |
+
+Le total réel n'est sous la médiane prévue que dans 39 % des cas (attendu 50 %) : sur ces séries qui
+montent, Timestral prévoit trop bas. Sur les bilans eux-mêmes, il ne bat pas nettement la moyenne des
+8 dernières semaines (0,950 ; verdict « pas de différence »). La capacité des cliniques est une
+hypothèse (90e centile des 52 semaines précédentes), Treats n'enregistrant pas de créneaux.
+
+Détail dans `results/decision_reelle_premier_essai.txt`, `results/decision_reelle.txt` et
+`results/backtest_reel_bilans.txt`. Les deux essais et leur ordre sont décrits dans `PREREG.md`.
+
 **Fourchette d'un total de 8 semaines** — additionner les q90 de chaque semaine donnait une
 fourchette trop large (99 % des totaux réels). Un paramètre réglé sur la première moitié du backtest
 donne 78,7 % sur la seconde (`results/calibration.json`). Réglage fait après avoir vu le backtest ;
@@ -102,9 +119,11 @@ c'est écrit dans `PREREG.md`.
 - **La démo tourne sur des données simulées** (`flair/clinics.py`, `flair/cats.py`) : les cliniques A
   à H, leurs créneaux et leurs chats à risque. Seul le backtest a été rejoué sur du réel, et sur 8
   séries seulement : c'est peu.
-- **Les séries réelles ne mesurent pas la bonne chose.** Ce sont des consultations, pas des bilans
-  seniors, et la capacité réelle des cliniques n'a pas été extraite. La décision « combien rappeler »
-  n'a donc été vérifiée sur aucune vraie clinique.
+- **Sur de vrais bilans, le nombre « sûr » ne l'est pas assez** : il tient dans 78 à 83 % des cas au
+  lieu de 90 %. Avant un usage réel, la fourchette doit être réglée sur l'historique de chaque
+  clinique, et le biais de la médiane corrigé. Le « 17 sans risque » de la démo vaut pour la
+  clinique simulée, pas pour une vraie.
+- **La capacité réelle n'existe pas dans les données** : celle de la vérification est une hypothèse.
 - **Une coupure faite à la main** : les séries réelles s'arrêtent au 14/09/2026, avant un changement
   de logiciel qui double le comptage de R1. Décidé en regardant les séries brutes, avant le backtest.
 - **La prévision chat par chat a été essayée en premier et abandonnée.** Sur des courbes de poids à
@@ -133,6 +152,7 @@ Avec un fichier `.env` rempli (modèle : `.env.example`) :
 uv run python -m flair.load          # tables et données simulées dans ClickHouse
 uv run python -m flair.backtest      # backtest, écrit dans results/ et dans ClickHouse
 uv run python -m flair.backtest --source reel   # le même, sur les séries réelles
+uv run python -m flair.decision_check           # la décision vérifiée sur de vrais bilans
 uv run python -m flair.run --clinic B
 uv run python -m flair.replay        # relit la dernière exécution depuis ClickHouse
 uv run streamlit run app.py          # la page du vétérinaire
@@ -153,7 +173,7 @@ Le port est 443 : le wifi du hackathon bloque le port 8443 habituel de ClickHous
 
 | Table | Contenu |
 |---|---|
-| `flair.clinic_weekly` | 192 séries simulées (cliniques A à H, `source = 'simulation'`) et 8 séries réelles (R1 et R2, `source = 'reel'`) |
+| `flair.clinic_weekly` | 192 séries simulées (cliniques A à H, `source = 'simulation'`) et 11 séries réelles (R1 et R2, `source = 'reel'` et `'reel_bilans'`) |
 | `flair.clinic_capacity` | créneaux de bilan senior par semaine et par clinique |
 | `flair.cats_at_risk` | 381 chats signalés, classés par score, avec leurs faits |
 | `flair.backtests` | chaque semaine notée du backtest : valeur réelle, q10, médiane, q90, références |
