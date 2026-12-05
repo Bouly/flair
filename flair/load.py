@@ -35,10 +35,12 @@ def main() -> None:
     client.command(f"ALTER TABLE {db}.cats_at_risk DELETE WHERE source = '{SOURCE}' SETTINGS mutations_sync = 1")
     as_of = date.fromisoformat(cats.AS_OF)
     flagged = [(c.clinic, c.cat_key, as_of, c.age_years, c.score, c.signals, c.facts, c.last_weight_kg,
-                c.weight_change_pct, SOURCE) for c in cats.at_risk()]
+                c.weight_change_pct, SOURCE, "chat") for c in cats.at_risk()]
+    flagged += [(d.clinic, d.cat_key, as_of, d.age_years, d.score, d.signals, d.facts, d.last_weight_kg,
+                 d.weight_change_pct, SOURCE, "chien") for d in cats.dogs_at_risk()]
     client.insert(f"{db}.cats_at_risk", flagged, column_names=[
         "clinic", "cat_key", "as_of", "age_years", "score", "signals", "facts", "last_weight_kg",
-        "weight_change_pct", "source"], settings=NO_DEDUP)
+        "weight_change_pct", "source", "species"], settings=NO_DEDUP)
 
     series = client.query(f"SELECT uniqExact(clinic, series), count(), min(week), max(week) FROM {db}.clinic_weekly").result_rows[0]
     print(f"clinic_weekly : {series[0]} séries, {series[1]} lignes, du {series[2]} au {series[3]}")

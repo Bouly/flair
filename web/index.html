@@ -167,6 +167,7 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .cliniques{display:flex;gap:6px;flex-wrap:wrap}
 .cliniques button{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:600;cursor:pointer}
 .cliniques button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground);border-color:var(--brand)}
+.especes button{width:auto;padding:0 14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .kpi{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .kpi span{display:block;font-size:12px;color:var(--muted-foreground)}
@@ -232,8 +233,8 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 <section class="vue" id="vue-accueil">
   <div class="accueil">
     <div>
-      <h1>Flair. <em>Voir venir l'insuffisance rénale du chat.</em></h1>
-      <p class="chapeau">Timestral prévoit. Quatre agents proposent qui rappeler. Le vétérinaire décide.</p>
+      <h1>Flair. <em>Voir venir la maladie, avant les signes.</em></h1>
+      <p class="chapeau">Insuffisance rénale chez le chat. Diabète et Cushing chez le chien. Timestral prévoit, quatre agents proposent, le vétérinaire décide.</p>
       <div class="actions">
         <a class="btn noir" href="#demander">{{IC:PlayIcon}}Lancer les agents</a>
         <a class="btn" href="#preuves">Voir les preuves</a>
@@ -280,7 +281,10 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
     <div class="cadre">
       <div class="ecran">
         <div class="ligne entre" style="align-items:flex-start">
-          <div><span class="libelle">Clinique</span><div class="cliniques" id="cliniques"></div></div>
+          <div class="ligne" style="align-items:flex-start;gap:22px">
+            <div><span class="libelle">Espèce</span><div class="cliniques especes" id="especes"><button type="button" data-e="chat" aria-pressed="true">Chat</button><button type="button" data-e="chien" aria-pressed="false">Chien</button></div></div>
+            <div><span class="libelle">Clinique</span><div class="cliniques" id="cliniques"></div></div>
+          </div>
           <div class="kpi" style="min-width:230px">
             <span>Créneaux de bilan par semaine</span>
             <strong id="creneaux">…</strong><small id="creneaux-note">&nbsp;</small>
@@ -413,9 +417,9 @@ function etape(s) {
 }
 
 /* 01 · Demander */
-let clinique = "E", etat = null, absence = 9, jeton = null;
+let clinique = "E", espece = "chat", etat = null, absence = 9, jeton = null;
 async function chargerEtat() {
-  etat = await api("/api/etat?clinic=" + clinique);
+  etat = await api("/api/etat?clinic=" + clinique + "&espece=" + espece);
   $("#cliniques").innerHTML = etat.cliniques.map((c) => `<button type="button" aria-pressed="${c === clinique}" data-c="${c}">${c}</button>`).join("");
   const bas = etat.creneaux < etat.creneaux_normaux;
   $("#creneaux").textContent = fr(etat.creneaux);
@@ -430,8 +434,15 @@ async function chargerEtat() {
 $("#cliniques").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; clinique = b.dataset.c; absence = 99; chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#absence").textContent = fr(absence); }); });
 $("#moins").onclick = () => { absence = Math.max(1, absence - 1); $("#absence").textContent = fr(absence); };
 $("#plus").onclick = () => { absence = Math.min(etat.creneaux_normaux, absence + 1); $("#absence").textContent = fr(absence); };
-$("#appliquer").onclick = async () => { await api("/api/incident", {clinique, creneaux: absence}); chargerEtat(); };
-$("#retablir").onclick = async () => { await api("/api/incident", {clinique, retablir: true}); chargerEtat(); };
+$("#appliquer").onclick = async () => { await api("/api/incident", {clinique, espece, creneaux: absence}); chargerEtat(); };
+$("#retablir").onclick = async () => { await api("/api/incident", {clinique, espece, retablir: true}); chargerEtat(); };
+$("#especes").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  espece = b.dataset.e;
+  for (const x of document.querySelectorAll("#especes button")) x.setAttribute("aria-pressed", x === b);
+  absence = 99;
+  chargerEtat().then(() => { absence = Math.max(1, Math.round(etat.creneaux_normaux * 0.65)); $("#absence").textContent = fr(absence); $("#question").value = etat.question; });
+});
 
 function marquer(sorties, fini, arret) {
   const vus = new Set(sorties.map((s) => s.kind));
@@ -468,7 +479,7 @@ async function suivre() {
 $("#lancer").onclick = async () => {
   $("#direct").innerHTML = ""; marquer([], false, false);
   $("#lancer").disabled = true; $("#lancer span").textContent = "Les agents travaillent"; $("#lancer-note").textContent = "Une minute";
-  try { jeton = (await api("/api/lancer", {clinique, question: $("#question").value})).jeton; suivre(); }
+  try { jeton = (await api("/api/lancer", {clinique, espece, question: $("#question").value})).jeton; suivre(); }
   catch (e) { $("#direct").innerHTML = `<div class="alerte ko">${esc(e.message)}</div>`; $("#lancer").disabled = false; $("#lancer span").textContent = "Lancer les agents"; $("#lancer-note").textContent = ""; }
 };
 
@@ -503,14 +514,15 @@ function graphe(p) {
     ${f.length ? `<polyline points="${med}" fill="none" stroke="var(--info)" stroke-width="1.8"/>` : ""}</svg>
     <div class="legende"><span><i></i>Bilans réels, 52 semaines</span><span><i class="prev"></i>Médiane prévue</span><span><i class="bande"></i>Entre q10 et q90, par semaine</span></div>`;
 }
+const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat"));
 function proposition(p) {
   const c = p.contenu;
-  if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
+  if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
     <p class="texte" style="margin:12px 0">${texte(c.question)}</p><ul style="margin:0 0 14px;padding-left:18px">${(c.controles || []).map((k) => `<li>${texte(k.fait)}</li>`).join("")}</ul>
     <label class="libelle" for="motif">Votre réponse</label><input class="champ" id="motif">
     <div class="ligne" style="margin-top:12px"><button type="button" class="btn noir" data-action="ecarter">Classer la question</button><span class="petit" id="retour"></span></div></div>`;
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
-  return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}</h3><span class="badge warn">En attente de validation</span></div>
+  return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">En attente de validation</span></div>
       <div style="margin:14px 0 6px">${graphe(p)}</div>
       <div class="kpis" style="margin-top:14px">
         <div class="kpi"><span>Créneaux, 8 semaines</span><strong>${fr(pl.slots_total)}</strong></div>
@@ -521,9 +533,9 @@ function proposition(p) {
       <p class="texte" style="margin-top:14px">${texte(c.recommandation)}</p>
       <p class="petit" style="margin-top:8px">Hypothèse : 40 % des propriétaires rappelés prennent rendez-vous. Critique : ${esc(c.verdict_du_critique)}.</p>
     </div>
-    <div class="ecran"><table><thead><tr><th>Chat</th><th class="n">Score</th><th>Faits</th></tr></thead><tbody>
+    <div class="ecran"><table><thead><tr><th>Animal</th><th class="n">Score</th><th>Faits</th></tr></thead><tbody>
       ${d.slice(0, 5).map((k) => `<tr><td><code>${esc(k.cat_key)}</code></td><td class="n">${fr(k.score, 1)}</td><td>${esc(net((k.facts || []).join(", ")))}</td></tr>`).join("")}
-      </tbody></table><p class="petit" style="margin-top:8px">${fr(d.length)} chats à rappeler d'abord, ${fr(Math.min(5, d.length))} affichés.</p></div>
+      </tbody></table><p class="petit" style="margin-top:8px">${fr(d.length)} à rappeler d'abord, ${fr(Math.min(5, d.length))} affichés.</p></div>
     <div class="ecran"><span class="libelle">Message au propriétaire</span><p>${texte(c.message_proprietaire)}</p></div>
     <div class="ecran"><label class="libelle" for="motif">Motif, si vous écartez</label><input class="champ" id="motif">
       <div class="ligne" style="margin-top:12px"><button type="button" class="btn noir" data-action="valider">Valider la campagne</button><button type="button" class="btn" data-action="ecarter">Écarter</button><span class="petit" id="retour"></span></div></div>`;
@@ -534,7 +546,7 @@ async function chargerAttente(garder) {
   if (!attente.length) { $("#attente").innerHTML = ""; if (!garder) $("#proposition").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune proposition en attente.</p></div>`; return; }
   if (!ouverte || !attente.some((p) => p.proposition_id === ouverte)) ouverte = attente[0].proposition_id;
   $("#attente").innerHTML = attente.map((p) => `<button type="button" data-id="${p.proposition_id}" aria-pressed="${p.proposition_id === ouverte}">
-    <span>${heure(p.cree_le)}</span><span>Clinique ${esc(p.contenu.clinique || "?")}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Question" : "Campagne"}</span></button>`).join("");
+    <span>${heure(p.cree_le)}</span><span>Clinique ${esc(p.contenu.clinique || "?")}, ${nomEspece(p.contenu)}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Question" : "Campagne"}</span></button>`).join("");
   if (!garder) $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte));
 }
 $("#attente").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { ouverte = b.dataset.id; chargerAttente(); } });

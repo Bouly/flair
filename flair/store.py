@@ -34,7 +34,8 @@ TABLES = {
             facts Array(String),
             last_weight_kg Float32,
             weight_change_pct Float32,
-            source LowCardinality(String)
+            source LowCardinality(String),
+            species LowCardinality(String) DEFAULT 'chat'
         ) ENGINE = ReplacingMergeTree ORDER BY (clinic, cat_key)""",
     "clinic_capacity": """
         CREATE TABLE IF NOT EXISTS {db}.clinic_capacity (
@@ -128,6 +129,8 @@ def create_schema(client) -> None:
     client.command(f"CREATE DATABASE IF NOT EXISTS {db}")
     for ddl in TABLES.values():
         client.command(ddl.format(db=db))
+    # La table existait avant qu'on y mette des chiens : la colonne s'ajoute sans rien réécrire.
+    client.command(f"ALTER TABLE {db}.cats_at_risk ADD COLUMN IF NOT EXISTS species LowCardinality(String) DEFAULT 'chat'")
 
 
 def create_team_user(client, user: str = "flair_team") -> str:
@@ -165,7 +168,7 @@ WHERE clinic = %(clinic)s AND series = %(series)s
 TOP_CATS_SQL = """
 SELECT cat_key, age_years, score, signals, facts, last_weight_kg, weight_change_pct
 FROM {db}.cats_at_risk FINAL
-WHERE clinic = %(clinic)s
+WHERE clinic = %(clinic)s AND species = %(species)s
 ORDER BY score DESC, cat_key
 LIMIT %(n)s"""
 
@@ -208,10 +211,11 @@ class Db:
             return None
         return dict(zip(result.column_names, row))
 
-    def top_cats(self, clinic: str, n: int) -> list[dict]:
-        with span("clickhouse.chats_a_risque", sql=self._sql(TOP_CATS_SQL), clinic=clinic, n=int(n)) as out:
-            result = self.client.query(self._sql(TOP_CATS_SQL), parameters={"clinic": clinic, "n": int(n)})
-            out["chats"] = len(result.result_rows)
+    def top_cats(self, clinic: str, n: int, species: str = "chat") -> list[dict]:
+        """Les animaux les plus à risque d'une clinique, pour une espèce."""
+        with span("clickhouse.animaux_a_risque", sql=self._sql(TOP_CATS_SQL), clinic=clinic, n=int(n), species=species) as out:
+            result = self.client.query(self._sql(TOP_CATS_SQL), parameters={"clinic": clinic, "n": int(n), "species": species})
+            out["animaux"] = len(result.result_rows)
         return [dict(zip(result.column_names, row)) for row in result.result_rows]
 
     def save_forecast(self, rows: list[tuple]) -> None:

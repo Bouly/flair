@@ -93,3 +93,33 @@ def at_risk(n_cases: int = 260, n_controls: int = 2600, seed: int = 20261205) ->
         out.append(AtRisk(clinic, cat.key, round(age, 1), round(score, 2), signals, facts,
                           float(cat.weights[-1]), round(change, 1), sick))
     return sorted(out, key=lambda c: (c.clinic, -c.score))
+
+
+# Chien senior : les signaux qui précèdent un diabète ou une maladie de Cushing dans les études de Treats
+# (soif excessive notée 7 fois plus souvent avant un diabète, appétit augmenté 11 fois plus avant un Cushing).
+DOG_POINTS = {"SOIF_SANS_BILAN": 3.0, "GLYCEMIE_SANS_CONTROLE": 3.0, "APPETIT_AUGMENTE": 2.0}
+
+
+def dogs_at_risk(seed: int = 20261206) -> list[AtRisk]:
+    """Les chiens seniors SIMULÉS qui portent au moins un signal aujourd'hui, toutes cliniques confondues."""
+    rng = np.random.default_rng(seed)
+    out, index = [], 0
+    for clinic, size in CLINICS.items():
+        for _ in range(int(round(34 * size))):
+            index += 1
+            signals, facts = [], []
+            if rng.random() < 0.75:
+                signals.append("SOIF_SANS_BILAN")
+                facts.append(f"Boit beaucoup, noté il y a {int(rng.uniform(1, 9))} mois, aucun bilan depuis")
+            if rng.random() < 0.30:
+                signals.append("GLYCEMIE_SANS_CONTROLE")
+                facts.append(f"Glycémie {fr(rng.uniform(1.4, 2.3))} g/L il y a {int(rng.uniform(2, 12))} mois, jamais recontrôlée")
+            if rng.random() < 0.40 or not signals:
+                signals.append("APPETIT_AUGMENTE")
+                facts.append("Appétit augmenté noté en consultation")
+            age = float(rng.uniform(8, 15))
+            facts.insert(0, f"{fr(age, 0)} ans")
+            score = sum(DOG_POINTS[s] for s in signals) + float(rng.uniform(0, 0.9))
+            out.append(AtRisk(clinic, f"sim-chien-{index:04d}", round(age, 1), round(score, 2), signals, facts,
+                              round(float(rng.uniform(7, 38)), 1), 0.0, False))
+    return sorted(out, key=lambda d: (d.clinic, -d.score))

@@ -40,7 +40,8 @@ class FakeDb:
     def backtest_error(self, clinic, series):
         return self.backtest or None
 
-    def top_cats(self, clinic, n):
+    def top_cats(self, clinic, n, species="chat"):
+        self.asked_species = species
         return [{"cat_key": f"sim-{i:04d}", "age_years": 13.0, "score": 8.0 - i * 0.1, "signals": ["CHAT_SENIOR_AMAIGRI"],
                  "facts": ["13 ans", "Poids -12 % en un an (4,5 kg → 4,0 kg)"], "last_weight_kg": 4.0,
                  "weight_change_pct": -12.0} for i in range(min(n, 200))]
@@ -342,3 +343,16 @@ def test_the_stop_does_not_depend_on_what_the_orchestrator_does_next():
     assert [event["event"] for event in run.db.log] == ["question"]
     assert "aucune campagne" in summary["decision"] and "96" not in summary["decision"]
     assert ("orchestrateur", "relance") not in run.db.outputs
+
+
+def test_a_dog_run_decides_on_the_dog_series_and_recalls_dogs():
+    run = make_run(replies=[reply(json.dumps({"verdict": "ok", "raisons": []})),
+                            reply(json.dumps({"recommandation": "Rappeler 82 propriétaires, jusqu'à 100.", "compromis": "x",
+                                              "message_proprietaire": "y"}))])
+    run.species = "chien"
+    forecast_id = forecast_agent(run, ["bilans_seniors_chat", "bilans_seniors_chien"], 8)["prevision_id"]
+    assert critic_agent(run, forecast_id)["serie"] == "bilans_seniors_chien"
+    drafter_agent(run, forecast_id)
+    payload = json.loads(run.db.log[0]["payload"])
+    assert payload["espece"] == "chien" and payload["serie"] == "bilans_seniors_chien"
+    assert run.db.asked_species == "chien"

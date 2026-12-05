@@ -19,14 +19,22 @@ from flair.store import Db
 QUESTION = ("Sur les 8 prochaines semaines, combien de créneaux de bilan senior chat restera-t-il, et combien de "
             "propriétaires de chats à risque rénal faut-il rappeler ?")
 
+QUESTIONS = {
+    "chat": QUESTION,
+    "chien": ("Sur les 8 prochaines semaines, combien de créneaux de bilan senior chien restera-t-il, et combien de "
+              "propriétaires de chiens à risque de diabète ou de Cushing faut-il rappeler ?"),
+}
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Flair : prévoir, puis proposer.")
     parser.add_argument("question", nargs="?", default=QUESTION)
-    parser.add_argument("--clinic", default="B")
+    parser.add_argument("--clinic", default="E")
+    parser.add_argument("--species", default="chat", choices=["chat", "chien"])
     args = parser.parse_args()
 
-    run = Run(db=Db(), llm=MistralLLM(), forecaster=Forecaster(), clinic=args.clinic, question=args.question)
+    question = QUESTIONS[args.species] if args.question == QUESTION else args.question
+    run = Run(db=Db(), llm=MistralLLM(), forecaster=Forecaster(), clinic=args.clinic, question=question, species=args.species)
     summary = orchestrate(run)
     get_client().flush()
 

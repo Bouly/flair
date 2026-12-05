@@ -27,19 +27,32 @@ MAX_TURNS = 10
 MAX_SERIES = 6
 DEFAULT_SERIES = "bilans_seniors_chat"
 
+# Un programme de dépistage par espèce : la série qui porte la décision, et ce qu'on cherche à voir venir.
+SPECIES = {
+    "chat": {"series": "bilans_seniors_chat", "animaux": "chats seniors",
+             "mission": "dépister plus tôt l'insuffisance rénale du chat",
+             "sujet": "chats seniors à risque rénal (perte de poids, valeur rénale jamais recontrôlée)"},
+    "chien": {"series": "bilans_seniors_chien", "animaux": "chiens seniors",
+              "mission": "dépister plus tôt le diabète et la maladie de Cushing du chien senior",
+              "sujet": "chiens seniors qui boivent ou mangent trop sans bilan (diabète, maladie de Cushing)"},
+}
+
 SCHEMA = """Base ClickHouse `{db}` (toujours préfixer les tables par `{db}.`) :
 - {db}.clinic_weekly(clinic, series, week Date, value) : un comptage par clinique, série et semaine (lundi).
   Séries : consultations_chat_senior, bilans_seniors_chat, bilans_seniors_chien, diagnostics_renaux_chat,
   diagnostics_renaux_chien, analyses_sanguines, vaccinations_chat, epillets_chien, urgences, etc.
 - {db}.clinic_capacity(clinic, series, slots_per_week) : créneaux de bilan par semaine.
 - {db}.cats_at_risk(clinic, cat_key, as_of, age_years, score, signals Array(String), facts Array(String),
-  last_weight_kg, weight_change_pct) : chats signalés, score décroissant = plus à risque.
+  last_weight_kg, weight_change_pct, species) : animaux signalés (species = 'chat' ou 'chien'), score décroissant
+  = plus à risque. Toujours filtrer sur species.
 - {db}.forecasts(run_id, made_at, model, clinic, series, origin, week, step, q10, q50, q90) : prévisions passées.
 - {db}.backtests(backtest_id, clinic, series, origin, week, step, actual, q10, q50, q90, seasonal_naive, last_value).
 Ajouter FINAL après clinic_weekly, clinic_capacity et cats_at_risk."""
 
 ORCHESTRATOR_PROMPT = """Tu es l'orchestrateur de Flair, l'assistant du responsable d'une clinique vétérinaire.
-Ta mission : prévoir l'activité, puis dire quoi faire, pour dépister plus tôt l'insuffisance rénale du chat.
+Ta mission : prévoir l'activité, puis dire quoi faire, pour {mission}.
+La décision porte sur la série `{series}` : c'est elle qu'il faut faire prévoir, critiquer et rédiger.
+Dans cats_at_risk, les animaux concernés ont species = '{species}'.
 
 Règles :
 1. Commence par écrire ton plan en 3 à 5 étapes numérotées, en nommant l'agent de chaque étape.
@@ -65,8 +78,8 @@ Réponds uniquement par un JSON : {"verdict": "ok" | "prudence" | "demander_huma
 Une liste « controles » vide veut dire que tous les contrôles chiffrés sont passés : ce n'est pas un défaut.
 Sois bref et concret. N'invente aucun chiffre : cite ceux qu'on te donne."""
 
-DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel de chats seniors à risque
-rénal. Rédige, en français simple, pour un vétérinaire pressé.
+DRAFTER_PROMPT = """Tu es l'agent rédacteur de Flair. On te donne un plan chiffré de rappel d'animaux seniors à risque
+(voir « sujet »). Rédige, en français simple, pour un vétérinaire pressé.
 Réponds uniquement par un JSON :
 {"recommandation": "2 phrases : combien de propriétaires rappeler pour rester sûr même si la demande atteint le q90,
 et jusqu'à combien si elle suit la médiane. Reprends exactement les nombres du plan.",
@@ -104,6 +117,7 @@ class Run:
     forecaster: object
     clinic: str
     question: str
+    species: str = "chat"
     today: date = field(default_factory=date.today)
     run_id: str = field(default_factory=lambda: "run-" + uuid.uuid4().hex[:10])
     forecasts: dict = field(default_factory=dict)
@@ -255,7 +269,8 @@ def _target(run: Run, forecast_id: str) -> tuple[str, dict] | None:
     stored = run.forecasts.get(forecast_id)
     if not stored:
         return None
-    name = DEFAULT_SERIES if DEFAULT_SERIES in stored["raw"] else next(iter(stored["raw"]))
+    wanted = SPECIES[run.species]["series"]
+    name = wanted if wanted in stored["raw"] else next(iter(stored["raw"]))
     return name, stored["raw"][name]
 
 
@@ -308,7 +323,8 @@ def critic_agent(run: Run, prevision_id: str) -> dict:
 def _record_stop(run: Run, name: str, raw: dict, critique: dict) -> None:
     """Les agents s'arrêtent : la question part au vétérinaire, sans campagne ni nombre de rappels."""
     proposal_id = "prop-" + uuid.uuid4().hex[:8]
-    payload = {"clinique": run.clinic, "serie": name, "question": critique["question"], "controles": critique["controles"]}
+    payload = {"clinique": run.clinic, "espece": run.species, "serie": name, "question": critique["question"],
+               "controles": critique["controles"]}
     run.db.add_event(proposal_id, run.run_id, datetime.now(timezone.utc), "question", "agent_critique",
                      json.dumps(payload, ensure_ascii=False, default=str))
     run.proposal_id = proposal_id
@@ -342,8 +358,8 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
     if slots is None:
         return {"erreur": f"aucune capacité connue pour {name} à la clinique {run.clinic}"}
     numbers = plan.capacity_plan(raw["q10"], raw["q50"], raw["q90"], slots, total=raw["total"])
-    cats = run.db.top_cats(run.clinic, max(numbers.recall_at_median, 1))
-    brief = {"clinique": run.clinic, "serie": name, "plan": numbers.as_dict(), "verdict_du_critique": critique["verdict"],
+    cats = run.db.top_cats(run.clinic, max(numbers.recall_at_median, 1), run.species)
+    brief = {"clinique": run.clinic, "espece": run.species, "sujet": SPECIES[run.species]["sujet"], "serie": name, "plan": numbers.as_dict(), "verdict_du_critique": critique["verdict"],
              "raisons_du_critique": critique["raisons"], "chats_signales_disponibles": len(cats),
              "exemples": [{"score": cat["score"], "faits": cat["facts"]} for cat in cats[:3]]}
     reply = run.chat([{"role": "system", "content": DRAFTER_PROMPT},
@@ -360,7 +376,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
         draft = {**draft, "recommandation": _fallback_text(numbers)}     # les nombres priment sur la prose
         corrected = True
     payload = {
-        "clinique": run.clinic, "serie": name, "prevision_id": prevision_id, "plan": numbers.as_dict(),
+        "clinique": run.clinic, "espece": run.species, "serie": name, "prevision_id": prevision_id, "plan": numbers.as_dict(),
         "recommandation": draft["recommandation"], "compromis": str(draft.get("compromis", "")),
         "message_proprietaire": str(draft.get("message_proprietaire", ""))[:400],
         "texte_corrige_par_le_garde_fou": corrected, "verdict_du_critique": critique["verdict"],
@@ -425,7 +441,10 @@ def _checked_decision(run: Run, text: str) -> str:
 @observe(name="flair.run", capture_input=False)
 def orchestrate(run: Run) -> dict:
     trace_safely("update_current_span", input={"clinique": run.clinic, "question": run.question, "run_id": run.run_id})
-    system = ORCHESTRATOR_PROMPT.format(clinic=run.clinic, today=run.today.isoformat(), schema=SCHEMA.format(db=run.db.database))
+    program = SPECIES[run.species]
+    system = ORCHESTRATOR_PROMPT.format(clinic=run.clinic, today=run.today.isoformat(), mission=program["mission"],
+                                        series=program["series"], species=run.species,
+                                        schema=SCHEMA.format(db=run.db.database))
     messages = [{"role": "system", "content": system}, {"role": "user", "content": run.question}]
     decision, planned, nudges = "", False, 0
     for _ in range(MAX_TURNS):

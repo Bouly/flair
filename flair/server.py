@@ -23,8 +23,8 @@ from starlette.responses import HTMLResponse, Response
 from starlette.routing import Route
 
 from flair import approval, clinics
-from flair.agents import Run, orchestrate
-from flair.run import QUESTION
+from flair.agents import SPECIES, Run, orchestrate
+from flair.run import QUESTION, QUESTIONS
 from flair.store import Db
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -59,11 +59,15 @@ def models() -> tuple:
         return _models["forecaster"], _models["llm"]
 
 
-def normal_capacity(clinic: str) -> float:
+def series_of(species: str) -> str:
+    return SPECIES[species]["series"]
+
+
+def normal_capacity(clinic: str, species: str = "chat") -> float:
     global _normal
     if _normal is None:
         _normal = {(c, s): slots for c, s, slots in clinics.capacity(clinics.simulate())}
-    return _normal[(clinic, SERIES)]
+    return _normal[(clinic, series_of(species))]
 
 
 def reply(data, status: int = 200) -> Response:
@@ -114,25 +118,26 @@ async def page(request: Request) -> Response:
 
 def state(request: Request) -> Response:
     clinic = request.query_params.get("clinic", "E")
-    if clinic not in clinics.CLINICS:
-        return reply({"erreur": "clinique inconnue"}, 400)
+    species = request.query_params.get("espece", "chat")
+    if clinic not in clinics.CLINICS or species not in SPECIES:
+        return reply({"erreur": "clinique ou espèce inconnue"}, 400)
     with _lock:
         db = api_db()
-        current = db.capacity(clinic, SERIES)
+        current = db.capacity(clinic, series_of(species))
         pending = db.pending()
         runs = db.runs(200)
     running = next((token for token, item in _runs.items() if not item["done"]), None)
-    return reply({"cliniques": list(clinics.CLINICS), "clinique": clinic, "creneaux": current,
-                  "creneaux_normaux": normal_capacity(clinic), "en_attente": len(pending), "executions": len(runs),
-                  "execution_en_cours": running})
+    return reply({"cliniques": list(clinics.CLINICS), "clinique": clinic, "espece": species, "creneaux": current,
+                  "creneaux_normaux": normal_capacity(clinic, species), "question": QUESTIONS[species],
+                  "en_attente": len(pending), "executions": len(runs), "execution_en_cours": running})
 
 
 async def incident(request: Request) -> Response:
     body = await request.json()
-    clinic = body.get("clinique")
-    if clinic not in clinics.CLINICS:
-        return reply({"erreur": "clinique inconnue"}, 400)
-    normal = normal_capacity(clinic)
+    clinic, species = body.get("clinique"), body.get("espece", "chat")
+    if clinic not in clinics.CLINICS or species not in SPECIES:
+        return reply({"erreur": "clinique ou espèce inconnue"}, 400)
+    normal = normal_capacity(clinic, species)
     if body.get("retablir"):
         slots, source = normal, "simulation"
     else:
@@ -140,17 +145,17 @@ async def incident(request: Request) -> Response:
         if not 1 <= slots <= normal:
             return reply({"erreur": f"entre 1 et {normal:g} créneaux"}, 400)
     with _lock:
-        api_db().set_capacity(clinic, SERIES, slots, source)
+        api_db().set_capacity(clinic, series_of(species), slots, source)
     return reply({"creneaux": slots, "creneaux_normaux": normal})
 
 
 # ───────────────────────────── lancer les agents, lire leurs étapes
 
-def _work(token: str, clinic: str, question: str) -> None:
+def _work(token: str, clinic: str, question: str, species: str) -> None:
     item = _runs[token]
     try:
         forecaster, llm = models()
-        run = Run(db=Db(), llm=llm, forecaster=forecaster, clinic=clinic, question=question,
+        run = Run(db=Db(), llm=llm, forecaster=forecaster, clinic=clinic, question=question, species=species,
                   on_step=lambda agent, kind, content: item["etapes"].append({"agent": agent, "kind": kind, "content": content}))
         item["run_id"] = run.run_id
         item["bilan"] = orchestrate(run)
@@ -164,14 +169,14 @@ def _work(token: str, clinic: str, question: str) -> None:
 
 async def launch(request: Request) -> Response:
     body = await request.json()
-    clinic, question = body.get("clinique"), (body.get("question") or "").strip()
-    if clinic not in clinics.CLINICS or not question:
+    clinic, question, species = body.get("clinique"), (body.get("question") or "").strip(), body.get("espece", "chat")
+    if clinic not in clinics.CLINICS or not question or species not in SPECIES:
         return reply({"erreur": "il faut une clinique et une question"}, 400)
     if any(not item["done"] for item in _runs.values()):
         return reply({"erreur": "une exécution est déjà en cours"}, 409)
     token = uuid.uuid4().hex[:12]
     _runs[token] = {"etapes": [], "done": False, "run_id": None, "bilan": None, "arret": False, "erreur": None}
-    threading.Thread(target=_work, args=(token, clinic, question), daemon=True).start()
+    threading.Thread(target=_work, args=(token, clinic, question, species), daemon=True).start()
     return reply({"jeton": token})
 
 

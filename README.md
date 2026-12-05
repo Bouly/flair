@@ -31,8 +31,14 @@ Exemple (clinique E, simulée) : Timestral, recalé sur ses erreurs passées, pr
 chat (entre 60 et 97) pour 112 créneaux. Proposition : **rappeler 37 propriétaires sans risque de
 saturer, jusqu'à 67 si la demande suit la médiane**.
 
-Avec un vétérinaire absent (72 créneaux), la demande médiane dépasse la capacité : **les agents
-s'arrêtent, ne proposent aucune campagne et posent la question au vétérinaire**.
+Avec moins de créneaux (72), la demande médiane dépasse la capacité : **les agents s'arrêtent, ne
+proposent aucune campagne et posent la question au vétérinaire**.
+
+**Deux programmes, la même chaîne.** Chat senior : insuffisance rénale (perte de poids, valeur
+rénale jamais recontrôlée). Chien senior : diabète et maladie de Cushing (boit ou mange trop, sans
+bilan). Pour le chien, clinique E : 45 bilans prévus (entre 34 et 54) pour 64 créneaux, soit 22
+propriétaires à rappeler sans risque et jusqu'à 47 à la médiane. Les signaux du chien viennent des
+études de Treats ; la liste des chiens, comme celle des chats, est simulée.
 
 ## Les agents
 
@@ -180,6 +186,7 @@ uv run python -m flair.backtest --source reel   # le même, sur les séries rée
 uv run python -m flair.decision_check           # la décision vérifiée sur de vrais bilans
 uv run python -m flair.decision_calibree reel_aveugle   # la même, avec le recalage, à l'aveugle
 uv run python -m flair.run --clinic E
+uv run python -m flair.run --clinic E --species chien
 uv run python -m flair.run --clinic B
 uv run python -m flair.replay        # relit la dernière exécution depuis ClickHouse
 uv run python -m flair.server        # le front, sur http://localhost:8600 : toute la démo, sans autre commande
