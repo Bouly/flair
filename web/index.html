@@ -427,10 +427,10 @@ function courbe(k) {
 const dou = (p) => `<details class="dou"><summary>D'où vient le ${fr(p.recall_safe)} ?</summary><p>Sans aucun rappel, Timestral prévoit entre ${fr(p.demand_q10)} et ${fr(p.demand_q90)} bilans seniors à la clinique sur 8 semaines. Elle peut en faire ${fr(p.slots_total)} : même dans le cas haut, il reste ${fr(p.free_at_q90)} bilans possibles. Comme ${fr(p.response_rate * 10)} propriétaires sur 10 répondent à un rappel, on peut en rappeler ${fr(p.recall_safe)}.</p></details>`;
 // La réponse finale sans la redite du plan (les exécutions déjà enregistrées peuvent l'avoir en tête).
 const sansPlan = (t) => { const p = String(t ?? "").trim().split(/\n\s*\n/).filter((x) => x.trim()); while (p.length > 1 && /^(plan\b|\d+[.)]\s)/i.test(p[0].trim())) p.shift(); return p.join("\n\n"); };
-const animaux = (liste) => { const poids = liste.some((k) => (k.poids_kg || []).length > 1), pris = new Set();
+const animaux = (liste, titre = "À rappeler d'abord") => { const poids = liste.some((k) => (k.poids_kg || []).length > 1), pris = new Set();
   // Deux animaux d'une même liste ne portent jamais le même prénom.
   const nom = (cle) => { let n = parseInt(String(cle).replace(/\D/g, ""), 10) || 0; while (pris.has(PRENOMS[n % PRENOMS.length]) && pris.size < PRENOMS.length) n++; pris.add(PRENOMS[n % PRENOMS.length]); return PRENOMS[n % PRENOMS.length]; };
-  return `<table><thead><tr><th>À rappeler d'abord</th><th>Risque</th>${poids ? "<th>Poids, 3 ans</th>" : ""}<th>Sur quoi ça se base</th></tr></thead><tbody>${liste.map((k) => { const [ton, lib] = risque(+k.score); return `<tr><td><b>${nom(k.cle)}</b></td><td><span class="badge ${ton}">${lib}</span></td>${poids ? `<td>${courbe(k)}</td>` : ""}<td>${esc(net((k.faits || []).join(", ")))}</td></tr>`; }).join("")}</tbody></table>`; };
+  return `<table><thead><tr><th>${titre}</th><th>Risque</th>${poids ? "<th>Poids, 3 ans</th>" : ""}<th>Sur quoi ça se base</th></tr></thead><tbody>${liste.map((k) => { const [ton, lib] = risque(+k.score); return `<tr><td><b>${nom(k.cle)}</b></td><td><span class="badge ${ton}">${lib}</span></td>${poids ? `<td>${courbe(k)}</td>` : ""}<td>${esc(net((k.faits || []).join(", ")))}</td></tr>`; }).join("")}</tbody></table>`; };
 const net = (s) => String(s ?? "").replace(TIRETS, ", ").replace(/\bclinique ([A-H])\b/g, (m, c) => "clinique de " + VILLES[c]);
 const texte = (s) => esc(net(s)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
 const fr = (n, d = 0) => Number(n).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -670,6 +670,7 @@ function graphe(p) {
 }
 const MALADIES = {diabete: "diabète", cushing: "Cushing"};
 const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat")) + (MALADIES[c.maladie] ? ", " + MALADIES[c.maladie] : "");
+const fiche = (k) => ({cle: k.cat_key, score: k.score, faits: k.facts, pesees_il_y_a_mois: k.weight_months_ago, poids_kg: k.weights_kg});
 function proposition(p) {
   const c = p.contenu;
   if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>${ville(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
@@ -687,7 +688,8 @@ function proposition(p) {
       <p class="texte" style="margin-top:12px">${texte(c.recommandation)}</p>
       <div class="ligne" style="margin-top:16px"><button type="button" class="btn noir" data-action="valider">Valider</button><button type="button" class="btn" data-action="ecarter">Écarter</button><a class="btn" href="#chat" data-run="${esc(p.run_id)}">Voir le travail des agents</a><span class="petit" id="retour"></span></div>
     </div>
-    <div class="ecran">${animaux(d.slice(0, 12).map((k) => ({cle: k.cat_key, score: k.score, faits: k.facts, pesees_il_y_a_mois: k.weight_months_ago, poids_kg: k.weights_kg})))}</div>`;
+    <div class="ecran">${animaux(d.map(fiche), `À rappeler en priorité (${fr(d.length)})`)}</div>
+    ${(c.chats_ensuite || []).length ? `<div class="ecran">${animaux(c.chats_ensuite.map(fiche), `Aussi à risque, à rappeler ensuite (${fr(c.chats_ensuite.length)})`)}</div>` : ""}`;
 }
 async function chargerAttente(garder) {
   const d = await api("/api/en-attente"); attente = d.propositions;
