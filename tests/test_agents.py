@@ -356,3 +356,17 @@ def test_a_dog_run_decides_on_the_dog_series_and_recalls_dogs():
     payload = json.loads(run.db.log[0]["payload"])
     assert payload["espece"] == "chien" and payload["serie"] == "bilans_seniors_chien"
     assert run.db.asked_species == "chien"
+
+
+def test_dog_disease_narrows_the_programme():
+    from flair.agents import program_of
+    from flair.server import disease_of
+
+    assert program_of("chien")["signaux"] is None
+    assert program_of("chien", "diabete")["signaux"] == ["GLYCEMIE_SANS_CONTROLE", "SOIF_SANS_BILAN"]
+    assert "Cushing" in program_of("chien", "cushing")["mission"]
+    assert program_of("chat", "diabete")["signaux"] is None          # la maladie ne joue que chez le chien
+    assert disease_of("Combien de chiens à risque de diabète rappeler ?", "chien") == "diabete"
+    assert disease_of("Et la maladie de Cushing ?", "chien") == "cushing"
+    assert disease_of("Diabète ou Cushing ?", "chien") is None       # les deux : tout le programme chien
+    assert disease_of("Diabète du chat ?", "chat") is None

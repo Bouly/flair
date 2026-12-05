@@ -37,6 +37,26 @@ SPECIES = {
               "sujet": "chiens seniors qui boivent ou mangent trop sans bilan (diabète, maladie de Cushing)"},
 }
 
+# Chez le chien, deux maladies, deux listes d'animaux. La soif excessive précède les deux ; la glycémie non
+# recontrôlée oriente vers le diabète, l'appétit augmenté vers la maladie de Cushing.
+DISEASES = {
+    "diabete": {"mission": "dépister plus tôt le diabète du chien senior",
+                "sujet": "chiens seniors à risque de diabète (soif excessive sans bilan, glycémie jamais recontrôlée)",
+                "signaux": ["GLYCEMIE_SANS_CONTROLE", "SOIF_SANS_BILAN"]},
+    "cushing": {"mission": "dépister plus tôt la maladie de Cushing du chien senior",
+                "sujet": "chiens seniors à risque de maladie de Cushing (appétit augmenté, soif excessive sans bilan)",
+                "signaux": ["APPETIT_AUGMENTE", "SOIF_SANS_BILAN"]},
+}
+
+
+def program_of(species: str, disease: str | None = None) -> dict:
+    """Le programme d'une exécution : celui de l'espèce, précisé par la maladie quand elle est nommée."""
+    program = dict(SPECIES[species], signaux=None)
+    if species == "chien" and disease in DISEASES:
+        program.update(DISEASES[disease])
+    return program
+
+
 SCHEMA = """Base ClickHouse `{db}` (toujours préfixer les tables par `{db}.`) :
 - {db}.clinic_weekly(clinic, series, week Date, value) : un comptage par clinique, série et semaine (lundi).
   Séries : consultations_chat_senior, bilans_seniors_chat, bilans_seniors_chien, diagnostics_renaux_chat,
@@ -121,6 +141,7 @@ class Run:
     clinic: str
     question: str
     species: str = "chat"
+    disease: str | None = None          # « diabete » ou « cushing » chez le chien ; sinon tout le programme de l'espèce
     today: date = field(default_factory=date.today)
     run_id: str = field(default_factory=lambda: "run-" + uuid.uuid4().hex[:10])
     forecasts: dict = field(default_factory=dict)
@@ -364,8 +385,10 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
     if slots is None:
         return {"erreur": f"aucune capacité connue pour {name} à la clinique {run.clinic}"}
     numbers = plan.capacity_plan(raw["q10"], raw["q50"], raw["q90"], slots, total=raw["total"])
-    cats = run.db.top_cats(run.clinic, max(numbers.recall_at_median, 1), run.species)
-    brief = {"clinique": run.clinic, "espece": run.species, "sujet": SPECIES[run.species]["sujet"], "serie": name, "plan": numbers.as_dict(), "verdict_du_critique": critique["verdict"],
+    program = program_of(run.species, run.disease)
+    cats = (run.db.top_cats(run.clinic, max(numbers.recall_at_median, 1), run.species, program["signaux"])
+            if program["signaux"] else run.db.top_cats(run.clinic, max(numbers.recall_at_median, 1), run.species))
+    brief = {"clinique": run.clinic, "espece": run.species, "sujet": program["sujet"], "serie": name, "plan": numbers.as_dict(), "verdict_du_critique": critique["verdict"],
              "raisons_du_critique": critique["raisons"], "chats_signales_disponibles": len(cats),
              "exemples": [{"score": cat["score"], "faits": cat["facts"]} for cat in cats[:3]]}
     reply = run.chat([{"role": "system", "content": DRAFTER_PROMPT},
@@ -382,7 +405,7 @@ def drafter_agent(run: Run, prevision_id: str) -> dict:
         draft = {**draft, "recommandation": _fallback_text(numbers)}     # les nombres priment sur la prose
         corrected = True
     payload = {
-        "clinique": run.clinic, "espece": run.species, "serie": name, "prevision_id": prevision_id, "plan": numbers.as_dict(),
+        "clinique": run.clinic, "espece": run.species, "maladie": run.disease, "serie": name, "prevision_id": prevision_id, "plan": numbers.as_dict(),
         "recommandation": draft["recommandation"], "compromis": str(draft.get("compromis", "")),
         "message_proprietaire": str(draft.get("message_proprietaire", ""))[:400],
         "texte_corrige_par_le_garde_fou": corrected, "verdict_du_critique": critique["verdict"],
@@ -447,7 +470,7 @@ def _checked_decision(run: Run, text: str) -> str:
 @observe(name="flair.run", capture_input=False)
 def orchestrate(run: Run) -> dict:
     trace_safely("update_current_span", input={"clinique": run.clinic, "question": run.question, "run_id": run.run_id})
-    program = SPECIES[run.species]
+    program = program_of(run.species, run.disease)
     system = ORCHESTRATOR_PROMPT.format(clinic=run.clinic, today=run.today.isoformat(), mission=program["mission"],
                                         series=program["series"], species=run.species,
                                         schema=SCHEMA.format(db=run.db.database))
@@ -491,7 +514,7 @@ def orchestrate(run: Run) -> dict:
         trace_url = client.get_trace_url(trace_id=trace_id) if trace_id else ""
     except Exception:  # noqa: BLE001
         trace_id, trace_url = "", ""
-    summary = {"run_id": run.run_id, "clinique": run.clinic, "espece": run.species, "decision": decision,
+    summary = {"run_id": run.run_id, "clinique": run.clinic, "espece": run.species, "maladie": run.disease, "decision": decision,
                "proposition_id": run.proposal_id,
                "jetons_entree": run.tokens_in, "jetons_sortie": run.tokens_out,
                "cout_usd": round(run.cost_usd, 5) if run.cost_known else None,

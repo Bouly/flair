@@ -211,10 +211,15 @@ class Db:
             return None
         return dict(zip(result.column_names, row))
 
-    def top_cats(self, clinic: str, n: int, species: str = "chat") -> list[dict]:
-        """Les animaux les plus à risque d'une clinique, pour une espèce."""
-        with span("clickhouse.animaux_a_risque", sql=self._sql(TOP_CATS_SQL), clinic=clinic, n=int(n), species=species) as out:
-            result = self.client.query(self._sql(TOP_CATS_SQL), parameters={"clinic": clinic, "n": int(n), "species": species})
+    def top_cats(self, clinic: str, n: int, species: str = "chat", signals: list[str] | None = None) -> list[dict]:
+        """Les animaux les plus à risque d'une clinique, pour une espèce ; `signals` ne garde que ceux d'une maladie."""
+        sql = self._sql(TOP_CATS_SQL)
+        parameters = {"clinic": clinic, "n": int(n), "species": species}
+        if signals:
+            sql = sql.replace("ORDER BY", "AND hasAny(signals, %(signals)s)\nORDER BY")
+            parameters["signals"] = list(signals)
+        with span("clickhouse.animaux_a_risque", sql=sql, clinic=clinic, n=int(n), species=species) as out:
+            result = self.client.query(sql, parameters=parameters)
             out["animaux"] = len(result.result_rows)
         return [dict(zip(result.column_names, row)) for row in result.result_rows]
 

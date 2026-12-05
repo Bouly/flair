@@ -539,7 +539,8 @@ async function chargerEtat() {
   $("#n-attente").textContent = fr(etat.en_attente);
   $("#n-executions").textContent = fr(etat.executions);
 }
-const contexte = () => `${ville(clinique)} · ${maj(espece)}` + (etat.creneaux < etat.creneaux_normaux ? " · Cas risqué : plus de demande que de places" : "");
+const maladieDe = (q) => { const t = String(q).toLowerCase(), c = t.includes("cushing"), d = t.includes("diab"); return espece === "chien" && c !== d ? (c ? "Cushing" : "Diabète") : ""; };
+const contexte = (q) => `${ville(clinique)} · ${maj(espece)}${maladieDe(q) ? " · " + maladieDe(q) : ""}` + (etat.creneaux < etat.creneaux_normaux ? " · Cas risqué : plus de demande que de places" : "");
 async function creneaux(bas) {
   await api("/api/incident", bas ? {clinique, espece, creneaux: Math.max(1, Math.round(etat.creneaux_normaux * 0.65))} : {clinique, espece, retablir: true});
   await chargerEtat();
@@ -588,7 +589,7 @@ async function envoyer(question, incident) {
     espece = /chien/i.test(question) ? "chien" : "chat";         // l'espèce se lit dans la question
     await chargerEtat();
     if (incident) await creneaux(true);
-    e = ajouter(question, contexte(), true); e.incident = !!incident;
+    e = ajouter(question, contexte(question), true); e.incident = !!incident;
     jeton = (await api("/api/lancer", {clinique, espece, question})).jeton; champ.value = ""; taille(); suivre(e);
   } catch (err) {
     if (!e) e = ajouter(question, "", false);
@@ -607,7 +608,7 @@ let historique = [];
 async function chargerExecutions() {
   historique = (await api("/api/executions")).filter((r) => r.demande);     // les exécutions d'avant le chat n'ont pas de question
   $("#executions").innerHTML = historique.length ? historique.map((r) => `<button type="button" data-id="${esc(r.run_id)}">
-    <b>${esc(net(r.demande))}</b><small>${heure(r.debut)} · ${ville(r.clinique)}${r.espece ? ", " + esc(r.espece) : ""}</small>
+    <b>${esc(net(r.demande))}</b><small>${heure(r.debut)} · ${ville(r.clinique)}${r.espece ? ", " + esc(r.espece) : ""}${MALADIES[r.maladie] ? ", " + MALADIES[r.maladie] : ""}</small>
     <span class="badge ${r.issue === "question" ? "ko" : r.issue ? "ok" : ""}">${r.issue === "question" ? "Arrêt" : r.issue ? "Campagne" : "Inachevée"}</span></button>`).join("")
     : `<div class="vide">${icone("vide")}<p>Aucune conversation enregistrée.</p></div>`;
 }
@@ -615,7 +616,7 @@ function tiroir(ouvert) { $("#tiroir").classList.toggle("ouvert", ouvert); $("#v
 async function relire(id) {
   const sorties = await api("/api/executions/" + id);
   const dem = sorties.find((s) => s.kind === "demande"), bil = sorties.find((s) => s.kind === "bilan"), r = historique.find((x) => x.run_id === id);
-  const ctx = [bil && bil.content.clinique ? ville(bil.content.clinique) : "", bil && bil.content.espece ? maj(bil.content.espece) : "", r ? heure(r.debut) : ""].filter(Boolean).join(" · ");
+  const ctx = [bil && bil.content.clinique ? ville(bil.content.clinique) : "", bil && bil.content.espece ? maj(bil.content.espece) : "", bil && MALADIES[bil.content.maladie] ? maj(MALADIES[bil.content.maladie]) : "", r ? heure(r.debut) : ""].filter(Boolean).join(" · ");
   vider();
   const e = ajouter(dem ? dem.content : null, ctx, false);
   e.sorties = sorties; e.fini = true; e.arret = sorties.some((s) => s.kind === "question");
@@ -643,7 +644,8 @@ function graphe(p) {
     ${f.length ? `<polyline points="${med}" fill="none" stroke="var(--info)" stroke-width="1.8"/>` : ""}</svg>
     <div class="legende"><span><i></i>Bilans par semaine, un an</span><span><i class="prev"></i>Prévision</span><span><i class="bande"></i>Fourchette</span></div>`;
 }
-const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat"));
+const MALADIES = {diabete: "diabète", cushing: "Cushing"};
+const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat")) + (MALADIES[c.maladie] ? ", " + MALADIES[c.maladie] : "");
 function proposition(p) {
   const c = p.contenu;
   if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>${ville(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>

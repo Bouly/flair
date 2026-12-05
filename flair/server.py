@@ -151,11 +151,20 @@ async def incident(request: Request) -> Response:
 
 # ───────────────────────────── lancer les agents, lire leurs étapes
 
+def disease_of(question: str, species: str) -> str | None:
+    """La maladie nommée dans la question, chez le chien : diabète ou Cushing. Sinon, tout le programme."""
+    text = question.lower()
+    if species != "chien" or ("cushing" in text) == ("diab" in text):
+        return None
+    return "cushing" if "cushing" in text else "diabete"
+
+
 def _work(token: str, clinic: str, question: str, species: str) -> None:
     item = _runs[token]
     try:
         forecaster, llm = models()
         run = Run(db=Db(), llm=llm, forecaster=forecaster, clinic=clinic, question=question, species=species,
+                  disease=disease_of(question, species),
                   on_step=lambda agent, kind, content: item["etapes"].append({"agent": agent, "kind": kind, "content": content}))
         item["run_id"] = run.run_id
         item["bilan"] = orchestrate(run)
@@ -206,7 +215,7 @@ def runs(request: Request) -> Response:
         summary = _parse(row["bilan"]) if row["bilan"] else {}
         summary = summary if isinstance(summary, dict) else {}
         out.append({"run_id": row["run_id"], "debut": row["debut"], "clinique": summary.get("clinique"),
-                    "espece": summary.get("espece"), "demande": row["demande"] or None,
+                    "espece": summary.get("espece"), "maladie": summary.get("maladie"), "demande": row["demande"] or None,
                     "issue": "question" if row["question"] else "campagne" if row["campagne"] else None,
                     "proposition_id": summary.get("proposition_id"), "cout_usd": summary.get("cout_usd"),
                     "termine": bool(row["bilan"])})
