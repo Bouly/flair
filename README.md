@@ -1,7 +1,8 @@
 # Flair
 
-Voir venir l'insuffisance rénale du chat : **Timestral prévoit** l'activité de la clinique, des
-**agents Mistral proposent** qui rappeler et combien, **le vétérinaire décide**.
+Voir venir trois maladies avant les signes : **l'insuffisance rénale du chat**, **le diabète du
+chien** et **la maladie de Cushing du chien**. **Timestral prévoit** l'activité de la clinique, des
+**agents Mistral désignent** les animaux à rappeler, **le vétérinaire décide**.
 
 Projet de la piste libre du hackathon « Ahead of Time » (Mistral × ClickHouse, Paris, 5 décembre 2026).
 
@@ -13,34 +14,46 @@ Projet de la piste libre du hackathon « Ahead of Time » (Mistral × ClickHouse
 
 ## Le problème
 
-Un chat sur trois meurt dans le mois qui suit le diagnostic d'insuffisance rénale chronique, alors
-que son poids décroche environ 21 mois avant (études de Treats sur deux cliniques, 868 chats). Les
-cliniques ont déjà les signaux qui désignent les chats à risque. Ce qui leur manque : savoir combien
-de propriétaires rappeler sans saturer leurs créneaux de bilan.
+Ces trois maladies se voient venir dans le dossier de l'animal, bien avant le diagnostic, mais
+personne ne le relit à temps.
+
+| Maladie | Animal | Ce qui l'annonce (études de Treats) |
+|---|---|---|
+| Insuffisance rénale chronique | Chat senior | Le poids décroche environ 21 mois avant le diagnostic ; une valeur rénale anormale jamais recontrôlée. Un chat sur trois meurt dans le mois qui suit le diagnostic (deux cliniques, 868 chats) |
+| Diabète | Chien senior | Une soif excessive, notée 7 fois plus souvent avant un diabète ; une glycémie anormale jamais recontrôlée |
+| Maladie de Cushing | Chien senior | Un appétit augmenté, noté 11 fois plus souvent avant un Cushing ; une soif excessive |
+
+Les cliniques ont déjà ces signaux. Ce qui leur manque : savoir quels animaux rappeler, et combien
+sur les semaines à venir.
 
 ## Ce que fait Flair
 
-Pour une clinique et les 8 semaines à venir :
+On pose la question dans un chat (« Combien de propriétaires de chats à risque d'insuffisance rénale
+faut-il rappeler ? »). Pour une clinique et les 8 semaines à venir, les agents :
 
-1. **Prévoir** la demande de bilans seniors, avec une fourchette (Timestral).
-2. **Vérifier** cette prévision avant d'agir : fourchette, backtest de la série, fraîcheur des
-   données, capacité.
-3. **Proposer** une campagne de rappel des chats les plus à risque, avec ses deux nombres :
-   celui qui reste sûr si la demande atteint le q90, et celui qui parie sur la médiane.
-4. **Attendre** le vétérinaire. Rien n'est envoyé ; une proposition validée va au bac à sable.
+1. **Prévoient** la demande de bilans seniors, avec une fourchette (Timestral).
+2. **Vérifient** cette prévision avant d'agir : fourchette, backtest de la série, fraîcheur des
+   données, capacité de la clinique.
+3. **Désignent** les animaux à risque de la maladie demandée et proposent combien en rappeler en
+   priorité, en commençant par les plus à risque.
+4. **Attendent** le vétérinaire. Rien n'est envoyé ; une proposition validée va au bac à sable.
 
-Exemple (clinique E, simulée) : Timestral, recalé sur ses erreurs passées, prévoit 84 bilans seniors
-chat (entre 60 et 97) pour 112 créneaux. Proposition : **rappeler 37 propriétaires sans risque de
-saturer, jusqu'à 67 si la demande suit la médiane**.
+La réponse donne trois nombres et une liste. Exemple, clinique de démo (simulée), insuffisance
+rénale du chat : **44 chats à risque détectés, 37 à rappeler en priorité**, 84 bilans prévus par
+Timestral (entre 60 et 97). Pour chaque animal de la liste : son niveau de risque, sa courbe de poids
+sur trois ans et les faits qui le désignent (« poids -30 % en un an, créatinine 24 mg/L il y a 3
+mois, jamais recontrôlée »).
 
-Avec moins de créneaux (72), la demande médiane dépasse la capacité : **les agents s'arrêtent, ne
-proposent aucune campagne et posent la question au vétérinaire**.
+**Trois maladies, la même chaîne.** La maladie se lit dans la question. Chez le chien, diabète et
+Cushing ont chacun leur liste : glycémie non recontrôlée ou soif excessive pour le diabète, appétit
+augmenté ou soif excessive pour Cushing. La soif excessive précède les deux, donc un chien peut
+figurer dans les deux listes. Les deux partagent la même prévision de bilans seniors chien (45
+prévus, entre 34 et 54), donc le même nombre à rappeler en priorité (22) ; ce qui change, ce sont
+les chiens désignés.
 
-**Deux programmes, la même chaîne.** Chat senior : insuffisance rénale (perte de poids, valeur
-rénale jamais recontrôlée). Chien senior : diabète et maladie de Cushing (boit ou mange trop, sans
-bilan). Pour le chien, clinique E : 45 bilans prévus (entre 34 et 54) pour 64 créneaux, soit 22
-propriétaires à rappeler sans risque et jusqu'à 47 à la médiane. Les signaux du chien viennent des
-études de Treats ; la liste des chiens, comme celle des chats, est simulée.
+**Le nombre à rappeler vient de la prévision.** Il est calculé pour que la clinique puisse recevoir
+les animaux rappelés même si la demande est haute. Si la demande prévue dépasse déjà la capacité,
+**les agents s'arrêtent, ne proposent aucune campagne et posent la question au vétérinaire**.
 
 ## Les agents
 
@@ -58,7 +71,7 @@ ClickHouse : données, prévisions, sorties d'agents, journal des décisions    
 Les nombres viennent de Timestral et de `flair/plan.py`. Le modèle de langage choisit, explique et
 rédige. Trois garde-fous le tiennent :
 
-- une recommandation qui ne reprend pas les nombres du plan est remplacée par la phrase type ;
+- une recommandation qui ne reprend pas le nombre du plan est remplacée par la phrase type ;
 - dès que le critique répond « demander_humain », l'arrêt est enregistré par le code et le modèle
   n'est plus consulté ;
 - une validation doit venir d'un humain nommé : une « validation » écrite par un agent est refusée.
@@ -71,7 +84,7 @@ rédige. Trois garde-fous le tiennent :
 | Tout atterrit dans ClickHouse | `clinic_weekly`, `forecasts` (date et modèle), `agent_outputs`, `proposal_events`, `backtests` |
 | Tout apparaît dans Langfuse | une trace par exécution : agents, appels Mistral, requêtes ClickHouse, appel Timestral, notes, coût |
 | Un backtest sur une fenêtre jamais vue | `flair/backtest.py`, protocole dans `PREREG.md`, résultat ci-dessous |
-| Rien ne touche le monde réel sans humain | `flair/approval.py` et la page `app.py` ; les messages vont au bac à sable |
+| Rien ne touche le monde réel sans humain | `flair/approval.py` et la vue Décider du front ; les messages vont au bac à sable |
 | Dire ce qui est nouveau | tout le code de ce dépôt a été écrit pendant l'événement |
 
 Timestral est appelé depuis Python, sur des séries lues en SQL dans ClickHouse. Il ne tourne pas
@@ -141,12 +154,13 @@ fourchette trop large (99 % des totaux réels). Un paramètre réglé sur la pre
 donne 78,7 % sur la seconde (`results/calibration.json`). Réglage fait après avoir vu le backtest ;
 c'est écrit dans `PREREG.md`.
 
-**Coût et durée** — environ 0,03 $ et une minute par exécution.
+**Coût et durée** — de 0,02 à 0,04 $ et environ une minute par question.
 
 ## Ce qui n'a pas marché, et les limites
 
 - **La démo tourne sur des données simulées** (`flair/clinics.py`, `flair/cats.py`) : les cliniques A
-  à H, leurs créneaux et leurs chats à risque. Seul le backtest a été rejoué sur du réel, et sur 8
+  à H (affichées sous des noms de villes dans le front), leur capacité, leurs chats et leurs chiens à
+  risque, leurs pesées. Les prénoms des animaux sont donnés par la page. Seul le backtest a été rejoué sur du réel, et sur 8
   séries seulement : c'est peu.
 - **Sans recalage, le nombre « sûr » ne l'était pas assez sur de vrais bilans** (78 à 83 % au lieu
   de 90 %). Avec le recalage il tient à 94 %, mais le test à l'aveugle porte sur 84 décisions de deux
@@ -162,8 +176,11 @@ c'est écrit dans `PREREG.md`.
   pour une droite de tendance (`uv run python -m flair.smoke`). D'où le choix de prévoir par
   clinique et de cibler par animal avec les signaux déjà mesurés par Treats.
 - **Le taux de réponse aux rappels (40 %) est une hypothèse**, à remplacer par celui de la clinique.
-- **La liste des chats à risque est simulée** de façon trop favorable : elle ne dit rien de la
-  justesse réelle du ciblage.
+- **Les listes d'animaux à risque sont simulées** de façon trop favorable : elles ne disent rien de
+  la justesse réelle du ciblage. Pour le chien, seuls les signaux viennent d'études réelles ; le
+  poids qui baisse (diabète) ou monte (Cushing) est une hypothèse de simulation.
+- **Diabète et Cushing partagent une seule série de prévision** (les bilans seniors chien) : Flair
+  ne prévoit pas chaque maladie séparément.
 - **Petites séries** : les diagnostics rénaux par clinique (2 à 5 par semaine) sont dominés par le
   hasard ; le critique le signale.
 - **Défauts trouvés en rejouant les exécutions, corrigés et testés** : une réponse finale qui
@@ -217,7 +234,7 @@ Le port est 443 : le wifi du hackathon bloque le port 8443 habituel de ClickHous
 |---|---|
 | `flair.clinic_weekly` | 192 séries simulées (cliniques A à H, `source = 'simulation'`) et 19 séries réelles (R1 et R2, `source = 'reel'`, `'reel_bilans'` et `'reel_aveugle'`) |
 | `flair.clinic_capacity` | créneaux de bilan senior par semaine et par clinique |
-| `flair.cats_at_risk` | 381 chats signalés, classés par score, avec leurs faits |
+| `flair.cats_at_risk` | 381 chats et 320 chiens signalés (`species`), classés par score, avec leurs signaux, leurs faits et leurs pesées |
 | `flair.backtests` | chaque semaine notée du backtest : valeur réelle, q10, médiane, q90, références |
 | `flair.forecasts` | chaque prévision faite par un agent, avec sa date et le modèle |
 | `flair.agent_outputs` | chaque sortie d'agent, avec l'identifiant de sa trace Langfuse |
@@ -228,7 +245,8 @@ Le compte `flair_team` lit et écrit dans la base `flair`, et rien d'autre. Ajou
 
 ## Ce qui a été écrit pendant le hackathon
 
-Tout le code de ce dépôt. Les chiffres sur l'insuffisance rénale et les signaux de risque viennent
+Tout le code de ce dépôt. Les chiffres sur l'insuffisance rénale, le diabète et Cushing, et les
+signaux de risque, viennent
 d'études faites par Treats avant l'événement, sur ses propres données. Aucun dossier d'animal ou de
 client n'est dans ce dépôt ni dans ClickHouse. Seuls des nombres de consultations par semaine de
 deux cliniques, sous des noms anonymes, sont dans ClickHouse, avec l'accord de Treats ; ils ne sont
