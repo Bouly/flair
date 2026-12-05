@@ -234,10 +234,10 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
 .seg button{height:28px;padding:0 10px;border:0;background:var(--card);font-size:13px;font-weight:500;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground)}
 .ancre{position:relative}
-.menu{position:absolute;left:0;bottom:calc(100% + 6px);display:grid;grid-template-columns:repeat(4,34px);gap:6px;padding:8px;
+.menu{position:absolute;left:0;bottom:calc(100% + 6px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;min-width:210px;
   border:1px solid var(--border);border-radius:10px;background:var(--card);box-shadow:var(--pop-shadow);z-index:5}
 .menu[hidden]{display:none}
-.menu button{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:600;cursor:pointer}
+.menu button{height:32px;padding:0 10px;font-size:13px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:600;cursor:pointer}
 .menu button[aria-pressed="true"]{background:var(--brand);color:var(--brand-foreground);border-color:var(--brand)}
 .envoyer{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-foreground);
   display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -340,14 +340,14 @@ pre{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px
   </div>
   <div class="fil" id="fil"></div>
   <div class="pistes" id="pistes">
-    <button type="button" data-piste="chat">Combien de chats rappeler ?</button>
-    <button type="button" data-piste="chien">Et pour les chiens ?</button>
-    <button type="button" data-piste="incident">Tester un cas risqué</button>
+    <button type="button" data-q="Combien de propriétaires de chats à risque d'insuffisance rénale faut-il rappeler sur les 8 prochaines semaines ?">Insuffisance rénale du chat</button>
+    <button type="button" data-q="Combien de propriétaires de chiens à risque de diabète faut-il rappeler sur les 8 prochaines semaines ?">Diabète du chien</button>
+    <button type="button" data-q="Combien de propriétaires de chiens à risque de maladie de Cushing faut-il rappeler sur les 8 prochaines semaines ?">Cushing du chien</button>
   </div>
   <form class="saisie" id="saisie">
     <textarea id="question" rows="1" placeholder="Posez votre question aux agents" aria-label="Votre question"></textarea>
     <div class="bas">
-      <div class="ancre"><button type="button" class="puce" id="puce-clinique" aria-haspopup="true" aria-expanded="false"><span>Clinique E</span>{{IC:ArrowDown01Icon}}</button>
+      <div class="ancre"><button type="button" class="puce" id="puce-clinique" aria-haspopup="true" aria-expanded="false"><span>Paris</span>{{IC:ArrowDown01Icon}}</button>
         <div class="menu" id="cliniques" hidden></div></div>
       <button type="submit" class="envoyer" id="envoyer" aria-label="Envoyer" disabled>{{IC:ArrowUp02Icon}}</button>
     </div>
@@ -405,7 +405,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 // Le texte des agents est nettoyé à l'affichage : pas de tiret long à l'écran.
 const TIRETS = new RegExp("\\s*[" + String.fromCharCode(8212, 8211) + "]\\s*", "g");
-const net = (s) => String(s ?? "").replace(TIRETS, ", ");
+// Les cliniques simulées portent une lettre dans les données et un nom de ville à l'écran.
+const VILLES = {A: "Lyon", B: "Marseille", C: "Toulouse", D: "Nice", E: "Paris", F: "Nantes", G: "Bordeaux", H: "Lille"};
+const ville = (c) => VILLES[c] || c || "?";
+const net = (s) => String(s ?? "").replace(TIRETS, ", ").replace(/\bclinique ([A-H])\b/g, (m, c) => "clinique de " + VILLES[c]);
 const texte = (s) => esc(net(s)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
 const fr = (n, d = 0) => Number(n).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
 const heure = (s) => { const d = new Date(String(s).replace(" ", "T").replace(/(\+00:00)?$/, "Z")); return isNaN(d) ? "" : d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}).replace(":", " h "); };
@@ -506,7 +509,7 @@ const fil = $("#fil");
 const enBas = () => { fil.scrollTop = fil.scrollHeight; };
 function vider() { fil.innerHTML = ""; }
 function accroche() {
-  fil.innerHTML = `<div class="accroche">${icone("accueil-chat")}<h3>Que voulez-vous savoir ?</h3><p>Les agents prévoient les bilans de la clinique et proposent combien de propriétaires rappeler. Rien ne part sans vous.</p></div>`;
+  fil.innerHTML = `<div class="accroche">${icone("accueil-chat")}<h3>Quelle maladie voulez-vous devancer ?</h3><p>Insuffisance rénale chez le chat, diabète et Cushing chez le chien. Les agents prévoient et proposent qui rappeler. Rien ne part sans vous.</p></div>`;
   $("#nouvelle").hidden = true;
 }
 function ajouter(question, contexte, vivant) {
@@ -531,12 +534,12 @@ $("#nouvelle").onclick = accroche;
 /* Le contexte de la question : espèce, clinique, créneaux. */
 async function chargerEtat() {
   etat = await api("/api/etat?clinic=" + clinique + "&espece=" + espece);
-  $("#cliniques").innerHTML = etat.cliniques.map((c) => `<button type="button" aria-pressed="${c === clinique}" data-c="${c}" aria-label="Clinique ${c}">${c}</button>`).join("");
-  $("#puce-clinique span").textContent = "Clinique " + clinique;
+  $("#cliniques").innerHTML = etat.cliniques.map((c) => `<button type="button" aria-pressed="${c === clinique}" data-c="${c}" >${ville(c)}</button>`).join("");
+  $("#puce-clinique span").textContent = ville(clinique);
   $("#n-attente").textContent = fr(etat.en_attente);
   $("#n-executions").textContent = fr(etat.executions);
 }
-const contexte = () => `Clinique ${clinique} · ${maj(espece)}` + (etat.creneaux < etat.creneaux_normaux ? " · Cas risqué : plus de demande que de places" : "");
+const contexte = () => `${ville(clinique)} · ${maj(espece)}` + (etat.creneaux < etat.creneaux_normaux ? " · Cas risqué : plus de demande que de places" : "");
 async function creneaux(bas) {
   await api("/api/incident", bas ? {clinique, espece, creneaux: Math.max(1, Math.round(etat.creneaux_normaux * 0.65))} : {clinique, espece, retablir: true});
   await chargerEtat();
@@ -597,18 +600,14 @@ async function envoyer(question, incident) {
 $("#saisie").addEventListener("submit", (ev) => { ev.preventDefault(); envoyer(champ.value); });
 champ.addEventListener("input", taille);
 champ.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); envoyer(champ.value); } });
-$("#pistes").addEventListener("click", async (ev) => {
-  const b = ev.target.closest("button"); if (!b || occupee) return;
-  if (b.dataset.piste !== "incident") { espece = b.dataset.piste; await chargerEtat(); }
-  envoyer(etat.question, b.dataset.piste === "incident");
-});
+$("#pistes").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && !occupee) envoyer(b.dataset.q); });
 
 /* L'historique : chaque exécution se relit comme une conversation. */
 let historique = [];
 async function chargerExecutions() {
   historique = (await api("/api/executions")).filter((r) => r.demande);     // les exécutions d'avant le chat n'ont pas de question
   $("#executions").innerHTML = historique.length ? historique.map((r) => `<button type="button" data-id="${esc(r.run_id)}">
-    <b>${esc(net(r.demande))}</b><small>${heure(r.debut)} · Clinique ${esc(r.clinique || "?")}${r.espece ? ", " + esc(r.espece) : ""}</small>
+    <b>${esc(net(r.demande))}</b><small>${heure(r.debut)} · ${ville(r.clinique)}${r.espece ? ", " + esc(r.espece) : ""}</small>
     <span class="badge ${r.issue === "question" ? "ko" : r.issue ? "ok" : ""}">${r.issue === "question" ? "Arrêt" : r.issue ? "Campagne" : "Inachevée"}</span></button>`).join("")
     : `<div class="vide">${icone("vide")}<p>Aucune conversation enregistrée.</p></div>`;
 }
@@ -616,7 +615,7 @@ function tiroir(ouvert) { $("#tiroir").classList.toggle("ouvert", ouvert); $("#v
 async function relire(id) {
   const sorties = await api("/api/executions/" + id);
   const dem = sorties.find((s) => s.kind === "demande"), bil = sorties.find((s) => s.kind === "bilan"), r = historique.find((x) => x.run_id === id);
-  const ctx = [bil && bil.content.clinique ? "Clinique " + bil.content.clinique : "", bil && bil.content.espece ? maj(bil.content.espece) : "", r ? heure(r.debut) : ""].filter(Boolean).join(" · ");
+  const ctx = [bil && bil.content.clinique ? ville(bil.content.clinique) : "", bil && bil.content.espece ? maj(bil.content.espece) : "", r ? heure(r.debut) : ""].filter(Boolean).join(" · ");
   vider();
   const e = ajouter(dem ? dem.content : null, ctx, false);
   e.sorties = sorties; e.fini = true; e.arret = sorties.some((s) => s.kind === "question");
@@ -647,12 +646,12 @@ function graphe(p) {
 const nomEspece = (c) => (c.espece || (String(c.serie || "").endsWith("chien") ? "chien" : "chat"));
 function proposition(p) {
   const c = p.contenu;
-  if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
+  if (p.etat === "question") return `<div class="ecran"><div class="ligne entre"><h3>${ville(c.clinique)}, ${nomEspece(c)}</h3><span class="badge ko">Les agents se sont arrêtés</span></div>
     <p class="petit" style="margin-top:12px">Ils ne proposent aucun rappel et vous posent une question.</p>
     <p class="texte" style="margin:8px 0 14px;font-size:16px">${texte(c.question)}</p>
     <div class="ligne"><button type="button" class="btn noir" data-action="ecarter">Marquer comme traitée</button><a class="btn" href="#chat" data-run="${esc(p.run_id)}">Voir le travail des agents</a><span class="petit" id="retour"></span></div></div>`;
   const pl = c.plan, d = c.chats_a_rappeler_d_abord || [];
-  return `<div class="ecran"><div class="ligne entre"><h3>Clinique ${esc(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
+  return `<div class="ecran"><div class="ligne entre"><h3>${ville(c.clinique)}, ${nomEspece(c)}</h3><span class="badge warn">À valider</span></div>
       <div class="kpis" style="margin-top:14px">
         <div class="kpi"><span>Propriétaires à rappeler</span><strong>${fr(pl.recall_safe)}</strong><small>tient 9 fois sur 10</small></div>
         <div class="kpi"><span>Au maximum</span><strong>${fr(pl.recall_at_median)}</strong><small>tient 1 fois sur 2</small></div>
@@ -672,7 +671,7 @@ async function chargerAttente(garder) {
   if (!attente.length) { $("#attente").innerHTML = ""; if (!garder) $("#proposition").innerHTML = `<div class="ecran vide">${icone("vide")}<p>Aucune proposition en attente.</p></div>`; return; }
   if (!ouverte || !attente.some((p) => p.proposition_id === ouverte)) ouverte = attente[0].proposition_id;
   $("#attente").innerHTML = attente.map((p) => `<button type="button" data-id="${p.proposition_id}" aria-pressed="${p.proposition_id === ouverte}">
-    <span>${heure(p.cree_le)}</span><span>Clinique ${esc(p.contenu.clinique || "?")}, ${nomEspece(p.contenu)}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Arrêt" : "Campagne"}</span></button>`).join("");
+    <span>${heure(p.cree_le)}</span><span>${ville(p.contenu.clinique)}, ${nomEspece(p.contenu)}</span><span class="badge ${p.etat === "question" ? "ko" : "warn"}">${p.etat === "question" ? "Arrêt" : "Campagne"}</span></button>`).join("");
   if (!garder) $("#proposition").innerHTML = proposition(attente.find((p) => p.proposition_id === ouverte));
 }
 $("#attente").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { ouverte = b.dataset.id; chargerAttente(); } });

@@ -15,16 +15,14 @@ Ouvrir `http://localhost:8600` et, dans un autre onglet, le projet Langfuse.
 | Temps | Écran | Geste | Phrase |
 |---|---|---|---|
 | 0:00 | **Accueil** | Aucun | « Un chat sur trois meurt dans le mois du diagnostic. Son poids décrochait 21 mois avant. » |
-| 0:30 | **Chat** | Cliquer **Combien de chats rappeler ?** | « On pose la question. Mistral Large 4 planifie, Timestral prévoit, le critique vérifie. » |
+| 0:30 | **Chat** | Cliquer **Insuffisance rénale du chat** | « On pose la question. Mistral Large 4 planifie, Timestral prévoit, le critique vérifie. » |
 | 1:30 | **Chat** | Lire la réponse | « 37 propriétaires à rappeler, ça tient 9 fois sur 10. » |
 | 1:45 | **Chat** | Déplier **Timestral prévoit**, puis **Trace Langfuse** | « Chaque étape se déplie : la prévision, le SQL, le coût. Deux centimes par question. » |
-| 2:30 | **Chat** | Cliquer **Tester un cas risqué** | « La demande dépasse les créneaux. Les agents s'arrêtent et demandent. C'est dans le code. » |
-| 3:15 | **Décider** | Ouvrir « Clinique E, chat », **Valider** | « Rien ne part sans le vétérinaire. » |
-| 3:30 | **Décider** | Ouvrir « Clinique E, chien » | « Même chaîne pour le chien senior, diabète et Cushing : 22 propriétaires à rappeler. » |
+| 2:30 | **Chat** | **Historique**, ouvrir la conversation marquée **Arrêt** | « La demande dépasse les créneaux. Les agents s'arrêtent et demandent. C'est dans le code. » |
+| 3:15 | **Décider** | Ouvrir « Paris, chat », **Valider** | « Rien ne part sans le vétérinaire. » |
+| 3:30 | **Décider** | Ouvrir « Paris, chien » | « Même chaîne pour le chien senior, diabète et Cushing : 22 propriétaires à rappeler. » |
 | 3:45 | **Preuves** | Lire les trois chiffres | « Sur de vraies cliniques : 31 % d'erreur en moins. Le nombre sûr tenait 78 % du temps. On a corrigé : 94 %, testé à l'aveugle. » |
 | 4:30 | **Preuves** | Montrer « Ce qui reste » | « La démo tourne sur des cliniques simulées. Les mesures, elles, sont réelles. » |
-
-Le cas risqué ne vaut que pour sa question : la page rétablit la capacité toute seule.
 
 ## Les trois phrases à ne pas rater
 
